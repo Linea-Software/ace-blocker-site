@@ -127,7 +127,7 @@ test('administrator route screenshots and data loaders', async ({ page }) => {
 		await capture(page, path, 'admin', title);
 });
 
-test('Mineral and Gunmetal separate public surfaces and account dialog controls', async ({
+test('Porcelain and Midnight separate public surfaces and account dialog controls', async ({
 	page
 }) => {
 	test.setTimeout(60_000);
@@ -143,15 +143,15 @@ test('Mineral and Gunmetal separate public surfaces and account dialog controls'
 		}, dark);
 		await expect(page.locator('body')).toHaveCSS(
 			'background-color',
-			dark ? 'rgb(18, 23, 28)' : 'rgb(205, 220, 229)'
+			dark ? 'rgb(20, 29, 50)' : 'rgb(237, 236, 230)'
 		);
 		await expect(dialog).toHaveCSS(
 			'background-color',
-			dark ? 'rgb(44, 54, 65)' : 'rgb(240, 245, 248)'
+			dark ? 'rgb(43, 57, 82)' : 'rgb(253, 251, 247)'
 		);
 		await expect(dialog.locator('input[type="password"]').first()).toHaveCSS(
 			'background-color',
-			dark ? 'rgb(65, 78, 92)' : 'rgb(213, 225, 233)'
+			dark ? 'rgb(57, 75, 102)' : 'rgb(225, 227, 222)'
 		);
 		await page.screenshot({
 			path: `test-results/visual-routes/palette-account-dialog-${dark ? 'dark' : 'light'}.png`,

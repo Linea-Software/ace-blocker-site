@@ -53,7 +53,7 @@ export default function HomePage() {
 				<section class="border-b border-border">
 					<div class="ace-shell grid gap-12 py-14 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-20">
 						<div class="max-w-xl">
-							<h1 class="font-display text-[clamp(2.75rem,6.2vw,4.75rem)] leading-[0.94] font-semibold tracking-[-0.045em] text-balance">
+							<h1 class="font-display text-[clamp(2.75rem,6.2vw,4.75rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
 								{m.home_title()}
 							</h1>
 							<p class="mt-7 max-w-lg text-lg leading-relaxed text-muted-foreground sm:text-xl">
@@ -70,7 +70,7 @@ export default function HomePage() {
 								</a>
 								<a
 									href={localizeHref('/get-pro')}
-									class="inline-flex min-h-12 items-center justify-center rounded-md border border-foreground/30 px-5 font-medium hover:bg-accent"
+									class="inline-flex min-h-12 items-center justify-center rounded-md border border-signal-deep bg-signal px-5 font-semibold text-ink hover:bg-signal-bright"
 								>
 									{m.marketing_pro_button()}
 								</a>

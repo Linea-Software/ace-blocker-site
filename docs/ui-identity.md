@@ -1,6 +1,6 @@
 # Ace Blocker Site: UI Identity
 
-Status: **Approved design target** for the public website.
+Status: **Experimental Midnight & Porcelain design target** for the public website.
 This guide applies to new and redesigned marketing and account UI in `ace-blocker-site`.
 The website and desktop app share one brand identity. The website can use a more expressive presentation.
 
@@ -12,8 +12,8 @@ The desktop app helps users configure and enforce decisions.
 Use these shared visual elements:
 
 - Signal amber.
-- Mineral (light) and Gunmetal (dark) surface palettes.
-- IBM Plex fonts.
+- Porcelain (light) and Midnight (dark) surface palettes.
+- Plus Jakarta Sans and IBM Plex Mono.
 - Firm shapes.
 - Borders and rules instead of floating shadows.
 - Visual representations of Network Blocks, schedules, locks, and Resistance.
@@ -43,18 +43,18 @@ Do not let `design-taste-frontend` override the needs of dense product UI.
 
 ## 3. Palette
 
-Shared Mineral / Gunmetal palette:
+Shared Porcelain / Midnight palette:
 
 | Semantic surface      | Light     | Dark      |
 | --------------------- | --------- | --------- |
-| Workspace             | `#CDDCE5` | `#12171C` |
-| Panel                 | `#E2EAF0` | `#212932` |
-| Raised dialog / menu  | `#F0F5F8` | `#2C3641` |
-| Modal header / footer | `#E2EAF0` | `#35414D` |
-| Control               | `#D5E1E9` | `#414E5C` |
-| Strong border         | `#647C8C` | `#94A4B3` |
-| Primary text          | `#202E39` | `#E9EEF3` |
-| Secondary text        | `#465A69` | `#BFCAD5` |
+| Workspace             | `#EDECE6` | `#141D32` |
+| Panel                 | `#F9F8F4` | `#202D45` |
+| Raised dialog / menu  | `#FDFBF7` | `#2B3952` |
+| Modal header / footer | `#F0EFE9` | `#26344C` |
+| Control               | `#E1E3DE` | `#394B66` |
+| Strong border         | `#737B7B` | `#8C9CB3` |
+| Primary text          | `#252D39` | `#F2EFE8` |
+| Secondary text        | `#505963` | `#C3CAD5` |
 
 Brand amber remains `#FFB000` in both themes. Preserve intentional brand accents
 in marketing; use the shared neutral surfaces for page structure and controls.
@@ -69,8 +69,8 @@ backdrop where modal. Avoid pure white for large page surfaces.
 
 Use these fonts:
 
-- **IBM Plex Sans:** Body text and UI.
-- **IBM Plex Sans Condensed:** Major headings and state-driven displays.
+- **Plus Jakarta Sans:** Body text and UI.
+- **Plus Jakarta Sans:** Major headings and state-driven displays.
 - **IBM Plex Mono:** Technical data, schedules, counts, releases, and durations.
 
 Use typography as a main part of the design.
