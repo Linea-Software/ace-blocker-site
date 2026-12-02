@@ -19,7 +19,7 @@ test.describe('Homepage Network Block preview', () => {
 			const demo = page.getByTestId('network-demo');
 			await expect(demo).toHaveAttribute('data-demo-ready', 'true');
 			await expect(demo.getByRole('switch', { name: 'Enabled' })).toBeVisible();
-			await expect(demo.getByRole('button', { name: 'Edit' })).toBeVisible();
+			await expect(demo.getByRole('link', { name: 'Edit' })).toBeVisible();
 			await expect(demo.getByRole('button', { name: 'Protect', exact: true })).toBeVisible();
 
 			const position = await demo.evaluate((element) => {
@@ -39,6 +39,35 @@ test.describe('Homepage Network Block preview', () => {
 			expect(position.horizontalOverflow).toBe(false);
 		}
 	});
+});
+
+test('compact previews link to the feature page and open a native protection modal', async ({
+	page
+}) => {
+	for (const route of ['/', '/about', '/it']) {
+		await page.goto(route, { waitUntil: 'domcontentloaded' });
+		const demo = page.getByTestId('network-demo');
+		await expect(demo).toHaveAttribute('data-demo-ready', 'true');
+		await expect(demo.locator('.edit-action')).toHaveAttribute(
+			'href',
+			route === '/it' ? '/it/features/network-blocks' : '/features/network-blocks'
+		);
+	}
+	await page.goto('/', { waitUntil: 'domcontentloaded' });
+	const demo = page.getByTestId('network-demo');
+	await expect(demo).toHaveAttribute('data-demo-ready', 'true');
+	const protect = demo.getByRole('button', { name: 'Protect', exact: true });
+	await protect.click();
+	const dialog = demo.getByRole('dialog', { name: 'Choose a lock' });
+	await expect(dialog).toBeVisible();
+	await expect(dialog).toHaveAttribute('aria-modal', 'true');
+	expect(await dialog.evaluate((el) => el.matches(':modal'))).toBe(true);
+	await page.keyboard.press('Escape');
+	await expect(dialog).toHaveCount(0);
+	await expect(protect).toBeFocused();
+	await demo.getByRole('link', { name: 'Edit' }).click();
+	await expect(page).toHaveURL(/\/features\/network-blocks$/);
+	await expect(page.getByTestId('network-demo').getByText('Choose what to block')).toBeVisible();
 });
 
 test.describe('Network Block marketing walkthrough', () => {
@@ -64,7 +93,7 @@ test.describe('Network Block marketing walkthrough', () => {
 		const enabled = demo.getByRole('switch', { name: 'Enabled' });
 		await expect(enabled).toHaveAttribute('aria-checked', 'true');
 		await demo.getByRole('button', { name: 'Protect', exact: true }).click();
-		await expect(demo.getByText('Choose a lock')).toBeVisible();
+		await expect(demo.getByRole('dialog', { name: 'Choose a lock' })).toBeVisible();
 		await expect(enabled).toBeEnabled(); // Opening the dialog does not lock anything.
 		await demo.getByRole('button', { name: /Until a date/ }).click();
 		await demo.getByRole('button', { name: 'Review lock' }).click();
@@ -132,6 +161,7 @@ test.describe('Network Block marketing walkthrough', () => {
 		const demo = page.getByTestId('network-demo');
 		await demo.getByRole('button', { name: 'Play', exact: true }).click();
 		await expect(demo.locator('.lock-config')).toBeVisible({ timeout: 24_000 });
+		await expect(demo.locator('dialog')).toHaveAttribute('aria-modal', 'false');
 		await expect(demo.locator('.policy-protection')).toHaveCount(0);
 		await expect(demo.getByText(/cannot be weakened before/)).toBeVisible({ timeout: 10_000 });
 		await expect(demo.locator('.policy-protection')).toBeVisible({ timeout: 10_000 });

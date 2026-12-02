@@ -1,4 +1,6 @@
 import { createSignal, createMemo, onSettled, For } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { localizeHref } from '$lib/paraglide/runtime';
 import {
 	Check,
 	Eye,
@@ -25,6 +27,55 @@ const cls = (value: string) =>
 		.map((part) => (styles[part] ? part + ' ' + styles[part] : part))
 		.join(' ');
 
+/** Native modal for manual interaction; a scene-local overlay for guided playback
+ * so the scripted pointer and playback controls stay in the same scene. */
+function DemoModal(props: {
+	guided?: boolean;
+	label: string;
+	onClose: () => void;
+	children: JSX.Element;
+}) {
+	let dialog!: HTMLDialogElement;
+	onSettled(() => {
+		if (props.guided) return;
+		const opener = document.activeElement;
+		dialog.showModal();
+		return () => {
+			if (dialog.open) dialog.close();
+			if (opener instanceof HTMLElement && opener.isConnected)
+				opener.focus({ preventScroll: true });
+		};
+	});
+	return (
+		<div
+			class={cls('modal-layer') + (props.guided ? ' ' + cls('guided-modal-layer') : '')}
+			onClick={(event) => {
+				if (props.guided && event.target === event.currentTarget) props.onClose();
+			}}
+		>
+			<dialog
+				ref={dialog}
+				class={cls('demo-dialog')}
+				open={props.guided}
+				aria-label={props.label}
+				aria-modal={props.guided ? 'false' : 'true'}
+				onCancel={(event) => {
+					event.preventDefault();
+					props.onClose();
+				}}
+				onClick={(event) => {
+					if (!props.guided && event.target === event.currentTarget) props.onClose();
+				}}
+				onKeyDown={(event) => {
+					if (props.guided && event.key === 'Escape') props.onClose();
+				}}
+			>
+				{props.children}
+			</dialog>
+		</div>
+	);
+}
+
 type Stage = 'content' | 'schedule' | 'review' | 'result';
 export default function NetworkBlockDemo(props: { compact?: boolean }) {
 	const compact = () => props.compact ?? false;
@@ -41,6 +92,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 	const [enabled, setEnabled] = createSignal(true);
 	const [locked, setLocked] = createSignal(false);
 	const [lockDialogOpen, setLockDialogOpen] = createSignal(false);
+	const [guidedLock, setGuidedLock] = createSignal(false);
 	const [viewingDetails, setViewingDetails] = createSignal(false);
 	const [menuOpen, setMenuOpen] = createSignal(false);
 	let menuRoot: HTMLDivElement | undefined;
@@ -155,6 +207,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 		setEnabled(true);
 		setLocked(false);
 		setLockDialogOpen(false);
+		setGuidedLock(true);
 		setViewingDetails(false);
 		setMenuOpen(false);
 		setLockKind('reflection');
@@ -266,9 +319,15 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 	}
 	function openLockDialog() {
 		playback.manual();
+		setGuidedLock(false);
 		setLockKind('until');
 		setLockConfirmation(false);
 		setLockDialogOpen(true);
+	}
+	function closeLockDialog() {
+		playback.manual();
+		setLockDialogOpen(false);
+		setLockConfirmation(false);
 	}
 	function requestLock() {
 		playback.manual();
@@ -691,420 +750,466 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 					</>
 				) : (
 					<>
-						<div class={cls('result-heading')}>
-							<span>{m.demo_result_heading()}</span>
-						</div>
-						<article
-							class={
-								cls('policy-card') +
-								(policyActive() ? ' ' + cls('enforcing') : '') +
-								(!enabled() ? ' ' + cls('inactive') : '')
-							}
-							aria-label={m.demo_network_label()}
-						>
-							<div class={cls('state-rail')} aria-hidden="true">
-								<span />
-							</div>
-							<div class={cls('policy-body')}>
-								<div class={cls('policy-header')}>
-									<div class={cls('identity')}>
-										<div class={cls('policy-name-row')}>
-											<span class={cls('policy-icon')}>
-												<Globe
-													size={21}
-													strokeWidth={1.75}
-													aria-hidden="true"
-												/>
-											</span>
-											<div class={cls('policy-name-content')}>
-												<h3>{m.policy_name()}</h3>
-												<div class={cls('schedule-copy')}>
-													<span>{scheduleLabel()}</span>
+						<div class={cls('result-scene')}>
+							<div
+								class={cls('result-content')}
+								inert={lockDialogOpen() && guidedLock()}
+							>
+								<div class={cls('result-heading')}>
+									<span>{m.demo_result_heading()}</span>
+								</div>
+								<article
+									class={
+										cls('policy-card') +
+										(policyActive() ? ' ' + cls('enforcing') : '') +
+										(!enabled() ? ' ' + cls('inactive') : '')
+									}
+									aria-label={m.demo_network_label()}
+								>
+									<div class={cls('state-rail')} aria-hidden="true">
+										<span />
+									</div>
+									<div class={cls('policy-body')}>
+										<div class={cls('policy-header')}>
+											<div class={cls('identity')}>
+												<div class={cls('policy-name-row')}>
+													<span class={cls('policy-icon')}>
+														<Globe
+															size={21}
+															strokeWidth={1.75}
+															aria-hidden="true"
+														/>
+													</span>
+													<div class={cls('policy-name-content')}>
+														<h3>{m.policy_name()}</h3>
+														<div class={cls('schedule-copy')}>
+															<span>{scheduleLabel()}</span>
+														</div>
+													</div>
+												</div>
+											</div>
+											<div class={cls('policy-state')}>
+												<div class={cls('state-line')}>
+													<span class={cls('state-word')}>
+														{!enabled()
+															? m.demo_disabled()
+															: policyActive()
+																? m.demo_enabled()
+																: m.demo_scheduled()}
+													</span>
+												</div>
+												<div class={cls('enable-action')}>
+													<span>{m.demo_enabled_label()}</span>
+													<button
+														class={cls('enable-switch')}
+														type="button"
+														role="switch"
+														aria-checked={enabled() ? 'true' : 'false'}
+														aria-label={m.demo_enabled_label()}
+														disabled={lockedNow() && enabled()}
+														onClick={() => {
+															playback.manual();
+															setEnabled(!enabled());
+														}}
+														data-demo-target="enabled"
+													>
+														<span
+															class={cls('enable-thumb')}
+															aria-hidden="true"
+														/>
+													</button>
+												</div>
+											</div>
+										</div>
+										<div class={cls('policy-grid')}>
+											<dl class={cls('policy-facts')}>
+												<div>
+													<dt>{m.policy_site_packs()}</dt>
+													<dd>{category() ? 1 : 0}</dd>
+												</div>
+												<div>
+													<dt>{m.policy_rules()}</dt>
+													<dd>{addedDomain() ? 1 : 0}</dd>
+												</div>
+											</dl>
+											{locked() ? (
+												<div
+													class={cls('policy-protection')}
+													title={m.demo_lock_warning()}
+												>
+													<LockKeyhole size={15} aria-hidden="true" />
+													<span>{m.demo_locked()}</span>
+													<span class={cls('protection-detail')}>
+														{lockKind() === 'until'
+															? lockEndDate() + ' · ' + lockEndTime()
+															: lockTitle(lockKind())}
+													</span>
+												</div>
+											) : null}
+										</div>
+										<div class={cls('policy-footer')}>
+											<div class={cls('policy-actions actions')}>
+												{compact() && !lockedNow() ? (
+													<a
+														class={cls('quiet-action edit-action')}
+														href={localizeHref(
+															'/features/network-blocks'
+														)}
+													>
+														<Pencil size={15} aria-hidden="true" />
+														<span>{m.demo_edit()}</span>
+													</a>
+												) : (
+													<button
+														class={cls('quiet-action edit-action')}
+														type="button"
+														onClick={() => {
+															playback.manual();
+															if (lockedNow())
+																setViewingDetails(true);
+															else setStage('content');
+														}}
+													>
+														{lockedNow() ? (
+															<>
+																<Eye size={15} aria-hidden="true" />
+																<span>{m.demo_view()}</span>
+															</>
+														) : (
+															<>
+																<Pencil
+																	size={15}
+																	aria-hidden="true"
+																/>
+																<span>{m.demo_edit()}</span>
+															</>
+														)}
+													</button>
+												)}
+												<button
+													class={
+														cls('quiet-action commit-action') +
+														((playback.phase === 'hover' ||
+															playback.phase === 'press') &&
+														pointerTarget() === 'lock'
+															? ' ' + cls('guide-active')
+															: '')
+													}
+													type="button"
+													data-demo-target="lock"
+													onClick={() => {
+														if (locked()) {
+															playback.manual();
+															setViewingDetails(true);
+														} else openLockDialog();
+													}}
+												>
+													{locked() ? (
+														<>
+															<LockKeyhole
+																size={15}
+																aria-hidden="true"
+															/>
+															<span>
+																{m.demo_review_protection()}
+															</span>
+														</>
+													) : (
+														<>
+															<LockOpen
+																size={15}
+																aria-hidden="true"
+															/>
+															<span>{m.demo_protect_action()}</span>
+														</>
+													)}
+												</button>
+												<div
+													class={cls('policy-menu')}
+													ref={(el) => {
+														menuRoot = el;
+													}}
+												>
+													<button
+														type="button"
+														class={cls('more-action')}
+														aria-label={m.demo_more_options()}
+														aria-expanded={
+															menuOpen() ? 'true' : 'false'
+														}
+														onClick={() => {
+															playback.manual();
+															setMenuOpen(!menuOpen());
+														}}
+													>
+														<Ellipsis size={16} aria-hidden="true" />
+													</button>
+													{menuOpen() ? (
+														<div class={cls('menu-panel')}>
+															<button
+																type="button"
+																disabled={lockedNow()}
+																onClick={() => {
+																	playback.manual();
+																	applyScript(-1);
+																}}
+															>
+																<Trash2
+																	size={15}
+																	aria-hidden="true"
+																/>
+																{m.policy_delete()}
+															</button>
+														</div>
+													) : null}
 												</div>
 											</div>
 										</div>
 									</div>
-									<div class={cls('policy-state')}>
-										<div class={cls('state-line')}>
-											<span class={cls('state-word')}>
-												{!enabled()
-													? m.demo_disabled()
-													: policyActive()
-														? m.demo_enabled()
-														: m.demo_scheduled()}
-											</span>
-										</div>
-										<div class={cls('enable-action')}>
-											<span>{m.demo_enabled_label()}</span>
-											<button
-												class={cls('enable-switch')}
-												type="button"
-												role="switch"
-												aria-checked={enabled() ? 'true' : 'false'}
-												aria-label={m.demo_enabled_label()}
-												disabled={lockedNow() && enabled()}
-												onClick={() => {
-													playback.manual();
-													setEnabled(!enabled());
-												}}
-												data-demo-target="enabled"
-											>
-												<span
-													class={cls('enable-thumb')}
-													aria-hidden="true"
-												/>
-											</button>
-										</div>
-									</div>
-								</div>
-								<div class={cls('policy-grid')}>
-									<dl class={cls('policy-facts')}>
-										<div>
-											<dt>{m.policy_site_packs()}</dt>
-											<dd>{category() ? 1 : 0}</dd>
-										</div>
-										<div>
-											<dt>{m.policy_rules()}</dt>
-											<dd>{addedDomain() ? 1 : 0}</dd>
-										</div>
-									</dl>
-									{locked() ? (
-										<div
-											class={cls('policy-protection')}
-											title={m.demo_lock_warning()}
-										>
-											<LockKeyhole size={15} aria-hidden="true" />
-											<span>{m.demo_locked()}</span>
-											<span class={cls('protection-detail')}>
-												{lockKind() === 'until'
-													? lockEndDate() + ' · ' + lockEndTime()
-													: lockTitle(lockKind())}
-											</span>
-										</div>
-									) : null}
-								</div>
-								<div class={cls('policy-footer')}>
-									<div class={cls('policy-actions actions')}>
-										<button
-											class={cls('quiet-action edit-action')}
-											type="button"
-											onClick={() => {
-												playback.manual();
-												if (lockedNow()) setViewingDetails(true);
-												else setStage('content');
-											}}
-										>
-											{lockedNow() ? (
-												<>
-													<Eye size={15} aria-hidden="true" />
-													<span>{m.demo_view()}</span>
-												</>
-											) : (
-												<>
-													<Pencil size={15} aria-hidden="true" />
-													<span>{m.demo_edit()}</span>
-												</>
-											)}
-										</button>
-										<button
-											class={
-												cls('quiet-action commit-action') +
-												((playback.phase === 'hover' ||
-													playback.phase === 'press') &&
-												pointerTarget() === 'lock'
-													? ' ' + cls('guide-active')
-													: '')
-											}
-											type="button"
-											data-demo-target="lock"
-											onClick={() => {
-												if (locked()) {
-													playback.manual();
-													setViewingDetails(true);
-												} else openLockDialog();
-											}}
-										>
-											{locked() ? (
-												<>
-													<LockKeyhole size={15} aria-hidden="true" />
-													<span>{m.demo_review_protection()}</span>
-												</>
-											) : (
-												<>
-													<LockOpen size={15} aria-hidden="true" />
-													<span>{m.demo_protect_action()}</span>
-												</>
-											)}
-										</button>
-										<div
-											class={cls('policy-menu')}
-											ref={(el) => {
-												menuRoot = el;
-											}}
-										>
-											<button
-												type="button"
-												class={cls('more-action')}
-												aria-label={m.demo_more_options()}
-												aria-expanded={menuOpen() ? 'true' : 'false'}
-												onClick={() => {
-													playback.manual();
-													setMenuOpen(!menuOpen());
-												}}
-											>
-												<Ellipsis size={16} aria-hidden="true" />
-											</button>
-											{menuOpen() ? (
-												<div class={cls('menu-panel')}>
-													<button
-														type="button"
-														disabled={lockedNow()}
-														onClick={() => {
-															playback.manual();
-															applyScript(-1);
-														}}
-													>
-														<Trash2 size={15} aria-hidden="true" />
-														{m.policy_delete()}
-													</button>
-												</div>
-											) : null}
-										</div>
-									</div>
-								</div>
-							</div>
-						</article>
-						{lockDialogOpen() ? (
-							<>
-								<section
-									class={cls('lock-config')}
-									aria-labelledby="demo-lock-heading"
-								>
-									<div class={cls('lock-config-heading')}>
-										<div>
-											<span class={cls('lock-eyebrow')}>
-												{m.demo_lock_protection_label()}
-											</span>
-											<h3 id="demo-lock-heading">
-												{m.demo_lock_protect_heading()}
-											</h3>
-											<p>{m.demo_lock_choose_hint()}</p>
-										</div>
-										<button
-											class={cls('icon-button')}
-											type="button"
-											aria-label={m.demo_lock_cancel()}
-											onClick={() => {
-												playback.manual();
-												setLockDialogOpen(false);
-											}}
-										>
-											<X size={17} aria-hidden="true" />
-										</button>
-									</div>
-									<div
-										class={cls('lock-options')}
-										aria-label={m.demo_lock_mode_label()}
-									>
-										<For each={lockKinds}>
-											{(kind) => (
-												<>
+								</article>
+								{!compact() ? (
+									<>
+										<p class={cls('result-note')} role="status">
+											{lockedNow()
+												? m.demo_lock_warning()
+												: m.demo_result_help()}
+										</p>
+										{addedDomain() && !lockDialogOpen() ? (
+											<>
+												<div class={cls('browser-action')}>
 													<button
 														class={
 															'' +
-															(lockKind() === kind
-																? ' ' + cls('selected')
-																: '') +
 															((playback.phase === 'hover' ||
 																playback.phase === 'press') &&
-															pointerTarget() === 'lock-until' &&
-															kind === 'until'
+															pointerTarget() === 'browser-open'
 																? ' ' + cls('guide-active')
 																: '')
 														}
 														type="button"
-														aria-pressed={
-															lockKind() === kind ? 'true' : 'false'
-														}
-														disabled={
-															kind === 'schedule' &&
-															scheduleMode() !== 'scheduled'
-														}
-														data-demo-target={
-															kind === 'until'
-																? 'lock-until'
-																: undefined
-														}
-														onClick={() => selectLock(kind)}
+														data-demo-target="browser-open"
+														onClick={openBrowser}
 													>
-														<span class={cls('lock-mode-icon')}>
-															{kind === 'reflection' ? (
-																<>
-																	<Hourglass
-																		size={17}
-																		aria-hidden="true"
-																	/>
-																</>
-															) : kind === 'schedule' ? (
-																<>
-																	<CalendarClock
-																		size={17}
-																		aria-hidden="true"
-																	/>
-																</>
-															) : (
-																<>
-																	<LockKeyhole
-																		size={17}
-																		aria-hidden="true"
-																	/>
-																</>
-															)}
-														</span>
-														<span>
-															<strong>{lockTitle(kind)}</strong>
-															<small>{lockDescription(kind)}</small>
-														</span>
-														{lockKind() === kind ? (
-															<>
-																<Check
-																	size={16}
-																	aria-hidden="true"
-																/>
-															</>
-														) : null}
+														<Globe size={16} aria-hidden="true" />
+														{m.demo_browser_open()}
 													</button>
-												</>
-											)}
-										</For>
-									</div>
-									{lockKind() === 'until' ? (
-										<>
-											<div class={cls('lock-deadline')}>
-												<label>
-													{m.demo_lock_end_date()}
-													<input
-														type="date"
-														value={lockEndDate()}
-														onInput={(event) => {
-															setLockEndDate(
-																event.currentTarget.value
-															);
-														}}
-														onChange={() => {
-															playback.manual();
-															setLockConfirmation(false);
-														}}
-													/>
-												</label>
-												<label>
-													{m.demo_lock_end_time()}
-													<input
-														type="time"
-														value={lockEndTime()}
-														onInput={(event) => {
-															setLockEndTime(
-																event.currentTarget.value
-															);
-														}}
-														onChange={() => {
-															playback.manual();
-															setLockConfirmation(false);
-														}}
-													/>
-												</label>
+													<small>{m.demo_browser_preview_note()}</small>
+												</div>
+											</>
+										) : null}
+									</>
+								) : null}
+							</div>
+							{lockDialogOpen() ? (
+								<DemoModal
+									guided={guidedLock()}
+									label={m.demo_lock_protect_heading()}
+									onClose={closeLockDialog}
+								>
+									<section class={cls('lock-config')}>
+										<div class={cls('lock-config-heading')}>
+											<div>
+												<span class={cls('lock-eyebrow')}>
+													{m.demo_lock_protection_label()}
+												</span>
+												<h3>{m.demo_lock_protect_heading()}</h3>
+												<p>{m.demo_lock_choose_hint()}</p>
 											</div>
-										</>
-									) : null}
-									{lockConfirmation() ? (
-										<>
-											<p class={cls('lock-warning')} role="status">
-												{m.demo_lock_confirm_warning()}
-											</p>
-										</>
-									) : null}
-									<div class={cls('lock-config-actions')}>
-										<button
-											type="button"
-											onClick={() => {
-												playback.manual();
-												setLockDialogOpen(false);
-											}}
-										>
-											{m.demo_lock_cancel()}
-										</button>
-										<button
-											class={
-												cls('primary') +
-												((playback.phase === 'hover' ||
-													playback.phase === 'press') &&
-												(pointerTarget() === 'lock-apply' ||
-													pointerTarget() === 'lock-confirm')
-													? ' ' + cls('guide-active')
-													: '')
-											}
-											type="button"
-											data-demo-target={
-												lockConfirmation() ? 'lock-apply' : 'lock-confirm'
-											}
-											disabled={!lockEndValid()}
-											onClick={requestLock}
-										>
-											<LockKeyhole size={15} aria-hidden="true" />
-											{lockConfirmation()
-												? m.demo_lock_apply()
-												: m.demo_lock_continue()}
-										</button>
-									</div>
-								</section>
-							</>
-						) : null}
-						{viewingDetails() ? (
-							<>
-								<section class={cls('view-config')} aria-label={m.demo_view()}>
-									<div>
-										<strong>{m.policy_name()}</strong>
-										<p>{scheduleLabel()}</p>
-										<p>
-											{m.demo_lock_status()}: {lockTitle(lockKind())}
-										</p>
-									</div>
-									<button type="button" onClick={() => setViewingDetails(false)}>
-										{m.demo_lock_cancel()}
-									</button>
-								</section>
-							</>
-						) : null}
-						{!compact() ? (
-							<>
-								<p class={cls('result-note')} role="status">
-									{lockedNow() ? m.demo_lock_warning() : m.demo_result_help()}
-								</p>
-								{addedDomain() && !lockDialogOpen() ? (
-									<>
-										<div class={cls('browser-action')}>
+											<button
+												class={cls('icon-button')}
+												type="button"
+												aria-label={m.demo_lock_cancel()}
+												onClick={closeLockDialog}
+											>
+												<X size={17} aria-hidden="true" />
+											</button>
+										</div>
+										<div class={cls('lock-config-body')}>
+											<div
+												class={cls('lock-options')}
+												aria-label={m.demo_lock_mode_label()}
+											>
+												<For each={lockKinds}>
+													{(kind) => (
+														<>
+															<button
+																class={
+																	'' +
+																	(lockKind() === kind
+																		? ' ' + cls('selected')
+																		: '') +
+																	((playback.phase === 'hover' ||
+																		playback.phase ===
+																			'press') &&
+																	pointerTarget() ===
+																		'lock-until' &&
+																	kind === 'until'
+																		? ' ' + cls('guide-active')
+																		: '')
+																}
+																type="button"
+																aria-pressed={
+																	lockKind() === kind
+																		? 'true'
+																		: 'false'
+																}
+																disabled={
+																	kind === 'schedule' &&
+																	scheduleMode() !== 'scheduled'
+																}
+																data-demo-target={
+																	kind === 'until'
+																		? 'lock-until'
+																		: undefined
+																}
+																onClick={() => selectLock(kind)}
+															>
+																<span class={cls('lock-mode-icon')}>
+																	{kind === 'reflection' ? (
+																		<>
+																			<Hourglass
+																				size={17}
+																				aria-hidden="true"
+																			/>
+																		</>
+																	) : kind === 'schedule' ? (
+																		<>
+																			<CalendarClock
+																				size={17}
+																				aria-hidden="true"
+																			/>
+																		</>
+																	) : (
+																		<>
+																			<LockKeyhole
+																				size={17}
+																				aria-hidden="true"
+																			/>
+																		</>
+																	)}
+																</span>
+																<span>
+																	<strong>
+																		{lockTitle(kind)}
+																	</strong>
+																	<small>
+																		{lockDescription(kind)}
+																	</small>
+																</span>
+																{lockKind() === kind ? (
+																	<>
+																		<Check
+																			size={16}
+																			aria-hidden="true"
+																		/>
+																	</>
+																) : null}
+															</button>
+														</>
+													)}
+												</For>
+											</div>
+											{lockKind() === 'until' ? (
+												<>
+													<div class={cls('lock-deadline')}>
+														<label>
+															{m.demo_lock_end_date()}
+															<input
+																type="date"
+																value={lockEndDate()}
+																onInput={(event) => {
+																	setLockEndDate(
+																		event.currentTarget.value
+																	);
+																}}
+																onChange={() => {
+																	playback.manual();
+																	setLockConfirmation(false);
+																}}
+															/>
+														</label>
+														<label>
+															{m.demo_lock_end_time()}
+															<input
+																type="time"
+																value={lockEndTime()}
+																onInput={(event) => {
+																	setLockEndTime(
+																		event.currentTarget.value
+																	);
+																}}
+																onChange={() => {
+																	playback.manual();
+																	setLockConfirmation(false);
+																}}
+															/>
+														</label>
+													</div>
+												</>
+											) : null}
+											{lockConfirmation() ? (
+												<>
+													<p class={cls('lock-warning')} role="status">
+														{m.demo_lock_confirm_warning()}
+													</p>
+												</>
+											) : null}
+										</div>
+										<div class={cls('lock-config-actions')}>
+											<button type="button" onClick={closeLockDialog}>
+												{m.demo_lock_cancel()}
+											</button>
 											<button
 												class={
-													'' +
+													cls('primary') +
 													((playback.phase === 'hover' ||
 														playback.phase === 'press') &&
-													pointerTarget() === 'browser-open'
+													(pointerTarget() === 'lock-apply' ||
+														pointerTarget() === 'lock-confirm')
 														? ' ' + cls('guide-active')
 														: '')
 												}
 												type="button"
-												data-demo-target="browser-open"
-												onClick={openBrowser}
+												data-demo-target={
+													lockConfirmation()
+														? 'lock-apply'
+														: 'lock-confirm'
+												}
+												disabled={!lockEndValid()}
+												onClick={requestLock}
 											>
-												<Globe size={16} aria-hidden="true" />
-												{m.demo_browser_open()}
+												<LockKeyhole size={15} aria-hidden="true" />
+												{lockConfirmation()
+													? m.demo_lock_apply()
+													: m.demo_lock_continue()}
 											</button>
-											<small>{m.demo_browser_preview_note()}</small>
 										</div>
-									</>
-								) : null}
-							</>
-						) : null}
+									</section>
+								</DemoModal>
+							) : null}
+							{viewingDetails() ? (
+								<DemoModal
+									label={m.demo_review_protection()}
+									onClose={() => setViewingDetails(false)}
+								>
+									<section class={cls('view-config')}>
+										<div>
+											<strong>{m.policy_name()}</strong>
+											<p>{scheduleLabel()}</p>
+											<p>
+												{m.demo_lock_status()}: {lockTitle(lockKind())}
+											</p>
+										</div>
+										<button
+											type="button"
+											onClick={() => setViewingDetails(false)}
+										>
+											{m.demo_lock_cancel()}
+										</button>
+									</section>
+								</DemoModal>
+							) : null}
+						</div>
 					</>
 				)}
 				{!compact() ? (

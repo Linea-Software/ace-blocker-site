@@ -50,6 +50,9 @@ describe('Solid 2 Network Blocks marketing walkthrough', () => {
 		await enabled.click();
 		flush();
 		await expect.element(demo.getByText(m.demo_enabled(), { exact: true })).toBeVisible();
+		await expect
+			.element(demo.getByRole('link', { name: m.demo_edit() }))
+			.toHaveAttribute('href', '/features/network-blocks');
 		const more = demo.getByRole('button', { name: m.demo_more_options() });
 		await more.click();
 		flush();
@@ -57,8 +60,11 @@ describe('Solid 2 Network Blocks marketing walkthrough', () => {
 		await more.click();
 		await demo.getByRole('button', { name: m.demo_protect_action(), exact: true }).click();
 		flush();
+		const dialog = demo.getByRole('dialog', { name: m.demo_lock_protect_heading() });
+		await expect.element(dialog).toBeVisible();
+		await expect.element(dialog).toHaveAttribute('aria-modal', 'true');
 		await expect.element(enabled).toBeEnabled();
-		await demo.getByRole('button', { name: m.demo_lock_continue() }).click();
+		await dialog.getByRole('button', { name: m.demo_lock_continue() }).click();
 		flush();
 		await demo.getByRole('button', { name: m.demo_lock_apply() }).click();
 		flush();

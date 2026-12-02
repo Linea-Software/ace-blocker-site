@@ -646,6 +646,8 @@
 }
 
 .policy-card .edit-action {
+	border-radius: 4px;
+	text-decoration: none;
 	background: var(--surface-raised);
 }
 
@@ -800,42 +802,93 @@
 .policy-card {
 	margin: 12px;
 }
+.result-scene {
+	display: grid;
+	isolation: isolate;
+}
+.result-content,
+.guided-modal-layer {
+	grid-area: 1 / 1;
+	min-width: 0;
+}
+.modal-layer {
+	display: contents;
+}
+.guided-modal-layer {
+	display: grid;
+	place-items: center;
+	align-self: stretch;
+	padding: 12px;
+	background: var(--overlay);
+	z-index: 20;
+}
+.demo-dialog {
+	position: fixed;
+	inset: 0;
+	margin: auto;
+	width: min(640px, calc(100vw - 32px));
+	max-width: none;
+	max-height: calc(100dvh - 32px);
+	padding: 0;
+	border: 1px solid var(--border-strong);
+	border-radius: 6px;
+	background: var(--surface-raised);
+	color: var(--foreground);
+	box-shadow: var(--modal-shadow);
+	overflow: hidden;
+}
+.demo-dialog[open] {
+	display: flex;
+	flex-direction: column;
+}
+.demo-dialog::backdrop {
+	background: var(--overlay);
+}
+.guided-modal-layer .demo-dialog {
+	position: relative;
+	inset: auto;
+	margin: 0;
+	width: 100%;
+	max-height: none;
+}
 .lock-config,
 .view-config {
-	display: grid;
-	gap: 14px;
-	margin: 14px 18px;
-	padding: 17px;
-	border: 1px solid var(--border-strong);
-	border-radius: 5px;
-	background: var(--surface-raised);
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
 }
 .lock-config-heading {
 	display: flex;
 	justify-content: space-between;
 	align-items: flex-start;
 	gap: 12px;
+	padding: 16px 20px;
+	background: var(--surface-modal-chrome);
+	border-bottom: 1px solid var(--border);
 }
 .lock-eyebrow {
 	display: block;
 	margin-bottom: 4px;
-	color: var(--signal-deep);
+	color: var(--muted-foreground);
 	font: 600 11px var(--font-sans);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
 }
 .lock-config h3 {
 	margin: 0;
-	font: 600 21px var(--font-sans);
+	font: 600 26px/1.2 var(--font-sans);
 }
 .lock-config-heading p,
 .view-config p {
 	margin: 5px 0 0;
 	color: var(--muted-foreground);
-	font-size: 12px;
+	font-size: 13px;
 	line-height: 1.5;
 }
 .lock-config .icon-button {
 	display: grid;
 	place-items: center;
+	flex: 0 0 36px;
 	width: 36px;
 	height: 36px;
 	border: 1px solid var(--border);
@@ -843,6 +896,13 @@
 	background: transparent;
 	color: var(--foreground);
 	cursor: pointer;
+}
+.lock-config-body {
+	display: grid;
+	gap: 14px;
+	padding: 18px 20px;
+	min-height: 0;
+	overflow-y: auto;
 }
 .lock-options {
 	display: grid;
@@ -858,13 +918,14 @@
 	text-align: left;
 	border: 1px solid var(--border);
 	border-radius: 4px;
-	background: var(--surface-control);
+	background: var(--card);
 	color: var(--foreground);
 	cursor: pointer;
 }
 .lock-options button.selected {
 	border-color: var(--foreground);
 	box-shadow: inset 0 0 0 1px var(--foreground);
+	background: var(--surface-control);
 }
 .lock-options button > span:nth-child(2) {
 	display: grid;
@@ -915,6 +976,9 @@
 	line-height: 1.5;
 }
 .lock-config-actions {
+	padding: 12px 20px;
+	background: var(--surface-modal-chrome);
+	border-top: 1px solid var(--border);
 	display: flex;
 	justify-content: flex-end;
 	flex-wrap: wrap;
@@ -940,17 +1004,32 @@
 	color: var(--background);
 }
 .view-config {
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
+	padding: 20px;
+	gap: 16px;
+}
+.view-config button {
+	align-self: flex-end;
 }
 @media (max-width: 520px) {
-	.lock-config,
+	.lock-config-heading,
+	.lock-config-body,
+	.lock-config-actions,
 	.view-config {
-		margin: 12px;
 		padding: 12px;
 	}
-	.view-config {
-		grid-template-columns: 1fr;
+	.lock-config h3 {
+		font-size: 22px;
+	}
+	.lock-options button {
+		gap: 8px;
+		padding: 8px;
+	}
+	.lock-deadline label {
+		min-width: 0;
+		max-width: 100%;
+	}
+	.lock-deadline input {
+		max-width: 100%;
 	}
 }
 .result-note {
