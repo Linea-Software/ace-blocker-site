@@ -51,20 +51,20 @@ export default function HomePage() {
 
 			<main id="main-content">
 				<section class="border-b border-border" data-testid="home-hero">
-					<div class="ace-shell py-8 sm:py-8 lg:py-6">
+					<div class="ace-shell pt-10 pb-8 sm:pt-12 sm:pb-10 lg:pt-10 lg:pb-10">
 						<h1 class="text-center font-display text-[clamp(2.5rem,5.2vw,4rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
 							{m.home_title()}
 						</h1>
 						<div class="mt-4 grid gap-6">
 							<div
 								data-testid="home-hero-copy"
-								class="mx-auto w-full max-w-3xl min-w-0 text-center"
+								class="mx-auto w-full max-w-2xl min-w-0 text-center"
 							>
 								<p class="text-lg leading-relaxed text-muted-foreground sm:text-xl">
 									{m.home_description()}
 								</p>
 
-								<div class="mt-4 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
+								<div class="mt-3 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
 									<a
 										href={localizeHref('/download')}
 										class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-foreground px-5 font-medium text-background hover:opacity-90"
@@ -97,7 +97,7 @@ export default function HomePage() {
 								</Show>
 							</div>
 
-							<div data-testid="home-hero-visual" class="min-w-0 text-center">
+							<div data-testid="home-hero-visual" class="min-w-0 pt-2 text-center">
 								<HeroBlockDemo />
 								<a
 									href={localizeHref('/features/network-blocks')}

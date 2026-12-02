@@ -328,7 +328,7 @@
 	.scene {
 		grid-template-columns: minmax(0, 0.85fr) 36px minmax(0, 1.15fr);
 		gap: 12px;
-		padding: 14px 18px;
+		padding: 18px 18px 20px;
 	}
 	.ruleTop {
 		padding: 14px 14px 0;
@@ -339,7 +339,7 @@
 		flex-basis: 36px;
 	}
 	.ruleBody {
-		padding: 14px;
+		padding: 16px 14px;
 	}
 	.domain {
 		font-size: 18px;
@@ -351,7 +351,7 @@
 		font-size: 12px;
 	}
 	.ruleFooter {
-		padding: 11px 14px;
+		padding: 12px 14px;
 	}
 	.chrome {
 		padding: 11px;
@@ -360,7 +360,7 @@
 		font-size: 12px;
 	}
 	.page {
-		min-height: 130px;
+		min-height: 158px;
 	}
 	.notFound {
 		font-size: 25px;
@@ -371,8 +371,8 @@
 		font-size: 13px;
 	}
 	.caption {
-		padding: 10px 18px;
-		min-height: 58px;
+		padding: 12px 18px;
+		min-height: 66px;
 	}
 	.caption p {
 		font-size: 13px;
@@ -403,7 +403,7 @@
 		animation: none;
 	}
 	.page {
-		min-height: 118px;
+		min-height: 124px;
 	}
 	.step {
 		flex-wrap: wrap;
