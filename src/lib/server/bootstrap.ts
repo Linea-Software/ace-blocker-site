@@ -5,6 +5,7 @@ import { assertProductionEnvironment } from '$lib/server/config/production';
 import { assertDevelopmentEnvironment } from '$lib/server/config/development';
 import { assertLocalDevelopmentDatabase } from '$lib/server/config/dev-admin';
 import { startAceHostsSitePackSync, syncAceHostsSitePacks } from '$lib/server/ace-hosts-site-packs';
+import { startDiagnosticsRetention } from '$lib/server/diagnostics';
 
 // Called once before the first request, never during a build. In particular,
 // development admin provisioning must NEVER run on a remote production DB.
@@ -30,6 +31,7 @@ export function initializeSite(): Promise<void> {
 		}
 		await initializeCache();
 		if (!development) startAceHostsSitePackSync();
+		startDiagnosticsRetention();
 		logger.info('Application initialized');
 	})().catch((error) => {
 		initialized = undefined;

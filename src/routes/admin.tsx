@@ -3,6 +3,7 @@ import type { JSX } from '@solidjs/web';
 import { useLocation } from '@solidjs/router';
 import { Title } from '@solidjs/meta';
 import {
+	Activity,
 	ArrowLeft,
 	ChevronDown,
 	ChevronRight,
@@ -19,7 +20,8 @@ import { assertAdminSession } from './admin/auth';
 
 const mainLinks = [
 	{ href: '/admin/dashboard', label: m.admin_nav_metrics, Icon: LayoutDashboard },
-	{ href: '/admin/users', label: m.admin_nav_users, Icon: Users }
+	{ href: '/admin/users', label: m.admin_nav_users, Icon: Users },
+	{ href: '/admin/diagnostics', label: m.admin_diagnostics_title, Icon: Activity }
 ];
 const releaseLinks = [
 	{
@@ -53,6 +55,7 @@ export default function AdminLayout(props: { children?: JSX.Element }) {
 			({
 				'/admin/dashboard': m.admin_metrics_page_title,
 				'/admin/users': m.admin_users_page_title,
+				'/admin/diagnostics': m.admin_diagnostics_title,
 				'/admin/releases/installers': m.admin_releases_installers_page_title,
 				'/admin/releases/resistance': m.admin_releases_resistance_page_title,
 				'/admin/releases/site-packs': m.admin_releases_site_packs_page_title

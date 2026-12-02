@@ -1,4 +1,4 @@
-import { pgTable, text, timestamp, index } from 'drizzle-orm/pg-core';
+import { pgTable, text, timestamp, index, integer, varchar } from 'drizzle-orm/pg-core';
 import { user, session, account, apikey, twoFactor } from './auth-schema';
 import { relations } from 'drizzle-orm';
 
@@ -110,4 +110,21 @@ export const deviceLinks = pgTable(
 		consumedAt: timestamp('consumed_at', { withTimezone: true })
 	},
 	(table) => [index('device_links_expiry_idx').on(table.expiresAt)]
+);
+
+/** Anonymous, explicitly submitted desktop status reports. No account or network identifiers. */
+export const diagnosticReports = pgTable(
+	'diagnostic_reports',
+	{
+		id: text('id').primaryKey(),
+		schemaVersion: integer('schema_version').notNull(),
+		appVersion: varchar('app_version', { length: 32 }).notNull(),
+		platform: varchar('platform', { length: 7 }).notNull(),
+		arch: varchar('arch', { length: 7 }).notNull(),
+		connection: varchar('connection', { length: 12 }).notNull(),
+		lastCheck: varchar('last_check', { length: 17 }).notNull(),
+		checkedAt: timestamp('checked_at', { withTimezone: true }),
+		receivedAt: timestamp('received_at', { withTimezone: true }).defaultNow().notNull()
+	},
+	(table) => [index('diagnostic_reports_received_at_idx').on(table.receivedAt)]
 );

@@ -23,6 +23,18 @@ CREATE TABLE "device_links" (
 	CONSTRAINT "device_links_user_code_hash_unique" UNIQUE("user_code_hash")
 );
 --> statement-breakpoint
+CREATE TABLE "diagnostic_reports" (
+	"id" text PRIMARY KEY NOT NULL,
+	"schema_version" integer NOT NULL,
+	"app_version" varchar(32) NOT NULL,
+	"platform" varchar(7) NOT NULL,
+	"arch" varchar(7) NOT NULL,
+	"connection" varchar(12) NOT NULL,
+	"last_check" varchar(17) NOT NULL,
+	"checked_at" timestamp with time zone,
+	"received_at" timestamp with time zone DEFAULT now() NOT NULL
+);
+--> statement-breakpoint
 CREATE TABLE "dodo_webhook_events" (
 	"id" text PRIMARY KEY NOT NULL,
 	"event_key" text NOT NULL,
@@ -212,6 +224,7 @@ ALTER TABLE "session" ADD CONSTRAINT "session_user_id_user_id_fk" FOREIGN KEY ("
 ALTER TABLE "two_factor" ADD CONSTRAINT "two_factor_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "backups_userId_idx" ON "backups" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "device_links_expiry_idx" ON "device_links" USING btree ("expires_at");--> statement-breakpoint
+CREATE INDEX "diagnostic_reports_received_at_idx" ON "diagnostic_reports" USING btree ("received_at");--> statement-breakpoint
 CREATE INDEX "dodo_webhook_events_subscription_idx" ON "dodo_webhook_events" USING btree ("subscription_id");--> statement-breakpoint
 CREATE INDEX "dodo_webhook_events_event_timestamp_idx" ON "dodo_webhook_events" USING btree ("event_timestamp");--> statement-breakpoint
 CREATE INDEX "site_visits_timestamp_idx" ON "site_visits" USING btree ("timestamp");--> statement-breakpoint

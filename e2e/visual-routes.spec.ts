@@ -114,6 +114,43 @@ test('authenticated Free and Pro pages, role guard and completed checkout', asyn
 	await capture(page, '/checkout/completed', 'pro');
 });
 
+test('voluntary diagnostic reports are accepted without an account and reviewable only by admins', async ({
+	browser,
+	page
+}) => {
+	test.setTimeout(60_000);
+	const report = {
+		schemaVersion: 1,
+		appVersion: '0.1.987',
+		platform: 'linux',
+		arch: 'x86_64',
+		connection: 'unavailable',
+		lastCheck: 'connection_failed',
+		checkedAt: '2026-12-01T10:00:00.000Z'
+	};
+	const bad = await page.request.post('/api/v1/diagnostics', {
+		data: { ...report, domains: ['private.example'] }
+	});
+	expect(bad.status()).toBe(400);
+	const response = await page.request.post('/api/v1/diagnostics', { data: report });
+	expect(response.status()).toBe(201);
+	const { id } = await response.json();
+	expect(id).toBeTruthy();
+	expect((await page.request.get('/admin/diagnostics', { maxRedirects: 0 })).status()).toBe(303);
+	await signIn(page, 'user');
+	expect((await page.request.get('/admin/diagnostics', { maxRedirects: 0 })).status()).toBe(303);
+	const admin = await browser.newPage({ baseURL: origin, ignoreHTTPSErrors: true });
+	try {
+		await signIn(admin, 'admin');
+		await admin.goto('/admin/diagnostics');
+		await expect(admin.locator('main')).toBeVisible();
+		await expect(admin.getByText(report.appVersion, { exact: true }).first()).toBeVisible();
+		await expect(admin.getByText('Diagnostics', { exact: true }).first()).toBeVisible();
+	} finally {
+		await admin.close();
+	}
+});
+
 test('administrator route screenshots and data loaders', async ({ page }) => {
 	test.setTimeout(90_000);
 	await signIn(page, 'admin');
