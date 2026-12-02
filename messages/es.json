@@ -818,6 +818,7 @@
 	"demo_hero_blocked_caption": "Ace bloquea la solicitud antes de que cargue el sitio.",
 	"demo_hero_blocked_by": "Bloqueado por Ace Blocker",
 	"demo_hero_browser_ready": "Navegador listo",
+	"demo_hero_new_tab": "Nueva pestaña",
 	"demo_hero_example": "Ejemplo simulado",
 	"demo_hero_protected": "Protegido",
 	"demo_hero_summary": "Ejemplo: elige un sitio, intenta abrirlo y Ace Blocker impide que cargue.",

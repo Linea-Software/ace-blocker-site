@@ -841,6 +841,7 @@
 	"demo_hero_blocked_caption": "Ace stops the request before the website loads.",
 	"demo_hero_blocked_by": "Blocked by Ace Blocker",
 	"demo_hero_browser_ready": "Browser ready",
+	"demo_hero_new_tab": "New tab",
 	"demo_hero_example": "Simulated example",
 	"demo_hero_protected": "Protected",
 	"demo_hero_summary": "Example: choose a site, attempt to open it, and Ace Blocker prevents it from loading.",

@@ -59,6 +59,10 @@ test.describe('Homepage blocking animation', () => {
 			await expect(demo).toHaveAttribute('data-phase', '2');
 			await expect(demo).toHaveAttribute('data-playing', 'false');
 			await expect(demo.getByText('Blocked by Ace Blocker')).toBeVisible();
+			const controls = demo.getByTestId('hero-demo-controls');
+			await expect(controls.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+			expect((await controls.boundingBox())!.height).toBeLessThanOrEqual(64);
+
 			expect(
 				await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
 			).toBe(false);
@@ -67,20 +71,35 @@ test.describe('Homepage blocking animation', () => {
 	});
 
 	test('animates the request and response, and allows manual pause', async ({ page }) => {
+		const externalRequests: string[] = [];
+		page.on('request', (request) => {
+			if (new URL(request.url()).hostname === 'instagram.com')
+				externalRequests.push(request.url());
+		});
 		await page.goto('/', { waitUntil: 'domcontentloaded' });
 		const demo = page.getByTestId('hero-block-demo');
 		await expect(demo).toHaveAttribute('data-demo-ready', 'true');
 		await demo.scrollIntoViewIfNeeded();
 		await expect(demo).toHaveAttribute('data-phase', '1', { timeout: 8000 });
 		await expect(demo.getByText('Loading website…')).toBeVisible();
+		await expect(demo.getByTestId('hero-browser-address')).toContainText(
+			'https://instagram.com'
+		);
 		await expect(demo.getByText('HTTP 404')).toBeVisible();
 		await demo.getByRole('button', { name: /Choose a rule/ }).click();
 		await expect(demo).toHaveAttribute('data-playing', 'false');
 		await expect(demo).toHaveAttribute('data-phase', '0');
+		await expect(
+			demo.getByTestId('hero-browser-chrome').getByText('New tab', { exact: true })
+		).toBeVisible();
+		await expect(demo.getByTestId('hero-browser-address')).toHaveText(
+			'Search or enter address'
+		);
 		await demo.getByRole('button', { name: /Site blocked/ }).click();
 		await expect(demo.getByText('Blocked by Ace Blocker')).toBeVisible();
 		await demo.getByRole('button', { name: 'Play', exact: true }).click();
 		await expect(demo).toHaveAttribute('data-playing', 'true');
+		expect(externalRequests).toEqual([]);
 	});
 });
 

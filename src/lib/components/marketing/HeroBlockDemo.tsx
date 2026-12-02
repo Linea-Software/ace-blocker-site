@@ -1,13 +1,22 @@
 import { createSignal, onSettled, For } from 'solid-js';
 import {
+	ArrowLeft,
 	ArrowRight,
-	ArrowUpRight,
+	EllipsisVertical,
+	FileX,
 	Check,
 	Globe,
 	LockKeyhole,
+	Minus,
 	Pause,
+	Plus,
 	Play,
-	ShieldCheck
+	ShieldCheck,
+	RotateCw,
+	Search,
+	SlidersHorizontal,
+	Square,
+	X
 } from '@lucide/solid';
 import * as m from '$lib/paraglide/messages';
 import styles from './HeroBlockDemo.module.css';
@@ -136,29 +145,67 @@ export default function HeroBlockDemo() {
 					)}
 				</div>
 				<div class={styles.browser} data-current={phase() === 1 ? 'true' : 'false'}>
-					<div class={styles.chrome}>
-						<div class={styles.dots} aria-hidden="true">
-							<span />
-							<span />
+					<div class={styles.chrome} data-testid="hero-browser-chrome">
+						<div class={styles.tabBar}>
+							<div class={styles.tab}>
+								<Globe size={14} aria-hidden="true" />
+								<span>{phase() === 0 ? m.demo_hero_new_tab() : domain}</span>
+								<X size={13} aria-hidden="true" />
+							</div>
+							<Plus class={styles.newTab} size={16} aria-hidden="true" />
+							<div class={styles.windowControls} aria-hidden="true">
+								<Minus size={14} />
+								<Square size={11} />
+								<X size={15} />
+							</div>
+						</div>
+						<div class={styles.toolbar}>
+							<div class={styles.navigation} aria-hidden="true">
+								<ArrowLeft size={17} />
+								<ArrowRight class={styles.forward} size={17} />
+								<RotateCw size={15} />
+							</div>
+							<div
+								class={styles.address}
+								role="group"
+								aria-label={m.demo_browser_address()}
+								data-testid="hero-browser-address"
+							>
+								{phase() === 0 ? (
+									<Search size={14} aria-hidden="true" />
+								) : (
+									<SlidersHorizontal size={14} aria-hidden="true" />
+								)}
+								{phase() === 0 ? (
+									<span class={styles.placeholder}>
+										{m.demo_browser_address_hint()}
+									</span>
+								) : (
+									<span class={styles.url}>
+										<span class={styles.protocol}>https://</span>
+										{domain}
+									</span>
+								)}
+							</div>
+							<EllipsisVertical
+								class={styles.browserMenu}
+								size={18}
+								aria-hidden="true"
+							/>
+						</div>
+						<div class={styles.loadTrack} aria-hidden="true">
 							<span />
 						</div>
-						<span class={styles.address}>
-							<Globe size={13} aria-hidden="true" />
-							{phase() === 0 ? (
-								<span class={styles.placeholder}>
-									{m.demo_browser_address_hint()}
-								</span>
-							) : (
-								<span>{domain}</span>
-							)}
-							<ArrowUpRight size={13} aria-hidden="true" />
-						</span>
 					</div>
 					<div class={styles.page}>
 						{phase() === 0 ? (
 							<div class={styles.response}>
 								<Globe size={30} strokeWidth={1.5} aria-hidden="true" />
-								<span>{m.demo_hero_browser_ready()}</span>
+								<strong class={styles.newTabTitle}>{m.demo_hero_new_tab()}</strong>
+								<span class={styles.searchPreview}>
+									<Search size={15} aria-hidden="true" />
+									{m.demo_browser_address_hint()}
+								</span>
 							</div>
 						) : phase() === 1 ? (
 							<div class={styles.response}>
@@ -166,7 +213,8 @@ export default function HeroBlockDemo() {
 								<span>{m.demo_browser_loading()}</span>
 							</div>
 						) : (
-							<div class={styles.response}>
+							<div class={styles.response + ' ' + styles.errorPage}>
+								<FileX size={29} strokeWidth={1.5} aria-hidden="true" />
 								<span class={styles.http}>HTTP 404</span>
 								<strong class={styles.notFound}>
 									{m.demo_browser_404_title()}
@@ -180,7 +228,7 @@ export default function HeroBlockDemo() {
 					</div>
 				</div>
 			</div>
-			<div class={styles.footer}>
+			<div class={styles.footer} data-testid="hero-demo-controls">
 				<div class={styles.steps} role="group" aria-label={m.demo_step_navigation()}>
 					<For each={steps}>
 						{(label, index) => (
@@ -199,21 +247,19 @@ export default function HeroBlockDemo() {
 						)}
 					</For>
 				</div>
-				<div class={styles.caption}>
-					<p>{captions[phase()]()}</p>
-					<button
-						type="button"
-						class={styles.playback}
-						aria-label={playing() ? m.demo_pause() : m.demo_play()}
-						onClick={() => (running ? pause() : play())}
-					>
-						{playing() ? (
-							<Pause size={15} aria-hidden="true" />
-						) : (
-							<Play size={15} aria-hidden="true" />
-						)}
-					</button>
-				</div>
+				<p class="sr-only">{captions[phase()]()}</p>
+				<button
+					type="button"
+					class={styles.playback}
+					aria-label={playing() ? m.demo_pause() : m.demo_play()}
+					onClick={() => (running ? pause() : play())}
+				>
+					{playing() ? (
+						<Pause size={15} aria-hidden="true" />
+					) : (
+						<Play size={15} aria-hidden="true" />
+					)}
+				</button>
 			</div>
 		</section>
 	);

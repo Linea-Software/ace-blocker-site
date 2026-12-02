@@ -818,6 +818,7 @@
 	"demo_hero_blocked_caption": "Ace blockiert die Anfrage, bevor die Website lädt.",
 	"demo_hero_blocked_by": "Von Ace Blocker blockiert",
 	"demo_hero_browser_ready": "Browser bereit",
+	"demo_hero_new_tab": "Neuer Tab",
 	"demo_hero_example": "Simuliertes Beispiel",
 	"demo_hero_protected": "Geschützt",
 	"demo_hero_summary": "Beispiel: Wähle eine Website, versuche sie zu öffnen und Ace Blocker verhindert das Laden.",
