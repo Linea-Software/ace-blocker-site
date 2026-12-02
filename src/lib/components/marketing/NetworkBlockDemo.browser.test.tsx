@@ -36,4 +36,38 @@ describe('Solid 2 Network Blocks marketing walkthrough', () => {
 			.toBeVisible();
 		await expect.element(demo.getByRole('button', { name: m.demo_play() })).toBeVisible();
 	});
+	it('uses the desktop card hierarchy and keeps compact actions local and functional', async () => {
+		container = document.createElement('div');
+		document.body.append(container);
+		dispose = render(() => <NetworkBlockDemo compact />, container);
+		const demo = page.getByTestId('network-demo');
+		await expect.element(demo).toHaveAttribute('data-demo-ready', 'true');
+		await expect.element(demo.getByText(m.demo_enabled(), { exact: true })).toBeVisible();
+		const enabled = demo.getByRole('switch', { name: m.demo_enabled_label() });
+		await enabled.click();
+		flush();
+		await expect.element(demo.getByText(m.demo_disabled(), { exact: true })).toBeVisible();
+		await enabled.click();
+		flush();
+		await expect.element(demo.getByText(m.demo_enabled(), { exact: true })).toBeVisible();
+		const more = demo.getByRole('button', { name: m.demo_more_options() });
+		await more.click();
+		flush();
+		await expect.element(demo.getByRole('button', { name: m.policy_delete() })).toBeEnabled();
+		await more.click();
+		await demo.getByRole('button', { name: m.demo_protect_action(), exact: true }).click();
+		flush();
+		await expect.element(enabled).toBeEnabled();
+		await demo.getByRole('button', { name: m.demo_lock_continue() }).click();
+		flush();
+		await demo.getByRole('button', { name: m.demo_lock_apply() }).click();
+		flush();
+		await expect.element(enabled).toBeDisabled();
+		await expect
+			.element(demo.getByRole('button', { name: m.demo_review_protection() }))
+			.toBeVisible();
+		await more.click();
+		flush();
+		await expect.element(demo.getByRole('button', { name: m.policy_delete() })).toBeDisabled();
+	});
 });

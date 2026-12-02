@@ -47,9 +47,7 @@
 }
 .group-intro h3 {
 	margin: 0;
-	font:
-		600 21px 'IBM Plex Sans Condensed',
-		sans-serif;
+	font: 600 21px var(--font-sans);
 }
 .group-intro p {
 	margin: 5px 0 0;
@@ -141,13 +139,13 @@
 .script-row input {
 	height: 20px;
 	width: 20px;
-	accent-color: var(--signal-deep);
+	accent-color: var(--foreground);
 	cursor: pointer;
 }
 .site-groups {
 	border-top: 1px solid var(--border);
 	padding: 0 10px 8px;
-	background: color-mix(in srgb, var(--muted) 42%, var(--card));
+	background: var(--card);
 }
 .site {
 	border-bottom: 1px solid var(--border);
@@ -204,9 +202,7 @@
 	margin-bottom: 10px;
 }
 .preview-head strong {
-	font:
-		600 20px 'IBM Plex Sans Condensed',
-		sans-serif;
+	font: 600 20px var(--font-sans);
 }
 .preview-head span {
 	font:

@@ -95,7 +95,7 @@ async function interact(page: Page, route: string) {
 		await expect(demo.locator('.wizard-footer button').last()).toBeEnabled();
 		await demo.locator('.wizard-footer button').last().click();
 		await demo.getByRole('button', { name: 'Create block' }).click();
-		await demo.getByRole('button', { name: 'Lock', exact: true }).click();
+		await demo.getByRole('button', { name: 'Protect', exact: true }).click();
 		await demo.getByRole('button', { name: 'Review lock' }).click();
 		await demo.getByRole('button', { name: 'Apply lock' }).click();
 	} else if (route === '/features/resistance') {

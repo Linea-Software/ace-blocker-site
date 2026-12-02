@@ -12,7 +12,7 @@ async function openReadyDemo(
 }
 
 test.describe('Homepage Network Block preview', () => {
-	test('keeps actions to the right of the name across screen sizes', async ({ page }) => {
+	test('keeps the desktop card hierarchy across screen sizes', async ({ page }) => {
 		for (const width of [1365, 1024, 480, 390, 320]) {
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto('/', { waitUntil: 'domcontentloaded' });
@@ -20,28 +20,23 @@ test.describe('Homepage Network Block preview', () => {
 			await expect(demo).toHaveAttribute('data-demo-ready', 'true');
 			await expect(demo.getByRole('switch', { name: 'Enabled' })).toBeVisible();
 			await expect(demo.getByRole('button', { name: 'Edit' })).toBeVisible();
-			await expect(demo.getByRole('button', { name: 'Lock', exact: true })).toBeVisible();
+			await expect(demo.getByRole('button', { name: 'Protect', exact: true })).toBeVisible();
 
 			const position = await demo.evaluate((element) => {
-				const name = element.querySelector('.name')!.getBoundingClientRect();
-				const actions = element.querySelector('.policy-actions')!.getBoundingClientRect();
+				const header = element.querySelector('.policy-header')!.getBoundingClientRect();
+				const facts = element.querySelector('.policy-grid')!.getBoundingClientRect();
+				const footer = element.querySelector('.policy-footer')!.getBoundingClientRect();
 				return {
-					nameRight: name.right,
-					nameCenterY: name.y + name.height / 2,
-					actionsLeft: actions.left,
-					actionsCenterY: actions.y + actions.height / 2,
+					headerBottom: header.bottom,
+					factsTop: facts.top,
+					factsBottom: facts.bottom,
+					footerTop: footer.top,
 					horizontalOverflow: document.documentElement.scrollWidth > innerWidth
 				};
 			});
-			expect(
-				position.actionsLeft,
-				`controls overlap the name at ${width}px`
-			).toBeGreaterThanOrEqual(position.nameRight);
-			expect(
-				Math.abs(position.actionsCenterY - position.nameCenterY),
-				`controls wrap at ${width}px`
-			).toBeLessThan(24);
-			expect(position.horizontalOverflow, `horizontal overflow at ${width}px`).toBe(false);
+			expect(position.factsTop).toBeGreaterThanOrEqual(position.headerBottom);
+			expect(position.footerTop).toBeGreaterThanOrEqual(position.factsBottom);
+			expect(position.horizontalOverflow).toBe(false);
 		}
 	});
 });
@@ -68,7 +63,7 @@ test.describe('Network Block marketing walkthrough', () => {
 		await expect(demo.getByText('Created Network Block')).toBeVisible();
 		const enabled = demo.getByRole('switch', { name: 'Enabled' });
 		await expect(enabled).toHaveAttribute('aria-checked', 'true');
-		await demo.getByRole('button', { name: 'Lock', exact: true }).click();
+		await demo.getByRole('button', { name: 'Protect', exact: true }).click();
 		await expect(demo.getByText('Choose a lock')).toBeVisible();
 		await expect(enabled).toBeEnabled(); // Opening the dialog does not lock anything.
 		await demo.getByRole('button', { name: /Until a date/ }).click();
@@ -76,7 +71,9 @@ test.describe('Network Block marketing walkthrough', () => {
 		await expect(demo.getByText(/cannot be weakened before/)).toBeVisible();
 		await expect(enabled).toBeEnabled();
 		await demo.getByRole('button', { name: 'Apply lock' }).click();
-		await expect(demo.locator('.lock-seal strong')).toHaveText('Lock active');
+		await expect(demo.locator('.policy-protection > span:first-of-type')).toHaveText(
+			'Lock active'
+		);
 		await expect(enabled).toBeDisabled();
 		await expect(demo.getByRole('button', { name: 'View' })).toBeEnabled();
 		await demo.getByRole('button', { name: 'View' }).click();
@@ -135,9 +132,9 @@ test.describe('Network Block marketing walkthrough', () => {
 		const demo = page.getByTestId('network-demo');
 		await demo.getByRole('button', { name: 'Play', exact: true }).click();
 		await expect(demo.locator('.lock-config')).toBeVisible({ timeout: 24_000 });
-		await expect(demo.locator('.lock-seal')).toHaveCount(0);
+		await expect(demo.locator('.policy-protection')).toHaveCount(0);
 		await expect(demo.getByText(/cannot be weakened before/)).toBeVisible({ timeout: 10_000 });
-		await expect(demo.locator('.lock-seal')).toBeVisible({ timeout: 10_000 });
+		await expect(demo.locator('.policy-protection')).toBeVisible({ timeout: 10_000 });
 		await expect(demo.locator('.demo-pointer')).toBeVisible();
 		await expect(demo.getByRole('switch', { name: 'Enabled' })).toBeDisabled();
 		await expect(demo.getByRole('button', { name: 'View' })).toBeEnabled();
@@ -150,7 +147,7 @@ test.describe('Network Block marketing walkthrough', () => {
 		const previous = demo.locator('.walkthrough').getByRole('button', { name: 'Previous' });
 
 		for (let step = 0; step <= 9; step++) await next.click();
-		await expect(demo.locator('.lock-seal')).toBeVisible();
+		await expect(demo.locator('.policy-protection')).toBeVisible();
 		await expect(demo.getByRole('button', { name: 'Try opening the website' })).toBeVisible();
 
 		await next.click(); // Open the simulated browser after protecting the rule.

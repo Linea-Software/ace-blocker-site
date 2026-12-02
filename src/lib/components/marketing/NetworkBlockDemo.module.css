@@ -1,5 +1,6 @@
 .block-demo {
 	position: relative;
+	container: network-card / inline-size;
 	min-width: 0;
 	overflow: hidden;
 	border: 1px solid var(--border);
@@ -58,31 +59,57 @@
 .steps {
 	display: grid;
 	grid-template-columns: repeat(3, minmax(0, 1fr));
-	background: var(--muted);
+	gap: 8px;
+	padding: 12px 16px 0;
 }
 .steps button {
 	display: flex;
-	min-height: 46px;
+	min-height: 48px;
+	min-width: 0;
+	padding: 8px;
 	gap: 9px;
 	align-items: center;
-	justify-content: center;
-	border: 0;
-	border-bottom: 2px solid var(--border);
-	background: transparent;
+	justify-content: flex-start;
+	border: 1px solid var(--border);
+	border-radius: 5px;
+	background: var(--card);
 	font-size: 13px;
 	font-weight: 600;
 	color: var(--muted-foreground);
 	cursor: pointer;
 }
 .steps button.active {
-	border-bottom-color: var(--foreground);
+	border-color: var(--foreground);
 	background: var(--foreground);
 	color: var(--background);
 }
 .steps span {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 23px;
+	height: 23px;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	background: var(--muted);
 	font:
-		11px 'IBM Plex Mono',
+		600 12px 'IBM Plex Mono',
 		monospace;
+}
+.steps button.active span {
+	border-color: currentColor;
+	background: transparent;
+}
+@container network-card (max-width: 400px) {
+	.steps {
+		gap: 4px;
+		padding-inline: 8px;
+	}
+	.steps button {
+		gap: 4px;
+		padding: 4px;
+		flex-wrap: wrap;
+	}
 }
 .demo-stage {
 	padding: 22px;
@@ -90,9 +117,7 @@
 }
 .demo-stage h3 {
 	margin: 0;
-	font:
-		600 23px/1.12 'IBM Plex Sans Condensed',
-		sans-serif;
+	font: 600 23px/1.12 var(--font-sans);
 }
 .demo-stage > p {
 	margin: 8px 0 20px;
@@ -317,7 +342,8 @@
 	position: absolute;
 	top: 0;
 	bottom: 0;
-	background: var(--signal-deep);
+	background: color-mix(in srgb, var(--foreground) 15%, var(--card));
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--foreground) 60%, transparent);
 	border-radius: 2px;
 }
 .time-row label {
@@ -362,209 +388,417 @@
 	color: var(--muted-foreground);
 }
 .policy-card {
+	position: relative;
 	display: grid;
 	grid-template-columns: 5px minmax(0, 1fr);
+	border: 1px solid var(--border);
+	border-radius: 7px;
+	background: var(--card);
 }
-.state-rail {
-	background: var(--success);
+
+.policy-card:has([aria-expanded='true']) {
+	z-index: 2;
 }
-.policy-card.inactive .state-rail,
-.policy-card.scheduled .state-rail {
-	background: var(--ash);
+
+.policy-card:hover {
+	border-color: color-mix(in srgb, var(--foreground) 30%, var(--border));
 }
-.policy-card.protected {
-	outline: 1px solid var(--border-strong);
-	outline-offset: -1px;
-}
-.lock-seal {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-	padding: 9px 13px;
-	border-bottom: 1px solid var(--border);
+
+.policy-card .state-rail {
+	position: relative;
+	border-radius: 6px 0 0 6px;
+	overflow: hidden;
 	background: var(--muted);
 }
-.lock-seal span {
-	display: grid;
-	gap: 2px;
+
+.policy-card .state-rail span {
+	position: absolute;
+	inset: 0;
+	background: var(--ash);
 }
-.lock-seal strong {
-	font-size: 12px;
+
+.policy-card.enforcing .state-rail span {
+	background: var(--success);
 }
-.lock-seal small {
-	color: var(--muted-foreground);
-	font-size: 11px;
+
+.policy-card.unscheduled .state-rail span {
+	background: color-mix(in srgb, var(--ash) 55%, var(--muted));
 }
-.policy-main {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
-	align-items: center;
-	column-gap: 22px;
-	row-gap: 16px;
-	padding: 18px;
+
+.policy-card.inactive .state-rail span {
+	background: var(--ash);
 }
-/* Keep the homepage's compact policy actions beside the block name. */
-.block-demo.compact .policy-main {
-	column-gap: 12px;
-	padding: 14px;
-}
-.block-demo.compact .policy-actions {
-	flex-wrap: nowrap;
-}
-.block-demo.compact .policy-actions > button {
-	padding-inline: 6px;
-}
-.block-demo.compact .policy-card.inactive .state-text,
-.policy-card.scheduled .state-text {
-	color: var(--muted-foreground);
-}
-.name {
-	gap: 8px;
-}
-.block-demo.compact .policy-icon {
-	flex-basis: 34px;
-	width: 34px;
-	height: 34px;
-}
-.block-demo.compact .name h3 {
-	font-size: 18px;
-}
-.policy-body {
+
+.policy-card .policy-body {
 	min-width: 0;
-	container: network-card / inline-size;
 }
-.policy-identity {
+
+.policy-card .policy-header {
+	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 20px;
+	padding: 16px 18px 12px;
+}
+
+.policy-card .identity {
 	min-width: 0;
 	flex: 1;
 }
-.state-text {
-	margin: 0 0 10px;
-	font:
-		600 12px 'IBM Plex Sans Condensed',
-		sans-serif;
-	color: var(--success);
-}
-.name {
+
+.policy-card .policy-name-row {
 	display: flex;
 	align-items: center;
 	gap: 12px;
+	min-width: 0;
 }
-.policy-icon {
+
+.policy-card .policy-name-content {
+	flex: 1;
+	min-width: 0;
+}
+
+.policy-card .policy-icon {
 	display: grid;
 	place-items: center;
-	flex: 0 0 40px;
 	width: 40px;
 	height: 40px;
+	flex: 0 0 40px;
 	border: 1px solid var(--border);
 	border-radius: 5px;
 	background: var(--muted);
-}
-.name h3 {
-	font:
-		600 21px/1.1 'IBM Plex Sans Condensed',
-		sans-serif;
-}
-.name p {
-	margin-top: 6px;
-	color: var(--muted-foreground);
-	font:
-		12px 'IBM Plex Mono',
-		monospace;
-}
-.policy-actions {
-	display: flex;
-	gap: 4px;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: flex-end;
-	min-width: 0;
-}
-.policy-actions > button {
-	display: inline-flex;
-	min-height: 36px;
-	align-items: center;
-	gap: 6px;
-	border: 1px solid transparent;
-	border-radius: 4px;
-	padding: 7px 9px;
-	background: transparent;
-	color: var(--foreground);
-	white-space: nowrap;
-	font-size: 12px;
-	cursor: pointer;
-}
-.policy-actions > button:hover:not(:disabled) {
-	border-color: var(--border);
-	background: var(--muted);
-}
-.policy-actions > button[data-demo-target='lock']:not(:disabled) {
-	border-color: var(--border-strong);
 	color: var(--foreground);
 }
-.enabled-label {
+
+.policy-card .state-line {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	padding-right: 10px;
-	margin-right: 4px;
-	border-right: 1px solid var(--border);
-	font-size: 12px;
+	margin: 0;
+}
+
+.policy-card .state-word {
 	color: var(--muted-foreground);
+	font-family: var(--font-sans);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.policy-card .state-word::before {
+	content: '';
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: var(--ash);
+	vertical-align: 1px;
+}
+.policy-card.enforcing .state-word {
+	color: var(--success);
+}
+.policy-card.enforcing .state-word::before {
+	background: var(--success);
+}
+
+.policy-card.unscheduled .state-word {
+	color: var(--muted-foreground);
+}
+
+.policy-card h3 {
+	margin: 0;
+	overflow-wrap: anywhere;
+	color: var(--foreground);
+	font-family: var(--font-sans);
+	font-size: clamp(20px, 3cqi, 24px);
+	font-weight: 600;
+	line-height: 1.2;
+}
+
+.policy-card .schedule-copy {
+	min-width: 0;
+	margin: 6px 0 0;
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	flex-wrap: wrap;
+	color: var(--muted-foreground);
+	font-family: 'IBM Plex Mono', monospace;
+	font-size: 13px;
+	line-height: 1.35;
+}
+
+.policy-card .schedule-copy > span:first-child {
+	overflow-wrap: anywhere;
+}
+
+.policy-card .unscheduled-copy {
+	font-family: 'Plus Jakarta Sans Variable', sans-serif;
+}
+
+.policy-card .transition-copy {
+	min-width: 0;
+	overflow-wrap: anywhere;
+	padding-left: 9px;
+	border-left: 1px solid var(--border);
+	color: var(--foreground);
+	font-size: 12px;
+}
+
+.policy-card .policy-state {
+	display: grid;
+	justify-items: end;
+	gap: 7px;
+	flex: 0 0 auto;
+}
+
+.policy-card .policy-footer {
+	background: var(--surface-base);
+	border-top: 1px solid var(--border);
+	border-bottom-right-radius: 6px;
+	padding: 8px 18px;
+}
+
+.policy-card .actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.policy-card .enable-action {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	color: var(--muted-foreground);
+	font-size: 12px;
+	font-weight: 500;
 	white-space: nowrap;
 }
-.switch {
-	position: relative;
-	width: 39px;
+
+.policy-card button.enable-switch {
+	display: inline-flex;
+	align-items: center;
+	width: 36px;
 	height: 22px;
-	border: 0;
-	border-radius: 20px;
-	background: var(--ash);
-	cursor: pointer;
+	min-height: 22px;
+	padding: 2px;
+	border: 1px solid var(--border-strong);
+	border-radius: 12px;
+	background: var(--muted);
 }
-.switch.checked {
+
+.policy-card .enable-switch[aria-checked='true'] {
+	border-color: var(--foreground);
 	background: var(--foreground);
 }
-.switch span {
-	position: absolute;
-	top: 3px;
-	left: 3px;
+
+.policy-card .enable-thumb {
+	display: block;
 	width: 16px;
 	height: 16px;
+	flex: 0 0 16px;
 	border-radius: 50%;
-	background: white;
-	transition: transform 130ms ease;
+	background: var(--foreground);
+	opacity: 0.7;
+	transition: transform 140ms ease;
 }
-.switch.checked span {
+
+.policy-card .enable-switch[aria-checked='true'] .enable-thumb {
+	transform: translateX(14px);
 	background: var(--background);
-	transform: translateX(17px);
+	opacity: 1;
 }
-.counts {
+
+.policy-card .enable-switch:focus-visible {
+	outline: 2px solid var(--foreground);
+	outline-offset: 3px;
+}
+
+.policy-card button {
+	min-height: 36px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+	color: var(--foreground);
+	cursor: pointer;
+}
+
+.policy-card :is(.quiet-action, .more-action) {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	padding: 0 12px;
+	border: 1px solid var(--border-strong);
+	background: var(--surface-control);
+	color: var(--foreground);
+	font-size: 13px;
+	font-weight: 600;
+	min-height: 36px;
+}
+
+.policy-card .more-action {
+	padding: 0;
+	width: 36px;
+}
+
+.policy-card .edit-action {
+	background: var(--surface-raised);
+}
+
+.policy-card :is(.quiet-action, .more-action):hover:not(:disabled) {
+	background: var(--surface-hover);
+	border-color: var(--foreground);
+}
+
+.policy-card :is(.quiet-action, .more-action):focus-visible {
+	outline: 2px solid var(--foreground);
+	outline-offset: 2px;
+}
+
+.policy-card [role='menuitem'] {
+	color: var(--danger);
+}
+
+.policy-card button:disabled {
+	cursor: not-allowed;
+	opacity: 0.35;
+}
+
+/* Locked switches must remain recognizable even when non-interactive. */
+.policy-card button.enable-switch:disabled {
+	opacity: 0.65;
+}
+
+:global(.dark) .policy-card button.enable-switch[aria-checked='false'] {
+	border-color: var(--input);
+}
+
+.policy-card .policy-grid {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	gap: 8px 16px;
+	padding: 0 18px 12px;
+}
+
+.policy-card .policy-protection {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: 6px 16px;
-	margin: 0 18px 15px;
-	padding-top: 13px;
-	border-top: 1px solid var(--border);
+	gap: 5px 7px;
+	min-width: 0;
+	color: var(--foreground);
+	font-size: 12px;
+	font-weight: 600;
+	overflow-wrap: anywhere;
 }
-.counts div {
+
+.policy-card .protection-detail {
+	font-weight: 400;
+	color: var(--muted-foreground);
+	font-variant-numeric: tabular-nums;
+}
+
+.policy-card .policy-facts {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px 16px;
+	margin: 0;
+	color: var(--muted-foreground);
+	font-size: 12px;
+}
+
+.policy-card .policy-facts > div {
 	display: inline-flex;
 	align-items: baseline;
 	gap: 5px;
+	min-width: 0;
 }
-.counts div + div {
+
+.policy-card .policy-facts > div + div {
 	padding-left: 16px;
 	border-left: 1px solid var(--border);
 }
-.counts dt {
-	font-size: 11px;
+
+.policy-card dt {
 	color: var(--muted-foreground);
 }
-.counts dd {
+
+.policy-card dd {
 	margin: 0;
-	font:
-		500 12px 'IBM Plex Mono',
-		monospace;
+	color: var(--foreground);
+	font-family: 'IBM Plex Mono', monospace;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+@container network-card (max-width: 680px) {
+	.policy-card .policy-header {
+		gap: 12px;
+	}
+
+	.policy-card .policy-grid {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}
+
+@container network-card (max-width: 480px) {
+	.policy-card .policy-header {
+		flex-wrap: wrap;
+		padding-inline: 12px;
+	}
+
+	.policy-card .identity {
+		flex-basis: 100%;
+	}
+
+	.policy-card .policy-state {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		width: 100%;
+		flex-wrap: wrap;
+	}
+
+	.policy-card .policy-name-row {
+		gap: 10px;
+	}
+	.policy-card .policy-icon {
+		width: 36px;
+		height: 36px;
+		flex-basis: 36px;
+	}
+	.policy-card .schedule-copy {
+		gap: 4px;
+	}
+	.policy-card .transition-copy {
+		padding-left: 0;
+		border-left: 0;
+	}
+	.policy-card .policy-grid {
+		padding-inline: 12px;
+	}
+	.policy-card .policy-footer {
+		padding-inline: 12px;
+	}
+	.policy-card .policy-facts > div + div {
+		padding-left: 0;
+		border-left: 0;
+	}
+	.policy-card .actions {
+		justify-content: flex-start;
+	}
+}
+
+.policy-card {
+	margin: 12px;
 }
 .lock-config,
 .view-config {
@@ -586,15 +820,11 @@
 	display: block;
 	margin-bottom: 4px;
 	color: var(--signal-deep);
-	font:
-		600 11px 'IBM Plex Sans Condensed',
-		sans-serif;
+	font: 600 11px var(--font-sans);
 }
 .lock-config h3 {
 	margin: 0;
-	font:
-		600 21px 'IBM Plex Sans Condensed',
-		sans-serif;
+	font: 600 21px var(--font-sans);
 }
 .lock-config-heading p,
 .view-config p {
@@ -748,49 +978,11 @@
 	background-color: color-mix(in srgb, var(--signal) 14%, var(--card));
 }
 
-@container network-card (max-width: 600px) {
-	.block-demo:not(.compact) .policy-main {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 17px;
-	}
-	.block-demo:not(.compact) .policy-actions {
-		justify-content: flex-start;
-		width: 100%;
-		padding-top: 12px;
-		border-top: 1px solid var(--border);
-	}
-}
-@container network-card (max-width: 440px) {
-	/* Keep the actions beside the title even on narrow phones. */
-	.block-demo.compact .enabled-label,
-	.block-demo.compact .policy-actions > button {
-		font-size: 0;
-	}
-	.block-demo.compact .policy-actions {
-		gap: 2px;
-	}
-	.block-demo.compact .enabled-label {
-		gap: 0;
-		padding-right: 7px;
-		margin-right: 2px;
-	}
-	.block-demo.compact .policy-actions > button {
-		gap: 0;
-		justify-content: center;
-		width: 30px;
-		padding-inline: 5px;
-	}
-}
 @media (max-width: 520px) {
 	.demo-stage {
 		padding: 16px;
 	}
-	.block-demo:not(.compact) .policy-main {
-		padding: 14px;
-	}
-	.block-demo:not(.compact) .policy-actions {
-		width: 100%;
-	}
+
 	.steps button {
 		font-size: 12px;
 	}
@@ -802,7 +994,36 @@
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.switch span {
+	.enable-thumb {
 		transition: none;
 	}
+}
+
+.policy-menu {
+	position: relative;
+}
+.menu-panel {
+	position: absolute;
+	z-index: 3;
+	bottom: calc(100% + 4px);
+	right: 0;
+	min-width: 144px;
+	border: 1px solid var(--border-strong);
+	border-radius: 4px;
+	background: var(--popover);
+	padding: 4px;
+	box-shadow: var(--modal-shadow);
+}
+.policy-card .menu-panel button {
+	display: flex;
+	width: 100%;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 8px;
+	color: var(--danger);
+	text-align: left;
+	font-size: 13px;
+}
+.policy-card .menu-panel button:hover:not(:disabled) {
+	background: var(--surface-hover);
 }

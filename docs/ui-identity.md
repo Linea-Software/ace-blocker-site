@@ -158,7 +158,7 @@ Walkthrough steps must follow a clear order:
 Use the same pointer across steps.
 Vary cue durations. Stop automatic playback immediately after a visitor interacts.
 
-The Network Block demo must match the app's compact actions, icon container, and readable header.
+The Network Block demo must match the app's card hierarchy: identity and schedule, status and Enabled switch, counts and protection, and a separate action footer. The compact homepage preview follows the same responsive hierarchy. The Site Pack preview groups Free and Pro editions in a single category row, using desktop icons and a restrained Pro marker.
 Keep its Categories/Rules divider, weekly schedule preview, and confirmed lock options.
 Keep the View action available for a protected block.
 

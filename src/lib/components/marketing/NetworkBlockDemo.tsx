@@ -2,6 +2,8 @@ import { createSignal, createMemo, onSettled, For } from 'solid-js';
 import {
 	Check,
 	Eye,
+	Ellipsis,
+	Trash2,
 	Globe,
 	LockKeyhole,
 	LockOpen,
@@ -40,6 +42,8 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 	const [locked, setLocked] = createSignal(false);
 	const [lockDialogOpen, setLockDialogOpen] = createSignal(false);
 	const [viewingDetails, setViewingDetails] = createSignal(false);
+	const [menuOpen, setMenuOpen] = createSignal(false);
+	let menuRoot: HTMLDivElement | undefined;
 	const [browserOpen, setBrowserOpen] = createSignal(false);
 	const [browserPhase, setBrowserPhase] = createSignal<'ready' | 'typed' | 'loading' | 'result'>(
 		'ready'
@@ -74,8 +78,8 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 	];
 	const steps = [m.demo_content(), m.demo_schedule(), m.demo_review()];
 	const validTargets = createMemo(() => category() || !!addedDomain());
-	const simulatedBlockActive = createMemo(() => {
-		if (!enabled() || !addedDomain()) return false;
+	const policyActive = createMemo(() => {
+		if (!enabled()) return false;
 		if (scheduleMode() === 'always') return true;
 		const toMinutes = (time: string) => {
 			const [h, min] = time.split(':').map(Number);
@@ -88,6 +92,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 		if (start < end) return days()[0] && start <= minute && minute < end;
 		return (days()[0] && minute >= start) || (days()[6] && minute < end);
 	});
+	const simulatedBlockActive = createMemo(() => !!addedDomain() && policyActive());
 	const validSchedule = createMemo(
 		() => scheduleMode() === 'always' || (days().some(Boolean) && from() !== until())
 	);
@@ -151,6 +156,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 		setLocked(false);
 		setLockDialogOpen(false);
 		setViewingDetails(false);
+		setMenuOpen(false);
 		setLockKind('reflection');
 		setLockConfirmation(false);
 		if (step >= 0) setCategory(true);
@@ -205,7 +211,20 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 	}
 	onSettled(() => {
 		setDemoReady(true);
+		const outside = (event: PointerEvent) => {
+			if (!menuRoot?.contains(event.target as Node)) setMenuOpen(false);
+		};
+		const escape = (event: KeyboardEvent) => {
+			if (event.key === 'Escape' && menuOpen()) {
+				setMenuOpen(false);
+				menuRoot?.querySelector('button')?.focus();
+			}
+		};
+		document.addEventListener('pointerdown', outside);
+		document.addEventListener('keydown', escape);
 		return () => {
+			document.removeEventListener('pointerdown', outside);
+			document.removeEventListener('keydown', escape);
 			clearBrowserLoad();
 			playback.dispose();
 		};
@@ -342,7 +361,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 					</>
 				) : null}
 
-				{stage() === 'content' && !compact() ? (
+				{stage() === 'content' ? (
 					<>
 						<section class={cls('demo-stage')} aria-label={m.demo_content()}>
 							<h3>{m.demo_content_heading()}</h3>
@@ -424,7 +443,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 							</div>
 						</section>
 					</>
-				) : stage() === 'schedule' && !compact() ? (
+				) : stage() === 'schedule' ? (
 					<>
 						<section class={cls('demo-stage')} aria-label={m.demo_schedule()}>
 							<h3>{m.demo_schedule_heading()}</h3>
@@ -610,7 +629,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 							</div>
 						</section>
 					</>
-				) : stage() === 'review' && !compact() ? (
+				) : stage() === 'review' ? (
 					<>
 						<section class={cls('demo-stage')} aria-label={m.demo_review()}>
 							<h3>{m.demo_review_heading()}</h3>
@@ -678,57 +697,47 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 						<article
 							class={
 								cls('policy-card') +
-								(locked() ? ' ' + cls('protected') : '') +
-								(!enabled() ? ' ' + cls('inactive') : '') +
-								(scheduleMode() === 'scheduled' ? ' ' + cls('scheduled') : '')
+								(policyActive() ? ' ' + cls('enforcing') : '') +
+								(!enabled() ? ' ' + cls('inactive') : '')
 							}
 							aria-label={m.demo_network_label()}
 						>
-							<span class={cls('state-rail')} aria-hidden="true"></span>
+							<div class={cls('state-rail')} aria-hidden="true">
+								<span />
+							</div>
 							<div class={cls('policy-body')}>
-								{locked() ? (
-									<>
-										<div class={cls('lock-seal')}>
-											<LockKeyhole size={17} aria-hidden="true" />
-											<span>
-												<strong>{m.demo_locked()}</strong>
-												<small>{m.demo_lock_warning()}</small>
-											</span>
-										</div>
-									</>
-								) : null}
-								<div class={cls('policy-main')}>
-									<div class={cls('policy-identity')}>
-										<p class={cls('state-text')}>
-											{!enabled()
-												? m.demo_disabled()
-												: scheduleMode() === 'always'
-													? m.demo_enabled()
-													: m.demo_scheduled()}
-										</p>
-										<div class={cls('name')}>
+								<div class={cls('policy-header')}>
+									<div class={cls('identity')}>
+										<div class={cls('policy-name-row')}>
 											<span class={cls('policy-icon')}>
-												<Globe size={21} aria-hidden="true" />
+												<Globe
+													size={21}
+													strokeWidth={1.75}
+													aria-hidden="true"
+												/>
 											</span>
-											<div>
+											<div class={cls('policy-name-content')}>
 												<h3>{m.policy_name()}</h3>
-												<p>{scheduleLabel()}</p>
+												<div class={cls('schedule-copy')}>
+													<span>{scheduleLabel()}</span>
+												</div>
 											</div>
 										</div>
 									</div>
-									<div class={cls('policy-actions')}>
-										<div class={cls('enabled-label')}>
-											{m.demo_enabled_label()}
+									<div class={cls('policy-state')}>
+										<div class={cls('state-line')}>
+											<span class={cls('state-word')}>
+												{!enabled()
+													? m.demo_disabled()
+													: policyActive()
+														? m.demo_enabled()
+														: m.demo_scheduled()}
+											</span>
+										</div>
+										<div class={cls('enable-action')}>
+											<span>{m.demo_enabled_label()}</span>
 											<button
-												class={
-													cls('switch') +
-													((playback.phase === 'hover' ||
-														playback.phase === 'press') &&
-													pointerTarget() === 'enabled'
-														? ' ' + cls('guide-active')
-														: '') +
-													(enabled() ? ' ' + cls('checked') : '')
-												}
+												class={cls('enable-switch')}
 												type="button"
 												role="switch"
 												aria-checked={enabled() ? 'true' : 'false'}
@@ -740,10 +749,44 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 												}}
 												data-demo-target="enabled"
 											>
-												<span></span>
+												<span
+													class={cls('enable-thumb')}
+													aria-hidden="true"
+												/>
 											</button>
 										</div>
+									</div>
+								</div>
+								<div class={cls('policy-grid')}>
+									<dl class={cls('policy-facts')}>
+										<div>
+											<dt>{m.policy_site_packs()}</dt>
+											<dd>{category() ? 1 : 0}</dd>
+										</div>
+										<div>
+											<dt>{m.policy_rules()}</dt>
+											<dd>{addedDomain() ? 1 : 0}</dd>
+										</div>
+									</dl>
+									{locked() ? (
+										<div
+											class={cls('policy-protection')}
+											title={m.demo_lock_warning()}
+										>
+											<LockKeyhole size={15} aria-hidden="true" />
+											<span>{m.demo_locked()}</span>
+											<span class={cls('protection-detail')}>
+												{lockKind() === 'until'
+													? lockEndDate() + ' · ' + lockEndTime()
+													: lockTitle(lockKind())}
+											</span>
+										</div>
+									) : null}
+								</div>
+								<div class={cls('policy-footer')}>
+									<div class={cls('policy-actions actions')}>
 										<button
+											class={cls('quiet-action edit-action')}
 											type="button"
 											onClick={() => {
 												playback.manual();
@@ -754,18 +797,18 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 											{lockedNow() ? (
 												<>
 													<Eye size={15} aria-hidden="true" />
-													{m.demo_view()}
+													<span>{m.demo_view()}</span>
 												</>
 											) : (
 												<>
 													<Pencil size={15} aria-hidden="true" />
-													{m.demo_edit()}
+													<span>{m.demo_edit()}</span>
 												</>
 											)}
 										</button>
 										<button
 											class={
-												'' +
+												cls('quiet-action commit-action') +
 												((playback.phase === 'hover' ||
 													playback.phase === 'press') &&
 												pointerTarget() === 'lock'
@@ -784,30 +827,54 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 											{locked() ? (
 												<>
 													<LockKeyhole size={15} aria-hidden="true" />
-													{m.demo_lock_active_short()}
+													<span>{m.demo_review_protection()}</span>
 												</>
 											) : (
 												<>
 													<LockOpen size={15} aria-hidden="true" />
-													{m.demo_lock()}
+													<span>{m.demo_protect_action()}</span>
 												</>
 											)}
 										</button>
+										<div
+											class={cls('policy-menu')}
+											ref={(el) => {
+												menuRoot = el;
+											}}
+										>
+											<button
+												type="button"
+												class={cls('more-action')}
+												aria-label={m.demo_more_options()}
+												aria-expanded={menuOpen() ? 'true' : 'false'}
+												onClick={() => {
+													playback.manual();
+													setMenuOpen(!menuOpen());
+												}}
+											>
+												<Ellipsis size={16} aria-hidden="true" />
+											</button>
+											{menuOpen() ? (
+												<div class={cls('menu-panel')}>
+													<button
+														type="button"
+														disabled={lockedNow()}
+														onClick={() => {
+															playback.manual();
+															applyScript(-1);
+														}}
+													>
+														<Trash2 size={15} aria-hidden="true" />
+														{m.policy_delete()}
+													</button>
+												</div>
+											) : null}
+										</div>
 									</div>
 								</div>
-								<dl class={cls('counts')}>
-									<div>
-										<dt>{m.policy_site_packs()}</dt>
-										<dd>{category() ? 1 : 0}</dd>
-									</div>
-									<div>
-										<dt>{m.policy_rules()}</dt>
-										<dd>{addedDomain() ? 1 : 0}</dd>
-									</div>
-								</dl>
 							</div>
 						</article>
-						{lockDialogOpen() && !compact() ? (
+						{lockDialogOpen() ? (
 							<>
 								<section
 									class={cls('lock-config')}
@@ -992,7 +1059,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 								</section>
 							</>
 						) : null}
-						{viewingDetails() && !compact() ? (
+						{viewingDetails() ? (
 							<>
 								<section class={cls('view-config')} aria-label={m.demo_view()}>
 									<div>
