@@ -1,4 +1,5 @@
 import Navbar from '$lib/components/Navbar';
+import { getNavbarPro } from '$lib/navbar-pro';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
 import { For } from 'solid-js';
 import { Head, Title, Meta } from '@solidjs/meta';
@@ -6,6 +7,8 @@ import { useLocation } from '@solidjs/router';
 import { localizeHref } from '$lib/paraglide/runtime';
 import { canonicalUrl } from '$lib/seo';
 import * as m from '$lib/paraglide/messages';
+
+export const route = { preload: () => void getNavbarPro() };
 
 export default function FAQPage(props: { data?: { isPro?: boolean } }) {
 	const location = useLocation();
@@ -41,7 +44,7 @@ export default function FAQPage(props: { data?: { isPro?: boolean } }) {
 				<Meta name="twitter:description" content={m.faq_page_description()} />
 				<script type="application/ld+json" innerHTML={jsonLd} />
 			</Head>
-			<Navbar isPro={props.data?.isPro ?? false} />
+			<Navbar isPro={props.data?.isPro} />
 			<main id="main-content">
 				<section class="border-b border-border py-14 sm:py-20">
 					<div class="ace-shell max-w-4xl">

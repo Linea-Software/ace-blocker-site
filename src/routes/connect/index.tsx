@@ -5,6 +5,7 @@ import { Check, Link2, ShieldCheck } from '@lucide/solid';
 import { authClient } from '$lib/auth-client';
 import * as m from '$lib/paraglide/messages.js';
 import Navbar from '$lib/components/Navbar';
+import { getNavbarPro } from '$lib/navbar-pro';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
 
 const USER_CODE = /^[A-HJ-NP-Z2-9]{4}(?:-[A-HJ-NP-Z2-9]{4}){2}$/;
@@ -12,6 +13,8 @@ function codeFromUrl(value: string | null) {
 	const candidate = value?.toUpperCase() ?? '';
 	return USER_CODE.test(candidate) ? candidate : '';
 }
+export const route = { preload: () => void getNavbarPro() };
+
 export default function ConnectPage() {
 	const location = useLocation();
 	const session = authClient.useSession();

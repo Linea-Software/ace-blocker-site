@@ -1,4 +1,5 @@
 import Navbar from '$lib/components/Navbar';
+import { getNavbarPro } from '$lib/navbar-pro';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
 import ResistanceDemo from '$lib/components/marketing/ResistanceDemo';
 import * as m from '$lib/paraglide/messages';
@@ -7,6 +8,8 @@ import { localizeHref } from '$lib/paraglide/runtime';
 import { Head, Meta, Title } from '@solidjs/meta';
 import { useLocation } from '@solidjs/router';
 import { For } from 'solid-js';
+
+export const route = { preload: () => void getNavbarPro() };
 
 export default function Page(props: { data?: { isPro?: boolean } }) {
 	const location = useLocation();
@@ -29,7 +32,7 @@ export default function Page(props: { data?: { isPro?: boolean } }) {
 				<Meta name="twitter:description" content={m.feature_resistance_description()} />
 			</Head>
 
-			<Navbar isPro={props.data?.isPro ?? false} />
+			<Navbar isPro={props.data?.isPro} />
 			<main id="main-content">
 				<section class="border-b border-border">
 					<div class="ace-shell py-14 sm:py-20">

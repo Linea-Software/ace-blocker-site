@@ -106,7 +106,7 @@ function Completed(props: { data: CompletedData; failed: boolean; currentUrl: st
 			<Meta name="robots" content="noindex, nofollow" />
 			<Meta name="twitter:title" content={title()} />
 			<Meta name="twitter:description" content={m.page_description_checkout_completed()} />
-			<Navbar isPro={isPro()} />
+			<Navbar isPro={'isPro' in props.data ? props.data.isPro : undefined} />
 			<Show
 				when={props.failed}
 				fallback={
@@ -357,6 +357,8 @@ function Completed(props: { data: CompletedData; failed: boolean; currentUrl: st
 		</>
 	);
 }
+
+export const route = { preload: () => void getCompletedData() };
 
 export default function CheckoutCompletedPage() {
 	const location = useLocation();

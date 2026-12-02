@@ -1,10 +1,11 @@
+import { query } from '@solidjs/router';
 import { getRequestEvent } from '@solidjs/web';
 import { auth } from '$lib/server/auth';
 import { isUserPro } from '$lib/server/pro';
 import { getLatestInstaller } from '$lib/server/cache';
 import { isRecentRelease } from '$lib/utils/release';
 
-export async function getHomeData() {
+export const getHomeData = query(async () => {
 	'use server';
 	const headers = getRequestEvent()?.request.headers ?? new Headers();
 	const session = await auth.api.getSession({ headers });
@@ -14,4 +15,4 @@ export async function getHomeData() {
 		isPro,
 		newRelease: latest && isRecentRelease(latest.createdAt) ? { version: latest.version } : null
 	};
-}
+}, 'home-data');

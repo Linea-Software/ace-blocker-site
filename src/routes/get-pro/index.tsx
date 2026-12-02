@@ -1,5 +1,5 @@
 import { createMemo, createSignal, For, onSettled, Show } from 'solid-js';
-import { useLocation, useSearchParams } from '@solidjs/router';
+import { useLocation, useSearchParams, type RoutePreloadFuncArgs } from '@solidjs/router';
 import { Title, Meta } from '@solidjs/meta';
 import { Check } from '@lucide/solid';
 import * as m from '$lib/paraglide/messages';
@@ -25,6 +25,14 @@ const benefits = [
 	m.pricing_cloud_backup,
 	m.pricing_network_blocks
 ];
+export const route = {
+	preload: ({ location }: RoutePreloadFuncArgs) =>
+		void getPricingData(
+			typeof location.query.currency === 'string' ? location.query.currency : '',
+			''
+		)
+};
+
 export default function GetProPage() {
 	const location = useLocation();
 	const [params] = useSearchParams();

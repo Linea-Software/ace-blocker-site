@@ -1,9 +1,12 @@
 import { canonicalUrl } from '$lib/seo';
 import Navbar from '$lib/components/Navbar';
+import { getNavbarPro } from '$lib/navbar-pro';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
 import * as m from '$lib/paraglide/messages.js';
 import { Head, Meta, Title } from '@solidjs/meta';
 import { useLocation } from '@solidjs/router';
+
+export const route = { preload: () => void getNavbarPro() };
 
 export default function Page(props: { data?: { isPro?: boolean } }) {
 	const location = useLocation();
@@ -19,7 +22,7 @@ export default function Page(props: { data?: { isPro?: boolean } }) {
 				<Meta name="twitter:description" content={m.page_description_terms()} />
 			</Head>
 
-			<Navbar isPro={props.data?.isPro ?? false} />
+			<Navbar isPro={props.data?.isPro} />
 
 			<main id="main-content" class="min-h-[calc(100vh-4rem)] bg-background text-foreground">
 				<article class="ace-shell max-w-3xl py-14 sm:py-20">

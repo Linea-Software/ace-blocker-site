@@ -12,6 +12,7 @@ import { query, useLocation } from '@solidjs/router';
 import { Title, Meta } from '@solidjs/meta';
 import { Check, Copy, Download, Loader2, Terminal } from '@lucide/solid';
 import Navbar from '$lib/components/Navbar';
+import { getNavbarPro } from '$lib/navbar-pro';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
 import * as m from '$lib/paraglide/messages.js';
 import { canonicalUrl } from '$lib/seo';
@@ -33,6 +34,12 @@ import {
 import './download.css';
 
 const publishedDownloads = query(getDownloadPlatforms, 'publishedDownloads');
+export const route = {
+	preload: () => {
+		void getNavbarPro();
+		void publishedDownloads();
+	}
+};
 type PlatformId = DownloadOS;
 const platformIds = ['windows', 'macos', 'linux'] as const;
 
@@ -176,7 +183,7 @@ function DownloadContent() {
 	);
 	return (
 		<>
-			<Navbar isPro={false} />
+			<Navbar />
 			<main id="main-content">
 				<section class="border-b border-border">
 					<div class="ace-shell grid gap-8 py-10 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-start lg:gap-12 lg:py-14">

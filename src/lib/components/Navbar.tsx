@@ -43,8 +43,8 @@ function toggleTheme() {
 export default function Navbar(props: { isPro?: boolean }) {
 	const loc = useLocation();
 	const session = authClient.useSession();
-	const serverPro = createMemo(() => getNavbarPro());
-	const isPro = () => Boolean(props.isPro || serverPro());
+	// A supplied false is authoritative too; only fetch when the page has no entitlement data.
+	const isPro = createMemo(() => props.isPro ?? getNavbarPro());
 	const [mobile, setMobile] = createSignal(false);
 	const [openMenu, setOpenMenu] = createSignal<'settings' | 'account' | null>(null);
 	const [dark, setDark] = createSignal(false);

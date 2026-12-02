@@ -1,4 +1,5 @@
 import Navbar from '$lib/components/Navbar';
+import { getNavbarPro } from '$lib/navbar-pro';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
 import NetworkBlockDemo from '$lib/components/marketing/NetworkBlockDemo';
 import ResistanceDemo from '$lib/components/marketing/ResistanceDemo';
@@ -10,6 +11,8 @@ import * as m from '$lib/paraglide/messages';
 import { Download } from '@lucide/solid';
 import { Head, Meta, Title } from '@solidjs/meta';
 import { useLocation } from '@solidjs/router';
+
+export const route = { preload: () => void getNavbarPro() };
 
 export default function Page(props: { data?: { isPro?: boolean } }) {
 	const location = useLocation();
@@ -25,7 +28,7 @@ export default function Page(props: { data?: { isPro?: boolean } }) {
 				<Meta name="twitter:description" content={m.about_mechanism_description()} />
 			</Head>
 
-			<Navbar isPro={props.data?.isPro ?? false} />
+			<Navbar isPro={props.data?.isPro} />
 
 			<main id="main-content">
 				<section class="border-b border-border">

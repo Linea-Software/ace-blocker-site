@@ -15,7 +15,7 @@ export default function CheckoutLayout(props: { children: JSX.Element }) {
 				<>
 					<Title>{m.inline_checkout_unavailable_title()}</Title>
 					<Meta name="robots" content="noindex, nofollow" />
-					<Navbar isPro={false} />
+					<Navbar />
 					<main id="main-content" class="ace-shell min-h-[55vh] py-16 sm:py-24">
 						<div class="max-w-xl border-l-4 border-signal pl-6">
 							<p class="font-mono text-xs text-muted-foreground">

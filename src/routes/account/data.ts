@@ -20,8 +20,10 @@ export const getAccountData = query(async () => {
 	const authSession = await auth.api.getSession({ headers: event.request.headers });
 	if (!authSession?.user) throw redirect('/signin');
 	const user = authSession.user;
-	const proStatus = await getProStatus(user.id);
-	const dbSessions = await db.select().from(session).where(eq(session.userId, user.id));
+	const [proStatus, dbSessions] = await Promise.all([
+		getProStatus(user.id),
+		db.select().from(session).where(eq(session.userId, user.id))
+	]);
 
 	let isCancelled = false;
 	if (proStatus.isPro) {
