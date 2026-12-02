@@ -33,6 +33,8 @@ test.describe('Homepage blocking animation', () => {
 				const shell = element.firstElementChild!.getBoundingClientRect();
 				return {
 					headingAbove: heading.bottom <= Math.min(copy.top, visual.top),
+					copyGap: copy.top - heading.bottom,
+					copyOffset: Math.abs(copy.top - visual.top),
 					shellWidth: shell.width,
 					copyWidth: copy.width,
 					visualWidth: visual.width,
@@ -41,9 +43,11 @@ test.describe('Homepage blocking animation', () => {
 				};
 			});
 			expect(layout.headingAbove).toBe(true);
+			expect(layout.copyGap).toBeLessThanOrEqual(24);
 			expect(layout.shellWidth).toBeLessThanOrEqual(1440);
 			if (width >= 1024) {
 				expect(layout.sideBySide).toBe(true);
+				expect(layout.copyOffset).toBeLessThanOrEqual(1);
 				expect(layout.visualWidth / layout.copyWidth).toBeGreaterThan(1.7);
 			} else {
 				expect(layout.stacked).toBe(true);

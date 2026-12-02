@@ -55,7 +55,7 @@ export default function HomePage() {
 						<h1 class="font-display text-[clamp(2.75rem,5.6vw,4.75rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-pretty">
 							{m.home_title()}
 						</h1>
-						<div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)] lg:items-center lg:gap-10">
+						<div class="mt-4 grid gap-8 sm:mt-5 lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)] lg:items-start lg:gap-10">
 							<div data-testid="home-hero-copy" class="max-w-lg min-w-0">
 								<p class="text-lg leading-relaxed text-muted-foreground sm:text-xl">
 									{m.home_description()}
@@ -95,10 +95,6 @@ export default function HomePage() {
 							</div>
 
 							<div data-testid="home-hero-visual" class="min-w-0">
-								<div class="mb-3 flex items-center gap-3 text-xs text-muted-foreground">
-									<span class="h-px w-6 bg-signal" aria-hidden="true"></span>
-									<span>{m.home_mechanism_caption()}</span>
-								</div>
 								<HeroBlockDemo />
 								<a
 									href={localizeHref('/features/network-blocks')}
