@@ -94,6 +94,17 @@ describe('Solid 2 pricing comparison', () => {
 		}
 	});
 
+	it('keeps the billing selector inside the Pro plan, not the Free plan', async () => {
+		mount();
+		const pro = page.getByTestId('pricing-pro-plan');
+		const free = page.getByTestId('pricing-free-plan');
+		await expect.element(pro.getByTestId('billing-cycle-selector')).toBeVisible();
+		await expect.element(free.getByTestId('billing-cycle-selector')).not.toBeInTheDocument();
+		await expect
+			.element(pro.getByRole('button', { name: m.pricing_cycle_monthly() }))
+			.toBeVisible();
+	});
+
 	it('updates billing amount and trial disclosure without triggering checkout', async () => {
 		const { upgrade } = mount();
 		await expect.element(page.getByText(pricing.yearlyPrice)).toBeVisible();
