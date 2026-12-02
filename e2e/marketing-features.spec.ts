@@ -12,6 +12,45 @@ async function openReadyDemo(
 }
 
 test.describe('Homepage blocking animation', () => {
+	test('gives the heading the whole row and reserves most desktop width for the demo', async ({
+		page
+	}) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		for (const width of [1920, 1366, 1024, 768, 390]) {
+			await page.setViewportSize({ width, height: 900 });
+			await page.goto('/', { waitUntil: 'domcontentloaded' });
+			const hero = page.getByTestId('home-hero');
+			const demo = hero.getByTestId('hero-block-demo');
+			await expect(demo).toHaveAttribute('data-demo-ready', 'true');
+			const layout = await hero.evaluate((element) => {
+				const heading = element.querySelector('h1')!.getBoundingClientRect();
+				const copy = element
+					.querySelector('[data-testid="home-hero-copy"]')!
+					.getBoundingClientRect();
+				const visual = element
+					.querySelector('[data-testid="home-hero-visual"]')!
+					.getBoundingClientRect();
+				const shell = element.firstElementChild!.getBoundingClientRect();
+				return {
+					headingAbove: heading.bottom <= Math.min(copy.top, visual.top),
+					shellWidth: shell.width,
+					copyWidth: copy.width,
+					visualWidth: visual.width,
+					sideBySide: copy.right <= visual.left,
+					stacked: copy.bottom <= visual.top
+				};
+			});
+			expect(layout.headingAbove).toBe(true);
+			expect(layout.shellWidth).toBeLessThanOrEqual(1440);
+			if (width >= 1024) {
+				expect(layout.sideBySide).toBe(true);
+				expect(layout.visualWidth / layout.copyWidth).toBeGreaterThan(1.7);
+			} else {
+				expect(layout.stacked).toBe(true);
+			}
+		}
+	});
+
 	test('fits all screen sizes and offers a static result in reduced motion', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		for (const width of [1365, 1024, 480, 390, 320]) {

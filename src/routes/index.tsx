@@ -50,61 +50,63 @@ export default function HomePage() {
 			</Show>
 
 			<main id="main-content">
-				<section class="border-b border-border">
-					<div class="ace-shell grid gap-12 py-14 lg:grid-cols-[1fr_1fr] lg:items-center lg:py-20">
-						<div class="max-w-xl">
-							<h1 class="font-display text-[clamp(2.75rem,6.2vw,4.75rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
-								{m.home_title()}
-							</h1>
-							<p class="mt-7 max-w-lg text-lg leading-relaxed text-muted-foreground sm:text-xl">
-								{m.home_description()}
-							</p>
+				<section class="border-b border-border" data-testid="home-hero">
+					<div class="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 lg:py-10">
+						<h1 class="font-display text-[clamp(2.75rem,5.6vw,4.75rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-pretty">
+							{m.home_title()}
+						</h1>
+						<div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)] lg:items-center lg:gap-10">
+							<div data-testid="home-hero-copy" class="max-w-lg min-w-0">
+								<p class="text-lg leading-relaxed text-muted-foreground sm:text-xl">
+									{m.home_description()}
+								</p>
 
-							<div class="mt-8 flex flex-col gap-3 sm:flex-row">
-								<a
-									href={localizeHref('/download')}
-									class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-foreground px-5 font-medium text-background hover:opacity-90"
-								>
-									<Download class="size-4" aria-hidden="true" />
-									{m.marketing_download_button()}
-								</a>
-								<a
-									href={localizeHref('/get-pro')}
-									class="inline-flex min-h-12 items-center justify-center rounded-md border border-signal-deep bg-signal px-5 font-semibold text-ink hover:bg-signal-bright"
-								>
-									{m.marketing_pro_button()}
-								</a>
+								<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+									<a
+										href={localizeHref('/download')}
+										class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-foreground px-5 font-medium text-background hover:opacity-90"
+									>
+										<Download class="size-4" aria-hidden="true" />
+										{m.marketing_download_button()}
+									</a>
+									<a
+										href={localizeHref('/get-pro')}
+										class="inline-flex min-h-12 items-center justify-center rounded-md border border-signal-deep bg-signal px-5 font-semibold text-ink hover:bg-signal-bright"
+									>
+										{m.marketing_pro_button()}
+									</a>
+								</div>
+
+								<Show when={home().newRelease}>
+									<a
+										href={localizeHref('/download')}
+										class="mt-5 inline-flex items-center gap-3 border-l-2 border-signal pl-3 text-sm hover:underline"
+									>
+										<span class="font-mono text-xs text-muted-foreground">
+											{m.home_release_badge()}
+										</span>
+										<span>
+											{m.home_release_version_available({
+												version: home().newRelease!.version
+											})}
+										</span>
+									</a>
+								</Show>
 							</div>
 
-							<Show when={home().newRelease}>
+							<div data-testid="home-hero-visual" class="min-w-0">
+								<div class="mb-3 flex items-center gap-3 text-xs text-muted-foreground">
+									<span class="h-px w-6 bg-signal" aria-hidden="true"></span>
+									<span>{m.home_mechanism_caption()}</span>
+								</div>
+								<HeroBlockDemo />
 								<a
-									href={localizeHref('/download')}
-									class="mt-7 inline-flex items-center gap-3 border-l-2 border-signal pl-3 text-sm hover:underline"
+									href={localizeHref('/features/network-blocks')}
+									class="mt-4 inline-block text-sm font-semibold underline underline-offset-4"
 								>
-									<span class="font-mono text-xs text-muted-foreground">
-										{m.home_release_badge()}
-									</span>
-									<span>
-										{m.home_release_version_available({
-											version: home().newRelease!.version
-										})}
-									</span>
+									{m.feature_explore_blocks()}
 								</a>
-							</Show>
-						</div>
-
-						<div>
-							<div class="mb-3 flex items-center gap-3 text-xs text-muted-foreground">
-								<span class="h-px w-6 bg-signal" aria-hidden="true"></span>
-								<span>{m.home_mechanism_caption()}</span>
 							</div>
-							<HeroBlockDemo />
-							<a
-								href={localizeHref('/features/network-blocks')}
-								class="mt-4 inline-block text-sm font-semibold underline underline-offset-4"
-							>
-								{m.feature_explore_blocks()}
-							</a>
 						</div>
 					</div>
 				</section>

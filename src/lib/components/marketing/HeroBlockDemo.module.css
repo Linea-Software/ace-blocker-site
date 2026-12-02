@@ -318,6 +318,65 @@
 .demo[data-playing='false'] .connector {
 	animation-play-state: paused;
 }
+/* Use the extra width of the editorial hero for legibility rather than empty space. */
+@container hero-flow (min-width: 640px) {
+	.header {
+		padding: 12px 18px;
+		font-size: 12px;
+	}
+	.scene {
+		grid-template-columns: minmax(0, 0.85fr) 36px minmax(0, 1.15fr);
+		gap: 12px;
+		padding: 18px;
+	}
+	.ruleTop {
+		padding: 14px 14px 0;
+	}
+	.ruleIcon {
+		width: 36px;
+		height: 36px;
+		flex-basis: 36px;
+	}
+	.ruleBody {
+		padding: 14px;
+	}
+	.domain {
+		font-size: 18px;
+	}
+	.active,
+	.label,
+	.category,
+	.ruleFooter {
+		font-size: 12px;
+	}
+	.ruleFooter {
+		padding: 11px 14px;
+	}
+	.chrome {
+		padding: 11px;
+	}
+	.address {
+		font-size: 12px;
+	}
+	.page {
+		min-height: 150px;
+	}
+	.notFound {
+		font-size: 25px;
+	}
+	.blocked,
+	.response,
+	.step {
+		font-size: 13px;
+	}
+	.caption {
+		padding: 12px 18px;
+		min-height: 62px;
+	}
+	.caption p {
+		font-size: 13px;
+	}
+}
 @container hero-flow (max-width: 440px) {
 	.scene {
 		grid-template-columns: minmax(0, 1fr);
