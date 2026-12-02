@@ -1,0 +1,365 @@
+.demo {
+	container: hero-flow / inline-size;
+	min-width: 0;
+	border: 1px solid var(--border);
+	border-radius: 6px;
+	background: var(--card);
+	overflow: hidden;
+}
+.header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 11px 14px;
+	border-bottom: 1px solid var(--border);
+	color: var(--muted-foreground);
+	font:
+		11px 'IBM Plex Mono',
+		monospace;
+}
+.kicker {
+	color: var(--foreground);
+	font-weight: 600;
+}
+.example {
+	text-align: right;
+}
+.scene {
+	display: grid;
+	grid-template-columns: minmax(0, 0.85fr) 26px minmax(0, 1.15fr);
+	align-items: center;
+	gap: 8px;
+	padding: 18px 14px;
+	background: var(--background);
+}
+.rule,
+.browser {
+	min-width: 0;
+	border: 1px solid var(--border);
+	border-radius: 5px;
+	background: var(--card);
+	overflow: hidden;
+	transition: border-color 180ms ease;
+}
+.rule[data-current='true'],
+.browser[data-current='true'] {
+	border-color: var(--border-strong);
+}
+.rule {
+	border-left: 4px solid var(--success);
+}
+.ruleTop {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 7px;
+	padding: 11px 11px 0;
+}
+.ruleIcon {
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	flex: 0 0 32px;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	background: var(--muted);
+}
+.active {
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font-size: 10px;
+	font-weight: 600;
+	color: var(--success);
+	overflow-wrap: anywhere;
+}
+.active > span {
+	width: 6px;
+	height: 6px;
+	flex: 0 0 6px;
+	border-radius: 50%;
+	background: currentColor;
+}
+.ruleBody {
+	display: grid;
+	gap: 4px;
+	padding: 12px 11px 14px;
+}
+.label {
+	color: var(--muted-foreground);
+	font-size: 11px;
+}
+.domain {
+	font-size: 15px;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+.category {
+	color: var(--muted-foreground);
+	font-size: 11px;
+}
+.ruleFooter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px 10px;
+	padding: 10px 11px;
+	border-top: 1px solid var(--border);
+	background: var(--surface-modal-chrome);
+	color: var(--muted-foreground);
+	font-size: 11px;
+}
+.ruleFooter > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+}
+.ruleFooter svg {
+	flex-shrink: 0;
+}
+.connector {
+	display: grid;
+	place-items: center;
+	color: var(--muted-foreground);
+}
+.demo[data-phase='1'] .connector {
+	color: var(--foreground);
+	animation: request 700ms ease-in-out infinite;
+}
+.demo[data-phase='2'] .connector {
+	color: var(--success);
+}
+@keyframes request {
+	50% {
+		transform: translateX(3px);
+	}
+}
+.browser {
+	background: var(--surface-raised);
+}
+.chrome {
+	display: grid;
+	gap: 8px;
+	padding: 9px;
+	border-bottom: 1px solid var(--border);
+	background: var(--surface-modal-chrome);
+}
+.dots {
+	display: flex;
+	gap: 4px;
+}
+.dots span {
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	background: var(--ash);
+}
+.address {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	min-height: 31px;
+	padding: 5px 7px;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+	background: var(--surface-base);
+	font:
+		11px 'IBM Plex Mono',
+		monospace;
+}
+.address > svg {
+	flex-shrink: 0;
+	color: var(--muted-foreground);
+}
+.address > span {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.placeholder {
+	color: var(--muted-foreground);
+}
+.demo[data-phase='1'] .address {
+	border-color: var(--foreground);
+}
+.page {
+	display: grid;
+	place-items: center;
+	min-height: 142px;
+	padding: 14px 10px;
+	text-align: center;
+}
+.response {
+	display: grid;
+	justify-items: center;
+	align-content: center;
+	gap: 8px;
+	font-size: 12px;
+	color: var(--muted-foreground);
+}
+.http {
+	font:
+		600 12px 'IBM Plex Mono',
+		monospace;
+	color: var(--muted-foreground);
+}
+.notFound {
+	font-size: 21px;
+	line-height: 1.15;
+	font-weight: 650;
+	color: var(--foreground);
+}
+.blocked {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--success);
+}
+.blocked svg {
+	flex-shrink: 0;
+}
+.spinner {
+	width: 26px;
+	height: 26px;
+	border: 2px solid var(--border);
+	border-top-color: var(--foreground);
+	border-radius: 50%;
+	animation: spin 650ms linear infinite;
+}
+@keyframes spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+.footer {
+	border-top: 1px solid var(--border);
+}
+.steps {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.step {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 0;
+	min-height: 42px;
+	padding: 8px 6px;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	background: var(--card);
+	color: var(--muted-foreground);
+	font-size: 11px;
+	font-weight: 600;
+	cursor: pointer;
+	overflow-wrap: anywhere;
+}
+.step + .step {
+	border-left: 1px solid var(--border);
+}
+.step[aria-pressed='true'] {
+	color: var(--foreground);
+	background: var(--surface-control);
+	border-bottom-color: var(--foreground);
+}
+.number {
+	flex-shrink: 0;
+	font:
+		10px 'IBM Plex Mono',
+		monospace;
+}
+.step:hover,
+.playback:hover {
+	background: var(--surface-hover);
+}
+.step:focus-visible,
+.playback:focus-visible {
+	outline: 2px solid var(--foreground);
+	outline-offset: -3px;
+}
+.caption {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	min-height: 72px;
+	padding: 11px 14px;
+	border-top: 1px solid var(--border);
+}
+.caption p {
+	margin: 0;
+	font-size: 12px;
+	line-height: 1.5;
+	color: var(--foreground);
+}
+.playback {
+	display: grid;
+	place-items: center;
+	flex: 0 0 36px;
+	width: 36px;
+	height: 36px;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	background: var(--card);
+	color: var(--foreground);
+	cursor: pointer;
+}
+.demo[data-playing='false'] .spinner,
+.demo[data-playing='false'] .connector {
+	animation-play-state: paused;
+}
+@container hero-flow (max-width: 440px) {
+	.scene {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 6px;
+		padding: 12px;
+	}
+	.ruleTop {
+		padding-top: 9px;
+	}
+	.ruleBody {
+		padding-block: 9px;
+	}
+	.connector {
+		height: 24px;
+	}
+	.connector svg {
+		transform: rotate(90deg);
+	}
+	.demo[data-phase='2'] .connector svg {
+		transform: none;
+	}
+	.demo[data-phase='1'] .connector {
+		animation: none;
+	}
+	.page {
+		min-height: 118px;
+	}
+	.step {
+		flex-wrap: wrap;
+		gap: 3px;
+	}
+	.caption {
+		min-height: 84px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rule,
+	.browser {
+		transition: none;
+	}
+	.connector,
+	.spinner {
+		animation: none !important;
+	}
+}

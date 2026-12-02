@@ -4,7 +4,7 @@ import { useLocation } from '@solidjs/router';
 import { Download, Info } from '@lucide/solid';
 import Navbar from '$lib/components/Navbar';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
-import NetworkBlockDemo from '$lib/components/marketing/NetworkBlockDemo';
+import HeroBlockDemo from '$lib/components/marketing/HeroBlockDemo';
 import ResistanceDemo from '$lib/components/marketing/ResistanceDemo';
 import ScheduleTimeline from '$lib/components/marketing/ScheduleTimeline';
 import SitePackVisual from '$lib/components/marketing/SitePackVisual';
@@ -98,7 +98,7 @@ export default function HomePage() {
 								<span class="h-px w-6 bg-signal" aria-hidden="true"></span>
 								<span>{m.home_mechanism_caption()}</span>
 							</div>
-							<NetworkBlockDemo compact />
+							<HeroBlockDemo />
 							<a
 								href={localizeHref('/features/network-blocks')}
 								class="mt-4 inline-block text-sm font-semibold underline underline-offset-4"

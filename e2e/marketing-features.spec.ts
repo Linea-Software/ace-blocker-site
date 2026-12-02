@@ -11,49 +11,55 @@ async function openReadyDemo(
 	});
 }
 
-test.describe('Homepage Network Block preview', () => {
-	test('keeps the desktop card hierarchy across screen sizes', async ({ page }) => {
+test.describe('Homepage blocking animation', () => {
+	test('fits all screen sizes and offers a static result in reduced motion', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
 		for (const width of [1365, 1024, 480, 390, 320]) {
 			await page.setViewportSize({ width, height: 900 });
 			await page.goto('/', { waitUntil: 'domcontentloaded' });
-			const demo = page.getByTestId('network-demo');
+			const demo = page.getByTestId('hero-block-demo');
 			await expect(demo).toHaveAttribute('data-demo-ready', 'true');
-			await expect(demo.getByRole('switch', { name: 'Enabled' })).toBeVisible();
-			await expect(demo.getByRole('link', { name: 'Edit' })).toBeVisible();
-			await expect(demo.getByRole('button', { name: 'Protect', exact: true })).toBeVisible();
-
-			const position = await demo.evaluate((element) => {
-				const header = element.querySelector('.policy-header')!.getBoundingClientRect();
-				const facts = element.querySelector('.policy-grid')!.getBoundingClientRect();
-				const footer = element.querySelector('.policy-footer')!.getBoundingClientRect();
-				return {
-					headerBottom: header.bottom,
-					factsTop: facts.top,
-					factsBottom: facts.bottom,
-					footerTop: footer.top,
-					horizontalOverflow: document.documentElement.scrollWidth > innerWidth
-				};
-			});
-			expect(position.factsTop).toBeGreaterThanOrEqual(position.headerBottom);
-			expect(position.footerTop).toBeGreaterThanOrEqual(position.factsBottom);
-			expect(position.horizontalOverflow).toBe(false);
+			await expect(demo).toHaveAttribute('data-phase', '2');
+			await expect(demo).toHaveAttribute('data-playing', 'false');
+			await expect(demo.getByText('Blocked by Ace Blocker')).toBeVisible();
+			expect(
+				await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)
+			).toBe(false);
+			await expect(page.getByRole('link', { name: 'Explore Network Blocks' })).toBeVisible();
 		}
+	});
+
+	test('animates the request and response, and allows manual pause', async ({ page }) => {
+		await page.goto('/', { waitUntil: 'domcontentloaded' });
+		const demo = page.getByTestId('hero-block-demo');
+		await expect(demo).toHaveAttribute('data-demo-ready', 'true');
+		await demo.scrollIntoViewIfNeeded();
+		await expect(demo).toHaveAttribute('data-phase', '1', { timeout: 8000 });
+		await expect(demo.getByText('Loading website…')).toBeVisible();
+		await expect(demo.getByText('HTTP 404')).toBeVisible();
+		await demo.getByRole('button', { name: /Choose a rule/ }).click();
+		await expect(demo).toHaveAttribute('data-playing', 'false');
+		await expect(demo).toHaveAttribute('data-phase', '0');
+		await demo.getByRole('button', { name: /Site blocked/ }).click();
+		await expect(demo.getByText('Blocked by Ace Blocker')).toBeVisible();
+		await demo.getByRole('button', { name: 'Play', exact: true }).click();
+		await expect(demo).toHaveAttribute('data-playing', 'true');
 	});
 });
 
 test('compact previews link to the feature page and open a native protection modal', async ({
 	page
 }) => {
-	for (const route of ['/', '/about', '/it']) {
+	for (const route of ['/about', '/it/about']) {
 		await page.goto(route, { waitUntil: 'domcontentloaded' });
 		const demo = page.getByTestId('network-demo');
 		await expect(demo).toHaveAttribute('data-demo-ready', 'true');
 		await expect(demo.locator('.edit-action')).toHaveAttribute(
 			'href',
-			route === '/it' ? '/it/features/network-blocks' : '/features/network-blocks'
+			route === '/it/about' ? '/it/features/network-blocks' : '/features/network-blocks'
 		);
 	}
-	await page.goto('/', { waitUntil: 'domcontentloaded' });
+	await page.goto('/about', { waitUntil: 'domcontentloaded' });
 	const demo = page.getByTestId('network-demo');
 	await expect(demo).toHaveAttribute('data-demo-ready', 'true');
 	const protect = demo.getByRole('button', { name: 'Protect', exact: true });

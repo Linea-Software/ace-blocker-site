@@ -96,7 +96,7 @@ Possible visual ideas include:
 - An explanation of configuring a decision before a moment of temptation.
 
 The hero does not have to be centered.
-Make the product mechanism the main visual.
+Make the product mechanism the main visual. The homepage hero uses a short, local-only animation: a configured Network Block, a browser attempting to open a matching site, and a synthetic HTTP 404 with a clear explanation. Keep the final state readable without animation, offer pause and manual scene selection, respect reduced motion, and do not navigate to the example domain.
 
 ## 6. Surfaces and Geometry
 
@@ -158,7 +158,7 @@ Walkthrough steps must follow a clear order:
 Use the same pointer across steps.
 Vary cue durations. Stop automatic playback immediately after a visitor interacts.
 
-The Network Block demo must match the app's card hierarchy: identity and schedule, status and Enabled switch, counts and protection, and a separate action footer. The compact homepage and About previews follow the same responsive hierarchy; Edit links to the localized Network Blocks feature page. Protect and Review protection open a modal rather than extending the card. Guided playback uses a scene-local overlay so its cursor and controls remain available. The Site Pack preview groups Free and Pro editions in a single category row, using desktop icons and a restrained Pro marker.
+The Network Block demo must match the app's card hierarchy: identity and schedule, status and Enabled switch, counts and protection, and a separate action footer. The compact About preview follows the same responsive hierarchy; Edit links to the localized Network Blocks feature page. Protect and Review protection open a modal rather than extending the card. Guided playback uses a scene-local overlay so its cursor and controls remain available. The Site Pack preview groups Free and Pro editions in a single category row, using desktop icons and a restrained Pro marker.
 Keep its Categories/Rules divider, weekly schedule preview, and confirmed lock options.
 Keep the View action available for a protected block.
 

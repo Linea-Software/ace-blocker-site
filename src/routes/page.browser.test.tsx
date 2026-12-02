@@ -16,8 +16,8 @@ vi.mock('$lib/auth-client', () => ({
 }));
 vi.mock('$lib/components/Navbar', () => ({ default: () => null }));
 vi.mock('$lib/components/marketing/MarketingFooter', () => ({ default: () => null }));
-vi.mock('$lib/components/marketing/NetworkBlockDemo', () => ({
-	default: () => <section data-testid="network-demo" />
+vi.mock('$lib/components/marketing/HeroBlockDemo', () => ({
+	default: () => <section data-testid="hero-block-demo" />
 }));
 vi.mock('$lib/components/marketing/ResistanceDemo', () => ({
 	default: () => <section data-testid="resistance-demo" />
@@ -65,7 +65,7 @@ describe('Solid 2 homepage content and composition', () => {
 		await expect
 			.element(page.getByText(m.home_packs_description(), { exact: true }))
 			.toBeVisible();
-		await expect.element(page.getByTestId('network-demo')).toBeInTheDocument();
+		await expect.element(page.getByTestId('hero-block-demo')).toBeInTheDocument();
 		await expect.element(page.getByTestId('resistance-demo')).toBeInTheDocument();
 	});
 
