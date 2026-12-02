@@ -51,17 +51,20 @@ export default function HomePage() {
 
 			<main id="main-content">
 				<section class="border-b border-border" data-testid="home-hero">
-					<div class="mx-auto w-full max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 lg:py-10">
-						<h1 class="font-display text-[clamp(2.75rem,5.6vw,4.75rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-pretty">
+					<div class="ace-shell py-8 sm:py-8 lg:py-6">
+						<h1 class="text-center font-display text-[clamp(2.5rem,5.2vw,4rem)] leading-[1.05] font-semibold tracking-[-0.035em] text-balance">
 							{m.home_title()}
 						</h1>
-						<div class="mt-4 grid gap-8 sm:mt-5 lg:grid-cols-[minmax(0,35fr)_minmax(0,65fr)] lg:items-start lg:gap-10">
-							<div data-testid="home-hero-copy" class="max-w-lg min-w-0">
+						<div class="mt-4 grid gap-6">
+							<div
+								data-testid="home-hero-copy"
+								class="mx-auto w-full max-w-3xl min-w-0 text-center"
+							>
 								<p class="text-lg leading-relaxed text-muted-foreground sm:text-xl">
 									{m.home_description()}
 								</p>
 
-								<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+								<div class="mt-4 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
 									<a
 										href={localizeHref('/download')}
 										class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-foreground px-5 font-medium text-background hover:opacity-90"
@@ -80,7 +83,7 @@ export default function HomePage() {
 								<Show when={home().newRelease}>
 									<a
 										href={localizeHref('/download')}
-										class="mt-5 inline-flex items-center gap-3 border-l-2 border-signal pl-3 text-sm hover:underline"
+										class="mt-4 inline-flex flex-wrap items-center justify-center gap-2 text-sm hover:underline"
 									>
 										<span class="font-mono text-xs text-muted-foreground">
 											{m.home_release_badge()}
@@ -94,11 +97,11 @@ export default function HomePage() {
 								</Show>
 							</div>
 
-							<div data-testid="home-hero-visual" class="min-w-0">
+							<div data-testid="home-hero-visual" class="min-w-0 text-center">
 								<HeroBlockDemo />
 								<a
 									href={localizeHref('/features/network-blocks')}
-									class="mt-4 inline-block text-sm font-semibold underline underline-offset-4"
+									class="mt-3 inline-block text-sm font-semibold underline underline-offset-4"
 								>
 									{m.feature_explore_blocks()}
 								</a>

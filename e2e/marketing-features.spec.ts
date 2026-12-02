@@ -12,9 +12,7 @@ async function openReadyDemo(
 }
 
 test.describe('Homepage blocking animation', () => {
-	test('gives the heading the whole row and reserves most desktop width for the demo', async ({
-		page
-	}) => {
+	test('centers the copy above a full-width demo at every viewport', async ({ page }) => {
 		await page.emulateMedia({ reducedMotion: 'reduce' });
 		for (const width of [1920, 1366, 1024, 768, 390]) {
 			await page.setViewportSize({ width, height: 900 });
@@ -31,27 +29,23 @@ test.describe('Homepage blocking animation', () => {
 					.querySelector('[data-testid="home-hero-visual"]')!
 					.getBoundingClientRect();
 				const shell = element.firstElementChild!.getBoundingClientRect();
+				const center = (rect: DOMRect) => rect.left + rect.width / 2;
 				return {
-					headingAbove: heading.bottom <= Math.min(copy.top, visual.top),
 					copyGap: copy.top - heading.bottom,
-					copyOffset: Math.abs(copy.top - visual.top),
+					visualGap: visual.top - copy.bottom,
+					centerOffset: Math.abs(center(copy) - center(visual)),
 					shellWidth: shell.width,
-					copyWidth: copy.width,
-					visualWidth: visual.width,
-					sideBySide: copy.right <= visual.left,
-					stacked: copy.bottom <= visual.top
+					headingWidth: heading.width,
+					visualWidth: visual.width
 				};
 			});
-			expect(layout.headingAbove).toBe(true);
+			expect(layout.copyGap).toBeGreaterThanOrEqual(0);
 			expect(layout.copyGap).toBeLessThanOrEqual(24);
-			expect(layout.shellWidth).toBeLessThanOrEqual(1440);
-			if (width >= 1024) {
-				expect(layout.sideBySide).toBe(true);
-				expect(layout.copyOffset).toBeLessThanOrEqual(1);
-				expect(layout.visualWidth / layout.copyWidth).toBeGreaterThan(1.7);
-			} else {
-				expect(layout.stacked).toBe(true);
-			}
+			expect(layout.visualGap).toBeGreaterThanOrEqual(0);
+			expect(layout.visualGap).toBeLessThanOrEqual(32);
+			expect(layout.centerOffset).toBeLessThanOrEqual(1);
+			expect(layout.shellWidth).toBeLessThanOrEqual(1180);
+			expect(Math.abs(layout.headingWidth - layout.visualWidth)).toBeLessThanOrEqual(1);
 		}
 	});
 

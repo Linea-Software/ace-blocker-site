@@ -96,7 +96,7 @@ Possible visual ideas include:
 - An explanation of configuring a decision before a moment of temptation.
 
 The hero does not have to be centered.
-Make the product mechanism the main visual. The homepage hero alone uses a wider 1440px shell, with a full-width editorial heading and a responsive 35/65 text-to-demo grid below it on desktop. Other page sections retain the normal 1180px shell. The hero uses a short, local-only animation: a configured Network Block, a browser attempting to open a matching site, and a synthetic HTTP 404 with a clear explanation. Keep the final state readable without animation, offer pause and manual scene selection, respect reduced motion, and do not navigate to the example domain.
+Make the product mechanism the main visual. The homepage hero uses the normal 1180px shell, with a compact centered title, description and calls to action above a full-width blocking animation. The demo is the primary visual, not a decorative illustration. The hero uses a short, local-only animation: a configured Network Block, a browser attempting to open a matching site, and a synthetic HTTP 404 with a clear explanation. Keep the final state readable without animation, offer pause and manual scene selection, respect reduced motion, and do not navigate to the example domain.
 
 ## 6. Surfaces and Geometry
 
