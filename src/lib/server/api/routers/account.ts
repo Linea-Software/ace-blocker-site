@@ -65,47 +65,6 @@ export const accountRouter = new Elysia({ prefix: '/account' })
 		}
 	)
 	.get(
-		'/api-key/create',
-		async ({ user, request, status }) => {
-			if (!user) {
-				return status(401, 'Unauthorized');
-			}
-
-			const isDev = process.env.NODE_ENV === 'development';
-
-			// Create a new one
-			// @ts-ignore - Better Auth schema extensions might not be fully typed here
-			const apiKeyResponse = await auth.api.createApiKey({
-				body: {
-					name: 'Desktop App',
-					userId: user.id,
-					// @ts-ignore - Better Auth schema extensions might not be fully typed here
-					rateLimitEnabled: !isDev,
-					rateLimitMax: 1000,
-					rateLimitTimeWindow: 3600000 // 1 hour window
-				}
-			});
-
-			return {
-				apiKey: apiKeyResponse.key
-			};
-		},
-		{
-			detail: {
-				operationId: 'createApiKey',
-				summary: 'Generate API key for desktop app linking',
-				security: [{ APIKeyHeader: [] }]
-			},
-			response: {
-				200: t.Object({
-					apiKey: t.String()
-				}),
-				401: t.String(),
-				500: t.String()
-			}
-		}
-	)
-	.get(
 		'/api-key/list',
 		async ({ user, request, status }) => {
 			if (!user) {

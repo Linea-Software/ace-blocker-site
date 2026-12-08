@@ -43,12 +43,6 @@ export async function loadCheckoutData(
 		requestedTheme === 'light' || requestedTheme === 'dark' ? requestedTheme : 'system';
 
 	const completed = new URL(localizedPath('/checkout/completed', locale), url);
-	for (const key of ['origin', 'engine_port']) {
-		const value = url.searchParams.get(key);
-		if (value && value.length < 128 && (key !== 'engine_port' || /^\d{1,5}$/.test(value))) {
-			completed.searchParams.set(key, value);
-		}
-	}
 
 	try {
 		// Preview the exact regional Dodo subscription, including its actual

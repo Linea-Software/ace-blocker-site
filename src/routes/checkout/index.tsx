@@ -171,11 +171,6 @@ function CheckoutContent(props: { data: CheckoutInfo; search: string }) {
 			cycle: props.data.cycle,
 			currency: props.data.currency
 		});
-		const request = new URLSearchParams(props.search);
-		const origin = request.get('origin'),
-			enginePort = request.get('engine_port');
-		if (origin === 'ace-engine' || origin === 'aceblocker') params.set('origin', origin);
-		if (enginePort && /^\d{1,5}$/.test(enginePort)) params.set('engine_port', enginePort);
 		return localizeHref('/get-pro') + '?' + params;
 	};
 	onSettled(() => {

@@ -1,20 +1,7 @@
-import { For, Show } from 'solid-js';
-import {
-	ArrowUpRight,
-	Check,
-	CircleAlert,
-	Download,
-	KeyRound,
-	Loader2,
-	MonitorCheck,
-	RefreshCw
-} from '@lucide/solid';
+import { For } from 'solid-js';
+import { ArrowUpRight, Check, Download, KeyRound, MonitorCheck } from '@lucide/solid';
 import * as m from '$lib/paraglide/messages';
-export type ActivationStatus = 'idle' | 'loading' | 'pending' | 'error';
-export default function ProActivationPanel(props: {
-	status: () => ActivationStatus;
-	onActivate: () => void;
-}) {
+export default function ProActivationPanel() {
 	const steps = [
 		{ title: m.pro_activation_step_account, description: m.pro_activation_step_account_detail },
 		{ title: m.pro_activation_step_launch, description: m.pro_activation_step_launch_detail },
@@ -42,31 +29,6 @@ export default function ProActivationPanel(props: {
 					>
 						{m.device_link_title()}
 					</a>
-					<button
-						type="button"
-						class={link}
-						disabled={props.status() === 'loading'}
-						onClick={props.onActivate}
-					>
-						<Show
-							when={props.status() === 'loading'}
-							fallback={
-								<Show
-									when={
-										props.status() === 'pending' || props.status() === 'error'
-									}
-									fallback={<ArrowUpRight class="size-4" />}
-								>
-									<RefreshCw class="size-4" />
-								</Show>
-							}
-						>
-							<Loader2 class="size-4 animate-spin" />
-						</Show>
-						{props.status() === 'pending' || props.status() === 'error'
-							? m.pro_activation_retry()
-							: m.pro_activation_open()}
-					</button>
 					<a href="/download" class={link}>
 						<Download class="size-4" />
 						{m.checkout_download_button()}
@@ -92,35 +54,13 @@ export default function ProActivationPanel(props: {
 						{(step, index) => (
 							<li class="flex gap-4 p-5">
 								<span class="flex size-9 shrink-0 items-center justify-center rounded border border-border bg-background text-muted-foreground">
-									<Show
-										when={index() === 0}
-										fallback={
-											<Show
-												when={index() === 2}
-												fallback={
-													<Show
-														when={props.status() === 'loading'}
-														fallback={
-															<Show
-																when={props.status() === 'error'}
-																fallback={
-																	<ArrowUpRight class="size-4" />
-																}
-															>
-																<CircleAlert class="size-4 text-danger" />
-															</Show>
-														}
-													>
-														<Loader2 class="size-4 animate-spin" />
-													</Show>
-												}
-											>
-												<MonitorCheck class="size-4" />
-											</Show>
-										}
-									>
+									{index() === 0 ? (
 										<Check class="size-5 text-success" />
-									</Show>
+									) : index() === 1 ? (
+										<ArrowUpRight class="size-4" />
+									) : (
+										<MonitorCheck class="size-4" />
+									)}
 								</span>
 								<div class="min-w-0">
 									<p class="font-semibold">{step.title()}</p>
@@ -132,32 +72,9 @@ export default function ProActivationPanel(props: {
 						)}
 					</For>
 				</ol>
-				<div
-					class={
-						'border-t border-border px-5 py-4 text-sm ' +
-						(props.status() === 'error'
-							? 'bg-danger/10'
-							: props.status() === 'pending'
-								? 'bg-information/10'
-								: 'bg-muted/40')
-					}
-					role="status"
-					aria-live="polite"
-				>
-					<p class="font-semibold">
-						{props.status() === 'error'
-							? m.pro_activation_status_error()
-							: props.status() === 'pending'
-								? m.pro_activation_status_pending()
-								: props.status() === 'loading'
-									? m.pro_activation_status_loading()
-									: m.pro_activation_status_idle()}
-					</p>
-					<p class="mt-1 leading-relaxed text-muted-foreground">
-						{props.status() === 'error'
-							? m.pro_activation_error_detail()
-							: m.pro_activation_pending_detail()}
-					</p>
+				<div class="border-t border-border bg-muted/40 px-5 py-4 text-sm" role="status">
+					<p class="font-semibold">{m.pro_activation_status_idle()}</p>
+					<p class="mt-1 text-muted-foreground">{m.device_link_from_desktop()}</p>
 				</div>
 			</div>
 		</div>

@@ -95,9 +95,7 @@ describe('Solid 2 Pro page for Free versus subscribed visitors', () => {
 		await expect
 			.element(page.getByRole('heading', { name: m.about_packs_title() }))
 			.toBeVisible();
-		await expect
-			.element(page.getByRole('button', { name: m.pro_activation_open() }))
-			.toBeVisible();
+		await expect.element(page.getByRole('link', { name: m.device_link_title() })).toBeVisible();
 		await expect
 			.element(page.getByRole('heading', { name: m.pricing_compare_title() }))
 			.not.toBeInTheDocument();

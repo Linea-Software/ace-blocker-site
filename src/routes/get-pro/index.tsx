@@ -3,14 +3,12 @@ import { useLocation, useSearchParams, type RoutePreloadFuncArgs } from '@solidj
 import { Title, Meta } from '@solidjs/meta';
 import { Check } from '@lucide/solid';
 import * as m from '$lib/paraglide/messages';
-import { apiClient } from '$lib/api-client';
 import { canonicalUrl } from '$lib/seo';
 import { localizeHref } from '$lib/paraglide/runtime';
-import { linkEngine } from '$lib/utils';
 import { browserCurrencyHint } from '$lib/utils/locale-currency';
 import { getPricingData } from './data';
 import PricingSection from './_components/PricingSection';
-import ProActivationPanel, { type ActivationStatus } from './_components/ProActivationPanel';
+import ProActivationPanel from './_components/ProActivationPanel';
 // Shared marketing components are ported by the parallel shared-components worker.
 import Navbar from '$lib/components/Navbar';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
@@ -47,27 +45,6 @@ export default function GetProPage() {
 	const [billingCycle, setBillingCycle] = createSignal<'monthly' | 'yearly'>(() =>
 		params.cycle === 'monthly' ? 'monthly' : 'yearly'
 	);
-	const [status, setStatus] = createSignal<ActivationStatus>('idle');
-	const origin = () => (typeof params.origin === 'string' ? params.origin : '');
-	const enginePort = () => Number(params.engine_port) || 0;
-	async function activate() {
-		if (status() === 'loading') return;
-		setStatus('loading');
-		try {
-			const result = await linkEngine(async () => {
-				const { data: keyData, error: keyError } =
-					await apiClient.v1.account['api-key'].create.get();
-				if (keyError)
-					throw new Error((keyError.value as string) || 'Failed to create API key');
-				if (!keyData) throw new Error('Failed to create API key');
-				return keyData.apiKey;
-			});
-			setStatus(result.status);
-		} catch (error) {
-			console.error('Linking error', error);
-			setStatus('error');
-		}
-	}
 	function upgrade() {
 		const current = data();
 		if (!current) return;
@@ -77,8 +54,6 @@ export default function GetProPage() {
 			currency: current.pricing.currency,
 			theme
 		});
-		if (origin()) q.set('origin', origin());
-		if (enginePort()) q.set('engine_port', String(enginePort()));
 		const checkout = localizeHref('/checkout') + '?' + q.toString();
 		// The document guard makes the decision from the server session.
 		// A pending browser session must never be mistaken for a signed-out user.
@@ -117,10 +92,7 @@ export default function GetProPage() {
 										</div>
 									}
 								>
-									<ProActivationPanel
-										status={status}
-										onActivate={() => void activate()}
-									/>
+									<ProActivationPanel />
 								</Show>
 							</div>
 						</section>

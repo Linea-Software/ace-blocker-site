@@ -211,14 +211,13 @@ for zero/singular/plural agreement.
   remoc. No HTTP engine control endpoint. Migration 0002 retires temporary
   device-link grants, not accounts or existing API keys.
 - Deploy reviewed proxy rate limits and no-store behavior. See
-  `docs/DESKTOP_AUTH.md`. Manual legacy URI handoff is transitional for
-  older installers, never automatic.
+  `docs/DESKTOP_AUTH.md`. No legacy URI handoff or browser key creation endpoint.
 
 ## Desktop account activation
 
-- The engine exposes **typed remoc IPC, not a local browser HTTP endpoint**. Website sign-in, checkout completion, and Pro activation pass account keys to the allowlisted `aceblocker://account/api-key` handler, with credentials in the URI fragment rather than the query string.
-- Opening the protocol only requests a handoff. The browser **cannot know** whether the desktop app imported the key or verified Pro. Never show a successful desktop activation without an explicit app-origin acknowledgement. Show a pending state with instructions to verify under Settings → License in Ace Blocker, and let the user retry. Website Pro entitlement may be shown as active independently.
-- Linux development registers the handler in the user session as part of the desktop app's `bun run dev` / `tauri dev`; see `ace-blocker/apps/ace-app/docs/DEV_AUTOMATION.md`.
+- The engine exposes typed remoc IPC, not a local browser HTTP control endpoint.
+- Sign-in, checkout and Pro pages direct users to start native PKCE from the desktop; never mint or deliver raw API keys in browser code.
+- Only the desktop can confirm import and entitlement. No custom URI scheme.
 
 ## Environment validation at startup
 

@@ -51,8 +51,7 @@ provider. The site continues to use its existing Better Auth session.
   rate limits, no caching or disk buffering, and disabled endpoint access logs.
 - Migration 0002 retires only ephemeral device_links rows and creates
   desktop_auth_grants. Existing account credentials and users are untouched.
-  Old manual code clients need the new app build; the separate legacy
-  aceblocker:// manual handoff remains transitional for older installers.
+  No old manual code or custom URI handoff is supported.
 - Deploy site and proxy before publishing the matching desktop release.
   Verify login, 2FA, already-signed-in approval, cancellation, timeout,
   Free/Pro, account disconnect, and Windows/Linux actual system browsers.

@@ -63,8 +63,7 @@ describe('inline checkout server loader', () => {
 				billing_currency: 'GBP',
 				feature_flags: { allow_currency_selection: false },
 				customer: { email: 'customer@example.com', name: 'Customer' },
-				return_url:
-					'https://aceblocker.com/checkout/completed?origin=ace-engine&engine_port=1234'
+				return_url: 'https://aceblocker.com/checkout/completed'
 			})
 		);
 		expect(createSession.mock.calls[0][0].customization).toMatchObject({

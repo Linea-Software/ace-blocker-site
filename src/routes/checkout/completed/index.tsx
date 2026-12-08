@@ -2,8 +2,6 @@ import { createMemo, createSignal, onSettled, Show } from 'solid-js';
 import { revalidate, useLocation, useSearchParams } from '@solidjs/router';
 import { Title, Meta } from '@solidjs/meta';
 import { CheckCircle2, CircleAlert, Download, Loader2, RefreshCw } from '@lucide/solid';
-import { apiClient } from '$lib/api-client';
-import { buildEngineLinkUrl } from '$lib/utils';
 import { pollForProConfirmation } from '$lib/utils/checkout-confirmation';
 import * as m from '$lib/paraglide/messages';
 import { getCompletedData } from './data';
@@ -14,9 +12,6 @@ type CompletedData = Awaited<ReturnType<typeof getCompletedData>>;
 function Completed(props: { data: CompletedData; failed: boolean; currentUrl: string }) {
 	const [verification, setVerification] = createSignal<'checking' | 'pending' | 'error'>(
 		'checking'
-	);
-	const [activation, setActivation] = createSignal<'idle' | 'activating' | 'pending' | 'failed'>(
-		'idle'
 	);
 	let verificationBusy = false;
 	let verificationAbort: AbortController | null = null;
@@ -73,21 +68,6 @@ function Completed(props: { data: CompletedData; failed: boolean; currentUrl: st
 			}
 		} finally {
 			verificationBusy = false;
-		}
-	}
-	// Desktop linking is never triggered on mount or by the Dodo return URL.
-	async function activateInApp() {
-		setActivation('activating');
-		try {
-			const { data: keyData, error: keyError } =
-				await apiClient.v1.account['api-key'].create.get();
-			if (keyError) throw new Error((keyError.value as string) || 'Failed to create API key');
-			if (!keyData) throw new Error('Failed to create API key');
-			window.location.href = buildEngineLinkUrl(keyData.apiKey);
-			setActivation('pending');
-		} catch (error) {
-			console.error('Activation error', error);
-			setActivation('failed');
 		}
 	}
 	onSettled(() => {
@@ -147,79 +127,25 @@ function Completed(props: { data: CompletedData; failed: boolean; currentUrl: st
 														{m.checkout_sync_description()}
 													</p>
 												</div>
-												<div
-													class={
-														'inline-flex min-h-10 w-fit items-center gap-2 rounded-md border px-3 font-mono text-xs ' +
-														(activation() === 'failed'
-															? 'border-danger/35 bg-danger/10 text-danger'
-															: 'border-information/35 bg-information/10 text-information')
-													}
-													aria-live="polite"
-												>
-													<Show
-														when={activation() === 'activating'}
-														fallback={
-															<Show
-																when={activation() === 'pending'}
-																fallback={
-																	<Show
-																		when={
-																			activation() ===
-																			'failed'
-																		}
-																		fallback={m.checkout_activation_idle()}
-																	>
-																		<CircleAlert class="size-3.5" />
-																		{m.checkout_activation_failed()}
-																	</Show>
-																}
-															>
-																<CircleAlert class="size-3.5" />
-																{m.checkout_activation_pending()}
-															</Show>
-														}
-													>
-														<Loader2 class="size-3.5 animate-spin" />
-														{m.checkout_activation_activating()}
-													</Show>
-												</div>
+												<a href="/connect" class={button}>
+													{m.device_link_title()}
+												</a>
 											</div>
 											<div class="grid gap-5 p-5 sm:grid-cols-[1fr_auto] sm:items-center sm:p-6">
 												<div>
 													<h3 class="font-display text-xl font-semibold">
 														{m.checkout_client_header()}
 													</h3>
-													<p class="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+													<p class="mt-2 text-sm text-muted-foreground">
 														{m.checkout_client_description()}
 													</p>
 												</div>
-												<a
-													href="/download"
-													class={button + ' w-full sm:w-auto'}
-												>
+												<a href="/download" class={button}>
 													<Download class="size-4" />
 													{m.checkout_download_button()}
 												</a>
 											</div>
 										</div>
-										<Show when={activation() === 'pending'}>
-											<p
-												class="mt-4 max-w-3xl border-l-4 border-information bg-information/5 px-4 py-3 text-sm leading-relaxed text-muted-foreground"
-												role="status"
-											>
-												{m.checkout_activation_pending_detail()}
-											</p>
-										</Show>
-										<Show when={activation() !== 'activating'}>
-											<button
-												type="button"
-												onClick={() => void activateInApp()}
-												class={button + ' mt-4'}
-											>
-												<RefreshCw class="size-4" />
-												{m.checkout_activation_retry()}
-											</button>
-										</Show>
 									</div>
 								</section>
 								<section>
