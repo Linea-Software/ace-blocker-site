@@ -996,5 +996,12 @@
 	"demo_browser_preview_note": "Browser simulato · nessuna richiesta esterna",
 	"demo_browser_ready": "Inserisci l’indirizzo del sito web per provare il blocco.",
 	"demo_browser_simulated_time": "Lunedì, 10:30 · simulato",
-	"demo_browser_window_label": "Finestra del browser simulato"
+	"demo_browser_window_label": "Finestra del browser simulato",
+	"device_link_title": "Collega Ace Blocker",
+	"device_link_subtitle": "Autorizza questa app desktop ad accedere al tuo account. Tornerai automaticamente ad Ace Blocker.",
+	"device_link_warning": "Autorizza solo se hai appena avviato il collegamento da Ace Blocker su questo dispositivo.",
+	"device_link_error": "Impossibile completare la richiesta. Ricomincia da Ace Blocker.",
+	"device_link_from_desktop": "Apri Ace Blocker → Impostazioni → Licenza → Collega account. Il browser si aprirà automaticamente.",
+	"device_link_confirm": "Autorizza questo dispositivo",
+	"device_link_signin": "Accedi per autorizzare"
 }

@@ -74,9 +74,8 @@ export default defineConfig(({ command, mode }) => {
 						routeFile === '/checkout' ||
 						/\/index$/.test(routeFile);
 					const isHttpEndpoint = [
-						'/api/device-link/start',
-						'/api/device-link/poll',
-						'/api/device-link/approve',
+						'/api/desktop-auth/authorize',
+						'/api/desktop-auth/exchange',
 						'/download/[arch]',
 						'/sitemap.xml'
 					].includes(routeFile);

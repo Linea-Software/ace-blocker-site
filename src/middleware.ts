@@ -47,7 +47,7 @@ const siteMiddleware: StartMiddleware = async (event, next) => {
 	}
 	if (
 		(pathname === '/api' || pathname.startsWith('/api/')) &&
-		!pathname.startsWith('/api/device-link/')
+		!pathname.startsWith('/api/desktop-auth/')
 	) {
 		return app.handle(event.request);
 	}
@@ -114,6 +114,12 @@ const siteMiddleware: StartMiddleware = async (event, next) => {
 
 	return apiRoutes(event, () => {
 		event.response.headers.set('Cache-Control', 'private, no-store');
+		if (
+			canonicalPath === '/connect' ||
+			canonicalPath === '/signin' ||
+			canonicalPath === '/signup'
+		)
+			event.response.headers.set('Referrer-Policy', 'no-referrer');
 		// Resolve route metadata and status before sending the document to non-JS clients.
 		if (
 			event.request.method === 'GET' &&

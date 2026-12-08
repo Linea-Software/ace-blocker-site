@@ -96,22 +96,20 @@ export const userRelations = relations(user, ({ many, one }) => ({
 	twoFactors: many(twoFactor)
 }));
 
-/** Expiring device grants, storing only SHA-256 hashes of the two codes. */
-export const deviceLinks = pgTable(
-	'device_links',
+/** Single-use, short-lived native authorization codes bound to PKCE. */
+export const desktopAuthGrants = pgTable(
+	'desktop_auth_grants',
 	{
-		deviceCodeHash: text('device_code_hash').primaryKey(),
-		userCodeHash: text('user_code_hash').notNull().unique(),
-		status: text('status').notNull().default('pending'),
-		approvedUserId: text('approved_user_id').references(() => user.id, {
-			onDelete: 'set null'
-		}),
-		createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+		codeHash: text('code_hash').primaryKey(),
+		challenge: text('challenge').notNull().unique(),
+		port: integer('port').notNull(),
+		userId: text('user_id')
+			.notNull()
+			.references(() => user.id, { onDelete: 'cascade' }),
 		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-		lastPolledAt: timestamp('last_polled_at', { withTimezone: true }),
 		consumedAt: timestamp('consumed_at', { withTimezone: true })
 	},
-	(table) => [index('device_links_expiry_idx').on(table.expiresAt)]
+	(table) => [index('desktop_auth_expiry_idx').on(table.expiresAt)]
 );
 
 /** Anonymous, explicitly submitted desktop status reports. No account or network identifiers. */

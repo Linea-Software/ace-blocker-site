@@ -7,25 +7,30 @@ import * as m from '$lib/paraglide/messages.js';
 import ConnectPage from './index';
 
 vi.mock('$lib/auth-client', () => ({
-	authClient: { useSession: () => () => ({ data: { user: { id: 'fixture-user' } } }) }
+	authClient: {
+		useSession: () => () => ({
+			data: { user: { id: 'fixture-user', email: 'fixture@example.test' } }
+		})
+	}
 }));
 vi.mock('$lib/components/Navbar', () => ({ default: () => null }));
 vi.mock('$lib/components/marketing/MarketingFooter', () => ({ default: () => null }));
 
 let container: HTMLDivElement | undefined;
 let dispose: (() => void) | undefined;
-
-function mount(search = '') {
+const state = 'A'.repeat(43);
+const challenge = 'B'.repeat(43);
+const search = '?state=' + state + '&challenge=' + challenge + '&port=43210';
+function mount(query = '') {
 	container = document.createElement('div');
 	document.body.append(container);
 	const Router = createRouter({
 		routes: [{ path: '/connect', component: ConnectPage }],
-		history: memoryHistory('/connect' + search)
+		history: memoryHistory('/connect' + query)
 	});
 	dispose = render(() => <Router>{(props) => props.children}</Router>, container);
 	flush();
 }
-
 afterEach(() => {
 	dispose?.();
 	container?.remove();
@@ -34,35 +39,37 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
-describe('Solid 2 device linking — local browser fixtures only', () => {
-	it('rejects invalid confirmation codes before any request can be submitted', async () => {
-		mount('?code=invalid%26deviceCode%3Dsecret');
-		const confirm = page.getByRole('button', { name: m.device_link_confirm() });
-		await expect.element(confirm).toBeDisabled();
+describe('desktop browser authorization', () => {
+	it('does not accept manual codes or arbitrary redirect URLs', async () => {
+		mount('?code=ABCD-EFGH-JKLM&redirect_uri=https://evil.test');
+		await expect.element(page.getByText(m.device_link_from_desktop())).toBeVisible();
 		await expect
-			.element(page.getByRole('textbox', { name: m.device_link_code_label() }))
-			.toHaveValue('');
+			.element(page.getByRole('button', { name: m.device_link_confirm() }))
+			.not.toBeInTheDocument();
+		expect(container?.querySelector('input')).toBeNull();
 	});
-
-	it('preloads a valid code and only calls the mocked same-origin approval endpoint', async () => {
+	it('requires an explicit click, shows the account, and rejects an invalid callback', async () => {
 		const sent = vi
 			.spyOn(window, 'fetch')
-			.mockResolvedValue(new Response(null, { status: 204 }));
-		mount('?code=ABCD-EFGH-JKLM');
-		const confirm = page.getByRole('button', { name: m.device_link_confirm() });
-		await expect.element(confirm).toBeEnabled();
-		await confirm.click();
+			.mockResolvedValue(
+				new Response(JSON.stringify({ callback: 'https://evil.test/auth/callback' }), {
+					status: 200
+				})
+			);
+		mount(search);
+		await expect.element(page.getByText('fixture@example.test')).toBeVisible();
+		expect(container?.querySelector('input')).toBeNull();
+		expect(sent).not.toHaveBeenCalled();
+		await page.getByRole('button', { name: m.device_link_confirm() }).click();
 		flush();
-		await expect
-			.element(page.getByRole('heading', { name: m.device_link_success_title() }))
-			.toBeVisible();
+		await expect.element(page.getByRole('alert')).toHaveTextContent(m.device_link_error());
 		expect(sent).toHaveBeenCalledTimes(1);
 		expect(sent).toHaveBeenCalledWith(
-			'/api/device-link/approve',
+			'/api/desktop-auth/authorize',
 			expect.objectContaining({
 				method: 'POST',
 				credentials: 'same-origin',
-				body: JSON.stringify({ code: 'ABCD-EFGH-JKLM' })
+				body: JSON.stringify({ state, challenge, port: 43210 })
 			})
 		);
 	});

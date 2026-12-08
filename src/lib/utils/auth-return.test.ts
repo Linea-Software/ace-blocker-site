@@ -3,7 +3,13 @@ import { allowedAuthReturn } from './auth-return';
 describe('sign-in destination', () => {
 	it.each(['', '/it', '/de', '/es'])('preserves checkout and device routes for %s', (prefix) => {
 		const checkout = prefix + '/checkout?cycle=monthly&currency=EUR';
-		const connect = prefix + '/connect?code=ABCD-EFGH-JKLM';
+		const connect =
+			prefix +
+			'/connect?state=' +
+			'A'.repeat(43) +
+			'&challenge=' +
+			'B'.repeat(43) +
+			'&port=43210';
 		expect(allowedAuthReturn(checkout)).toBe(checkout);
 		expect(allowedAuthReturn(connect)).toBe(connect);
 		expect(allowedAuthReturn(prefix + '/checkout')).toBe(prefix + '/checkout');

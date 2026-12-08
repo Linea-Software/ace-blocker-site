@@ -197,15 +197,22 @@ for zero/singular/plural agreement.
 - The pricing comparison describes the current desktop contract in sibling `ace-blocker/docs/RESISTANCE_TIERS.md`: Free has three scripts (YouTube Shorts removal, Reddit recommendation hiding, and TikTok desaturation), Pro has all scripts and Resistance Time Lock. Before deploying this copy, publish a schemaVersion 2 Resistance catalog and deploy the anonymous download API required by that contract; a legacy Pro-only download endpoint cannot deliver the Free scripts. Verify the five Free categories against published release metadata, not only source definitions.
 - Do not treat a website subscription as proof of desktop activation. Pro linking continues through `ProActivationPanel`; only the desktop app confirms import. The former Svelte browser spec `src/routes/get-pro/page.svelte.spec.ts` is legacy; port equivalent Free/Pro coverage to Solid 2 browser tests and verify before claiming parity.
 
-## HTTPS desktop device linking (2026-11-11)
+## Native desktop authorization
 
-- Start the preferred license and account handoff at **Ace Blocker Desktop → Settings → License → Connect account**. Do not start it by opening an `aceblocker://` URL from the website.
-  Tauri's native Rust process starts and polls a one-time HTTP(S) device challenge. The browser route `/connect` displays the code entry and explicitly authorizes the signed-in, email-verified user.
-- Implement `/api/device-link/{start,poll,approve}` as **native filesystem-routing HTTP handlers** in `src/routes/api/device-link/{start,poll,approve}.ts`. Exempt them from Elysia in `src/middleware.ts`; otherwise, they return 404.
-  Never put raw device secrets or unclaimed API keys in browser URLs. Store device challenges only as hashes. Expire challenges after 10 minutes. Poll no more often than every 5 seconds. Consume each approval atomically and only once.
-- After native redemption, the Tauri process imports the account key through the existing capability-protected engine remoc `setApiKey` RPC. Never introduce a browser-accessible engine HTTP listener or transmit its privileged capability to JavaScript.
-- The regenerated `drizzle/0000` includes `device_links` on fresh databases. Adopt the baseline on an existing database before deploying native clients and the website. Keep edge rate limiting on unauthenticated start/poll endpoints. See `docs/DEVICE_LINKING.md` for protocol and security gates.
-- Legacy `aceblocker://` is available only through a **manual** fallback button. Do not auto-open it on `/signin`, `/get-pro`, or checkout completion. Tests: `src/lib/server/device-link.test.ts`, `e2e/device-link.spec.ts` and Pro activation component tests.
+- The preferred path is Desktop → Settings → License → Connect account.
+  The native process opens the system browser with random state, S256 PKCE
+  challenge and an ephemeral loopback port. Browser sign-in and explicit
+  approval require an email-verified Better Auth cookie session.
+- The only native endpoints are `/api/desktop-auth/{authorize,exchange}`,
+  exempt from Elysia in middleware. Authorization redirects only to the
+  fixed loopback callback; exchange binds the one-use, two-minute code to
+  the PKCE verifier and exact port. Never log the verifier, code or API key.
+- Only native Rust imports the returned API key through authenticated
+  remoc. No HTTP engine control endpoint. Migration 0002 retires temporary
+  device-link grants, not accounts or existing API keys.
+- Deploy reviewed proxy rate limits and no-store behavior. See
+  `docs/DESKTOP_AUTH.md`. Manual legacy URI handoff is transitional for
+  older installers, never automatic.
 
 ## Desktop account activation
 
@@ -235,14 +242,14 @@ Architecture, server/client boundaries, SSR, URL locale routing, route-to-API ow
 - `/src/App.tsx`: Root Solid 2 router shell and `<Loading>` boundary.
 - `/src/Document.tsx`: Server-rendered HTML shell, icons, hydration script and document locale.
 - `/src/router.ts`: Solid router created from `virtual:file-routes`, with explicit localized path prefix.
-- `/src/middleware.ts`: Solid start-mode request entry; bootstraps the site and dispatches Elysia `/api`, native device linking and Paraglide/page SSR.
+- `/src/middleware.ts`: Solid start-mode request entry; bootstraps the site and dispatches Elysia `/api`, native desktop authorization and Paraglide/page SSR.
 - `/src/routes/`: Contains Solid `.tsx` pages, layouts and filesystem-routing `.ts` HTTP handlers.
     - **Authentication:** `signin/`, `signup/`, `forgot-password/`
     - **Account:** `account/`
     - **Admin:** `admin/`
     - **Checkout & Marketing:** `checkout/`, `download/`, `get-pro/`
     - **Content:** `about/`, `privacy/`, `terms/`
-    - **API:** Elysia is dispatched by middleware for `/api/*` other than `/api/device-link/*`; device-link handlers are explicit filesystem HTTP routes.
+    - **API:** Elysia is dispatched by middleware for `/api/*` other than `/api/desktop-auth/*`; desktop authorization handlers are explicit filesystem HTTP routes.
     - **Server data:** Route-nearby `data.ts` can export `query(async (...) => { 'use server'; ... }, key)`; call using `createAsync()` or suitable router primitives. Sensitive operations require server-side auth and validation.
     - **Development:** `dev/` (never expose development-only endpoints in production)
     - **Page-specific components** MUST reside in a `./_components` folder within the route directory.
@@ -285,9 +292,9 @@ Architecture, server/client boundaries, SSR, URL locale routing, route-to-API ow
 
 ## API Development & Documentation
 
-**Elysia** handles the existing API under `/api`, **except** the three native device-link endpoints.
+**Elysia** handles the existing API under `/api`, **except** the two native desktop-authorization endpoints.
 
-- **Request dispatcher**: `src/middleware.ts` forwards `/api/*` (excluding `/api/device-link/*`) to `src/lib/server/api/app.ts` via `app.handle(request)`. Solid filesystem HTTP handlers serve device link. Legacy SvelteKit routing files have been removed.
+- **Request dispatcher**: `src/middleware.ts` forwards `/api/*` (excluding `/api/desktop-auth/*`) to `src/lib/server/api/app.ts` via `app.handle(request)`. Solid filesystem HTTP handlers serve device link. Legacy SvelteKit routing files have been removed.
 - **Type Safety**: The Elysia app exports an `AppType`. Use `@elysiajs/eden` in external projects to get full type safety and auto-completion.
 - **OpenAPI / Swagger**:
     - In development mode, the interactive Swagger UI is available at `/api/docs`.

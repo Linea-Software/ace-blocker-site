@@ -20,13 +20,13 @@ Do **not** run `bun run setup` against a production database. It is for local de
 
 ## Request handling and production origin
 
-The runtime entry is `src/middleware.ts` (not `src/hooks.server.ts`). It routes `/api/*` except `/api/device-link/*` through Elysia (`src/lib/server/api/app.ts`), mounts Better Auth at `/api/auth/*`, delegates device-link HTTP method exports and other native routes through `filesystem-routing`, and continues page/`/_server/*` SSR requests through Paraglide and Solid's server handler. Preserve this dispatch and its ordering when configuring Nginx; the runtime is **not** a static SPA.
+The runtime entry is `src/middleware.ts` (not `src/hooks.server.ts`). It routes `/api/*` except `/api/desktop-auth/*` through Elysia (`src/lib/server/api/app.ts`), mounts Better Auth at `/api/auth/*`, delegates device-link HTTP method exports and other native routes through `filesystem-routing`, and continues page/`/_server/*` SSR requests through Paraglide and Solid's server handler. Preserve this dispatch and its ordering when configuring Nginx; the runtime is **not** a static SPA.
 
 Keep `BETTER_AUTH_URL` and `ORIGIN` aligned with the public HTTPS canonical origin (`https://aceblocker.com` in production). The existing production environment schema requires both. Do not weaken production validation, inject dummy secrets or expose the developer fixture account. `src/lib/server/bootstrap.ts:initializeSite()` validates the environment on first request and handles startup seeding/price setup/cache and production site-pack sync; inspect any delayed initialization errors before declaring the service healthy.
 
-Proxy-set `X-Ace-Visitor-Country` is trusted for billing currency **only** when the edge has been authenticated by the production allowlist. Nginx/edge configuration belongs in `ace-infra`, and it must strip client-supplied country headers. Preserve webhook raw-body/signature verification and `/api/auth/dodopayments/webhooks` forwarding. Ensure `/_server/*`, `/api/device-link/*`, `/download/*`, sitemap, static assets, and language-prefixed pages load correctly on direct refresh, without routing to legacy SvelteKit handlers.
+Proxy-set `X-Ace-Visitor-Country` is trusted for billing currency **only** when the edge has been authenticated by the production allowlist. Nginx/edge configuration belongs in `ace-infra`, and it must strip client-supplied country headers. Preserve webhook raw-body/signature verification and `/api/auth/dodopayments/webhooks` forwarding. Ensure `/_server/*`, `/api/desktop-auth/*`, `/download/*`, sitemap, static assets, and language-prefixed pages load correctly on direct refresh, without routing to legacy SvelteKit handlers.
 
-The production desktop update feed remains disabled by default until the signed release gate is independently satisfied; the server must never gain the release-signing private key. Entitlement-signing keys and database backups remain outside the checkout. See [DESKTOP_UPDATES.md](DESKTOP_UPDATES.md) and [DEVICE_LINKING.md](DEVICE_LINKING.md).
+The production desktop update feed remains disabled by default until the signed release gate is independently satisfied; the server must never gain the release-signing private key. Entitlement-signing keys and database backups remain outside the checkout. See [DESKTOP_UPDATES.md](DESKTOP_UPDATES.md) and [DESKTOP_AUTH.md](DESKTOP_AUTH.md).
 
 ### Cloud backup schema and key
 
@@ -40,7 +40,7 @@ migration or reset the database to bypass migration checks.
 
 1. On a clean build, verify `bun run check`, `bun run lint`, unit tests and `bun run build` are green; smoke-test the generated `dist/server/node.js` executable with required environment values and the local PostgreSQL service.
 2. Confirm the SSR HTML contains expected localized metadata/canonicals (not merely client-side updates) and there are no hydration mismatches. Verify `dist/client` CSS/assets, `/`, `/it`, `/de`, `/es`, `/faq`, `/get-pro`, admin/auth boundaries and unknown-route status.
-3. Confirm Better Auth sessions, 2FA, device-link challenges and native HTTP method handlers, Elysia REST and OpenAPI, signed Dodo webhook verification/idempotency, trusted currency header and server-function auth are functional and non-indexable private pages stay out of the sitemap.
+3. Confirm Better Auth sessions, 2FA, native desktop authorization and native HTTP method handlers, Elysia REST and OpenAPI, signed Dodo webhook verification/idempotency, trusted currency header and server-function auth are functional and non-indexable private pages stay out of the sitemap.
 4. Validate site-pack sync behavior and staging/publishing restrictions, scheduled tasks under the intended supervised service, backup ciphertext format, redacted logs and startup failures. Use read-only monitoring; never reset production databases to make the deployment pass.
 5. Roll out through **ace-infra** with its recovery/backup plan; run `bun run seo:audit` after reaching the intended domain. Any missing verification blocks declaring production readiness.
 

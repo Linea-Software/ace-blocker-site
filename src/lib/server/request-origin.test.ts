@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canonicalRequest } from './request-origin';
 describe('configured public origin behind reverse proxy', () => {
 	it('restores HTTPS without trusting forwarding headers, preserves POST body', async () => {
-		const request = new Request('http://aceblocker.com/api/device-link/approve?q=1', {
+		const request = new Request('http://aceblocker.com/api/desktop-auth/authorize?q=1', {
 			method: 'POST',
 			body: '{"code":"fixture"}',
 			headers: {
@@ -12,7 +12,7 @@ describe('configured public origin behind reverse proxy', () => {
 			}
 		});
 		const result = canonicalRequest(request, 'https://aceblocker.com')!;
-		expect(result.url).toBe('https://aceblocker.com/api/device-link/approve?q=1');
+		expect(result.url).toBe('https://aceblocker.com/api/desktop-auth/authorize?q=1');
 		expect(result.method).toBe('POST');
 		expect(await result.text()).toBe('{"code":"fixture"}');
 		expect(result.headers.get('origin')).toBe('https://aceblocker.com');

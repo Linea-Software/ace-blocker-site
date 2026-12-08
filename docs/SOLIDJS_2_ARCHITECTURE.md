@@ -6,7 +6,7 @@ Status: SolidJS 2 implementation on `solidjs-porting` (24 November 2026). Legacy
 
 - Official Solid 2 reference: https://docs.solidjs.com/llms-full.txt ; documentation index: https://docs.solidjs.com/llms.txt ; AI tools: https://docs.solidjs.com/guides/ai-tools. Check APIs against the installed versions, because Solid 1.x/React examples are not API-compatible.
 - Local skills: `.agents/skills/solid-2.0/SKILL.md`, `.agents/skills/solidjs-v2/SKILL.md`, `.agents/skills/reactivity-diagnostics/SKILL.md`, and the installed `node_modules/solid-js/CHEATSHEET.md`.
-- Product, security, financial, localization and desktop update invariants remain in `AGENTS.md` and feature-specific docs, including `DEVICE_LINKING.md`, `CLOUD_BACKUP_ENVELOPE_ENCRYPTION.md`, `DESKTOP_UPDATES.md`, `SEO.md` and `ui-identity.md`. The framework port does **not** relax them.
+- Product, security, financial, localization and desktop update invariants remain in `AGENTS.md` and feature-specific docs, including `DESKTOP_AUTH.md`, `CLOUD_BACKUP_ENVELOPE_ENCRYPTION.md`, `DESKTOP_UPDATES.md`, `SEO.md` and `ui-identity.md`. The framework port does **not** relax them.
 - This is the **website**, not the desktop app, engine or its privileged IPC. It supplies marketing pages, Better Auth accounts, Dodo subscriptions, signed release metadata and distribution, site packs, Resistance metadata, and Elysia APIs.
 
 ## 2. Runtime and directory ownership
@@ -22,7 +22,7 @@ Status: SolidJS 2 implementation on `solidjs-porting` (24 November 2026). Legacy
 | Startup side effects     | `src/lib/server/bootstrap.ts:initializeSite()` — environment validation, seeding/cache, production site-pack sync |
 | Browser pages            | `src/routes/**/index.tsx`, optional layouts e.g. `src/routes/admin.tsx`                                           |
 | Route-local server reads | `src/routes/**/data.ts` and dedicated `"use server"` functions                                                    |
-| Native HTTP routes       | `src/routes/api/device-link/*.ts`, `src/routes/download/[arch].ts`, `src/routes/sitemap.xml.ts`                   |
+| Native HTTP routes       | `src/routes/api/desktop-auth/*.ts`, `src/routes/download/[arch].ts`, `src/routes/sitemap.xml.ts`                   |
 | REST API                 | `src/lib/server/api/app.ts` and modular `src/lib/server/api/routers/`, Elysia                                     |
 | Authentication           | `src/lib/server/auth.ts` (server), `src/lib/auth-client.ts` (browser adapter)                                     |
 | Database                 | `src/lib/server/db/` and guarded Drizzle migrations                                                               |
@@ -35,8 +35,8 @@ The `$lib` alias is defined in `vite.config.ts` and points to `src/lib`. `static
 
 `src/middleware.ts` is the start-mode middleware entry. It calls `initializeSite()` before handling requests, then:
 
-1. **REST API:** `/api/*` (except `/api/device-link/*`) is passed directly to the Elysia `app.handle(request)`. Elysia mounts the Better Auth handler (including `/api/auth/*`) and modular `/api/v1/*` endpoints. This is not a SvelteKit catch-all.
-2. **Native handlers:** `createAPIHandler(virtual:file-routes)` handles file-based HTTP method exports, including `/api/device-link/start`, `/api/device-link/poll`, `/api/device-link/approve`, public downloads and sitemap. These are not Elysia routes. **The Elysia bypass must remain explicit.**
+1. **REST API:** `/api/*` (except `/api/desktop-auth/*`) is passed directly to the Elysia `app.handle(request)`. Elysia mounts the Better Auth handler (including `/api/auth/*`) and modular `/api/v1/*` endpoints. This is not a SvelteKit catch-all.
+2. **Native handlers:** `createAPIHandler(virtual:file-routes)` handles file-based HTTP method exports, including `/api/desktop-auth/authorize`, `/api/desktop-auth/exchange`, public downloads and sitemap. These are not Elysia routes. **The Elysia bypass must remain explicit.**
 3. **Pages / server functions:** For unmatched native routes, the chain invokes `paraglideMiddleware(request, ...)` then continues to Solid's start-mode handler for SSR, navigation, and `/_server/*` server functions.
 
 The current middleware records page visits and logs a request ID. Only indexable HTML document GET requests contribute to page visits; private and server-function paths are excluded. Production request URLs are reconstructed against configured HTTPS ORIGIN, and private document requests are guarded before streaming. HTML and RPC responses are private/no-store; native handlers retain their own cache policy. do not imply it already has SvelteKit `event.locals` or an implemented per-request logger scope. Middleware must not log query parameters, credentials, cookies or API keys. For new security headers, set headers on the returned **response**, not the incoming request.
@@ -86,7 +86,7 @@ export const getPageData = query(async () => {
 - `src/lib/auth-client.ts` intentionally uses the **framework-neutral** Better Auth client with a Solid 2 signal/subscription for `useSession`. The Better Auth 1.x `better-auth/solid` adapter relies on removed Solid 1 internals; do not use it until the actual installed version is verified compatible.
 - An authenticated nav badge or redirected page is not a security boundary. On **each** server query, action, account mutation, admin loader and Elysia endpoint check the session/API-key identity and the required authorization. Keep administrative routes server-enforced, never UI-only.
 - Accept either `x-api-key` or `Authorization: Bearer <key>` for the engine where supported in Better Auth configuration. Never put API keys in query strings, logs, client-rendered URLs, or SSR page data. Desktop key import uses privileged Tauri remoc only.
-- The device-link handlers are explicitly **native Solid filesystem HTTP routes**, not the generic API app. The flow uses hashed challenges, 10-minute expiry, polling at least 5 seconds apart, an email-verified approval session, single-use atomic redemption, and no browser-accessible engine listener. See `docs/DEVICE_LINKING.md`.
+- Native desktop authorization uses an email-verified browser session, explicit approval, S256 PKCE, a fixed loopback callback and one-use codes. See `docs/DESKTOP_AUTH.md`.
 - Cloud backup uses server-side AES-256-GCM envelope encryption and an independent systemd KEK. This is not end-to-end encryption; see `docs/CLOUD_BACKUP_ENVELOPE_ENCRYPTION.md`.
 
 ## 7. Billing and release security
@@ -118,7 +118,7 @@ export const getPageData = query(async () => {
 At minimum, after the application and dependency port is complete:
 
 1. **Static:** `bun install --frozen-lockfile` (if dependency changes), `bun run check`, `bun run lint`, `bun run test:unit -- --run` and `bun run build`. Review remaining Svelte imports/route files in the active bundle and lockfile; old reference code must not be executed.
-2. **SSR/request routing:** Test `/`, `/it`, `/de`, `/es`, public features, `/faq`, `/signin`, `/signup`, `/account`, `/admin` and unknown routes both by direct reload and navigation. Check real response status, HTML language, canonical/hreflang, hydration and no 404/500. Test direct `/api/v1/*`, `/api/auth/*`, `/api/device-link/*`, `/download/[arch]`, `/sitemap.xml` and `/_server/*`.
+2. **SSR/request routing:** Test `/`, `/it`, `/de`, `/es`, public features, `/faq`, `/signin`, `/signup`, `/account`, `/admin` and unknown routes both by direct reload and navigation. Check real response status, HTML language, canonical/hreflang, hydration and no 404/500. Test direct `/api/v1/*`, `/api/auth/*`, `/api/desktop-auth/*`, `/download/[arch]`, `/sitemap.xml` and `/_server/*`.
 3. **Auth/security:** Signed-out and wrong-role requests must be rejected by **server** routes/functions, not just UI. Check cross-account access, 2FA, email verification, API keys, request/response CSRF/origin behavior, logs without credentials, device link single-use/expiration/rate limits and page-data serialization.
 4. **Billing:** Verify test-mode checkout, country/currency from trusted proxy, post-checkout retry cap, cancellation/renewal and **signed** webhook dedupe/stale delivery with `bun scripts/test-dodo-webhooks.ts` (requires running dev server/DB). Do not test production card charges.
 5. **Distribution:** Verify digest-checked site-pack sync, release staging/publish/withdraw, unsigned dev-only mode, validated Linux companion, signed updater feed default off and backup encryption/storage contract.

@@ -996,5 +996,12 @@
 	"demo_browser_preview_note": "Simulierter Browser · keine externen Anfragen",
 	"demo_browser_ready": "Gib die Website-Adresse ein, um die Sperre zu testen.",
 	"demo_browser_simulated_time": "Montag, 10:30 Uhr · simuliert",
-	"demo_browser_window_label": "Simuliertes Browserfenster"
+	"demo_browser_window_label": "Simuliertes Browserfenster",
+	"device_link_title": "Ace Blocker verbinden",
+	"device_link_subtitle": "Autorisiere diese Desktop-App für dein Konto. Du wirst automatisch zu Ace Blocker zurückgeleitet.",
+	"device_link_warning": "Autorisiere nur, wenn du die Verbindung gerade in Ace Blocker auf diesem Gerät gestartet hast.",
+	"device_link_error": "Die Anfrage konnte nicht abgeschlossen werden. Starte erneut in Ace Blocker.",
+	"device_link_from_desktop": "Öffne Ace Blocker → Einstellungen → Lizenz → Konto verbinden. Dein Browser öffnet sich automatisch.",
+	"device_link_confirm": "Dieses Gerät autorisieren",
+	"device_link_signin": "Anmelden und autorisieren"
 }
