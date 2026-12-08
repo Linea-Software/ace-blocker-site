@@ -60,8 +60,11 @@ export const app = new Elysia({ prefix: '/api' })
 	.onError(({ code, error, request, set }) => {
 		log.error(
 			{
-				err:
-					error instanceof Error ? { message: error.message, stack: error.stack } : error,
+				err: getSafeRequestPath(request.url).startsWith('/api/v1/backups')
+					? { message: 'Backup request failed' }
+					: error instanceof Error
+						? { message: error.message, stack: error.stack }
+						: error,
 				statusCode: set.status,
 				code,
 				method: request.method,

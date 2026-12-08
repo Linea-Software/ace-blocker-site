@@ -1,12 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Opaque encrypted cloud backups: server stores ciphertext, nonce, and salt
-// separately and reassembles a versioned envelope on fetch. Auth/Pro enforced.
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach } from 'vitest';
+import { encryptUserBackup, decryptUserBackup } from '$lib/server/user-backup-encryption';
 
-const { dbInsert, dbSelect, dbDelete } = vi.hoisted(() => ({
+const { dbInsert, dbSelect, dbDelete, backupFindFirst } = vi.hoisted(() => ({
 	dbInsert: vi.fn(),
 	dbSelect: vi.fn(),
-	dbDelete: vi.fn()
+	dbDelete: vi.fn(),
+	backupFindFirst: vi.fn()
 }));
 
 function insertChain() {
@@ -44,7 +48,11 @@ dbDelete.mockImplementation(() => deleteChain());
 
 vi.mock('$lib/server/db', () => ({
 	db: {
-		query: { user: { findFirst: vi.fn() }, session: { findFirst: vi.fn() } },
+		query: {
+			user: { findFirst: vi.fn() },
+			session: { findFirst: vi.fn() },
+			backups: { findFirst: backupFindFirst }
+		},
 		select: dbSelect,
 		insert: dbInsert,
 		update: vi.fn(),
@@ -108,22 +116,25 @@ function handle(path: string, init?: RequestInit) {
 	return backupsRouter.handle(new Request(`http://localhost/backups${path}`, init));
 }
 
-const ENCRYPTED_BACKUP = {
-	format: 'ace-cloud-e2ee' as const,
-	formatVersion: 1 as const,
-	algorithm: 'aes-256-gcm' as const,
-	kdf: 'argon2id' as const,
-	salt: Buffer.alloc(16, 1).toString('base64'),
-	nonce: Buffer.alloc(12, 2).toString('base64'),
-	ciphertext: Buffer.alloc(64, 3).toString('base64')
-};
-
-const PLAINTEXT_BACKUP = {
+const BACKUP = {
 	version: '1.0.0',
-	customSitesLists: [],
+	customSitePacks: [],
 	networkBlocks: [],
-	deactivatedResistanceModeScripts: []
+	deactivatedResistanceScripts: ['private.test'],
+	activatedResistanceScripts: []
 };
+let keyDir: string;
+beforeEach(() => {
+	keyDir = mkdtempSync(join(tmpdir(), 'ace-backup-test-'));
+	const file = join(keyDir, 'key');
+	writeFileSync(file, 'ab'.repeat(32) + '\n', { mode: 0o600 });
+	vi.stubEnv('ACE_BACKUP_KEK_FILE', file);
+	vi.stubEnv('CREDENTIALS_DIRECTORY', '');
+});
+afterEach(() => {
+	vi.unstubAllEnvs();
+	rmSync(keyDir, { recursive: true, force: true });
+});
 
 function jsonPost(path: string, body: unknown, headers: Record<string, string> = {}) {
 	return handle(path, {
@@ -152,13 +163,13 @@ describe('backups endpoints', () => {
 	});
 
 	it('create requires a signed-in user (401)', async () => {
-		const res = await jsonPost('/', ENCRYPTED_BACKUP);
+		const res = await jsonPost('/', BACKUP);
 		expect(res.status).toBe(401);
 	});
 
 	it('create requires a Pro license (403)', async () => {
 		await asUser();
-		const res = await jsonPost('/', ENCRYPTED_BACKUP);
+		const res = await jsonPost('/', BACKUP);
 		expect(res.status).toBe(403);
 		expect(dbInsert).not.toHaveBeenCalled();
 	});
@@ -168,7 +179,7 @@ describe('backups endpoints', () => {
 		const { isUserPro } = await import('$lib/server/pro');
 		vi.mocked(isUserPro).mockResolvedValue(true);
 
-		const big = { ...ENCRYPTED_BACKUP, ciphertext: 'A'.repeat(3 * 1024 * 1024) };
+		const big = { ...BACKUP, deactivatedResistanceScripts: ['A'.repeat(3 * 1024 * 1024)] };
 		const res = await jsonPost('/', big, {
 			'content-length': String(JSON.stringify(big).length)
 		});
@@ -181,68 +192,77 @@ describe('backups endpoints', () => {
 		const { isUserPro } = await import('$lib/server/pro');
 		vi.mocked(isUserPro).mockResolvedValue(true);
 
-		const res = await jsonPost('/', ENCRYPTED_BACKUP);
+		const res = await jsonPost('/', BACKUP);
 		expect(res.status).toBe(200);
 		const body = (await res.json()) as { id: string };
 		expect(body.id).toBeTruthy();
 
-		// The database stores opaque ciphertext and KDF parameters independently.
-		const insertCall = dbInsert.mock.calls[0][0];
 		const values = insertChainValues(dbInsert);
-		expect(values.data).toBe(ENCRYPTED_BACKUP.ciphertext);
-		expect(values.salt).toBe(ENCRYPTED_BACKUP.salt);
-		expect(values.nonce).toBe(ENCRYPTED_BACKUP.nonce);
-		expect(values.data).not.toContain('salt');
-		expect(values.data).not.toContain('nonce');
-		expect(values.version).toBe('e2ee-v1');
+		expect(values.data).not.toContain('private.test');
+		expect(values.version).toBe('envelope-v1');
 		expect(values.userId).toBe('user-1');
-		expect(insertCall).toBeDefined();
+		expect(values.keyVersion).toBe(1);
+		expect(values.encryptedDek).toBeTruthy();
+		expect(
+			decryptUserBackup(values as Parameters<typeof decryptUserBackup>[0], 'user-1')
+		).toEqual(BACKUP);
 	});
 
-	it('rejects plaintext uploads without storing any user configuration', async () => {
+	it('restores authenticated backups without exposing keys', async () => {
 		await asUser();
 		const { isUserPro } = await import('$lib/server/pro');
 		vi.mocked(isUserPro).mockResolvedValue(true);
-		const res = await jsonPost('/', PLAINTEXT_BACKUP);
-		expect(res.status).not.toBe(200);
+		const row = encryptUserBackup({ id: 'backup-1', userId: 'user-1' }, BACKUP);
+		dbSelect.mockImplementation(() => selectChain([row]));
+		const res = await handle('/', { method: 'GET' });
+		expect(res.status).toBe(200);
+		expect(res.headers.get('cache-control')).toBe('no-store');
+		expect(await res.json()).toEqual(BACKUP);
+		for (const invalid of [
+			{ ...row, userId: 'other' },
+			{ ...row, id: 'other' },
+			{ ...row, data: 'AAAA' },
+			{ ...row, encryptedDek: 'AAAA' }
+		]) {
+			dbSelect.mockImplementation(() => selectChain([invalid]));
+			expect((await handle('/', { method: 'GET' })).status).toBe(500);
+		}
+	});
+
+	it('rejects legacy or malformed input', async () => {
+		await asUser();
+		const { isUserPro } = await import('$lib/server/pro');
+		vi.mocked(isUserPro).mockResolvedValue(true);
+		expect(
+			(await jsonPost('/', { format: 'ace-cloud-e2ee', ciphertext: 'AAAA' })).status
+		).not.toBe(200);
 		expect(dbInsert).not.toHaveBeenCalled();
 	});
 
-	it('fetches an encrypted envelope unchanged for client-side decryption', async () => {
+	it('fails closed without a key', async () => {
 		await asUser();
 		const { isUserPro } = await import('$lib/server/pro');
 		vi.mocked(isUserPro).mockResolvedValue(true);
-		dbSelect.mockImplementation(() =>
-			selectChain([
-				{
-					id: 'backup-1',
-					userId: 'user-1',
-					data: ENCRYPTED_BACKUP.ciphertext,
-					salt: ENCRYPTED_BACKUP.salt,
-					nonce: ENCRYPTED_BACKUP.nonce,
-					version: 'e2ee-v1',
-					createdAt: new Date()
-				}
-			])
-		);
-		const res = await handle('/', { method: 'GET' });
-		expect(res.status).toBe(200);
-		expect(await res.json()).toEqual(ENCRYPTED_BACKUP);
+		vi.stubEnv('ACE_BACKUP_KEK_FILE', '');
+		expect((await jsonPost('/', BACKUP)).status).toBe(500);
+		expect(dbInsert).not.toHaveBeenCalled();
 	});
 
-	it('rejects malformed encrypted envelopes', async () => {
+	it('uses fresh per-backup keys and refuses a wrong KEK before overwriting', async () => {
 		await asUser();
 		const { isUserPro } = await import('$lib/server/pro');
 		vi.mocked(isUserPro).mockResolvedValue(true);
-		for (const invalid of [
-			{ ...ENCRYPTED_BACKUP, nonce: 'AA==' },
-			{ ...ENCRYPTED_BACKUP, salt: '@@@@@' },
-			{ ...ENCRYPTED_BACKUP, ciphertext: 'AQ==' },
-			{ ...ENCRYPTED_BACKUP, algorithm: 'none' }
-		]) {
-			const res = await jsonPost('/', invalid);
-			expect(res.status).not.toBe(200);
-		}
+		const identity = { id: 'backup-1', userId: 'user-1' };
+		const first = encryptUserBackup(identity, BACKUP);
+		const second = encryptUserBackup(identity, BACKUP);
+		expect(first.data).not.toBe(second.data);
+		expect(first.encryptedDek).not.toBe(second.encryptedDek);
+		expect(first.nonce).not.toBe(second.nonce);
+		expect(first.dekNonce).not.toBe(second.dekNonce);
+		dbSelect.mockImplementation(() => selectChain([first]));
+		writeFileSync(join(keyDir, 'key'), 'cd'.repeat(32) + '\n');
+		expect((await handle('/', { method: 'GET' })).status).toBe(500);
+		expect((await jsonPost('/', BACKUP)).status).toBe(500);
 		expect(dbInsert).not.toHaveBeenCalled();
 	});
 
@@ -267,6 +287,19 @@ describe('backups endpoints', () => {
 		const res = await handle('/', { method: 'GET' });
 		expect(res.status).toBe(403);
 	});
+});
+
+it('exports the account owner backup as readable JSON without Pro', async () => {
+	await asUser();
+	const { isUserPro } = await import('$lib/server/pro');
+	vi.mocked(isUserPro).mockResolvedValue(false);
+	backupFindFirst.mockResolvedValue(
+		encryptUserBackup({ id: 'backup-1', userId: 'user-1' }, BACKUP)
+	);
+	const res = await accountRouter.handle(new Request('http://localhost/account/export'));
+	expect(res.status).toBe(200);
+	expect(res.headers.get('cache-control')).toBe('no-store');
+	expect(await res.json()).toMatchObject({ backup: BACKUP });
 });
 
 describe('backup deletion via account deletion', () => {

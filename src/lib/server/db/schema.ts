@@ -32,11 +32,13 @@ export const backups = pgTable(
 			.unique(),
 		// Base64-encoded authenticated ciphertext (includes the GCM tag).
 		data: text('data').notNull(),
-		// Base64-encoded random salt (16 bytes) for Argon2id password derivation.
-		salt: text('salt').notNull(),
+		// Independently wrapped per-backup AES key and wrapping nonce.
+		encryptedDek: text('encrypted_dek').notNull(),
+		dekNonce: text('dek_nonce').notNull(),
+		keyVersion: integer('key_version').notNull(),
 		// Base64-encoded random AES-GCM nonce (12 bytes).
 		nonce: text('nonce').notNull(),
-		// Cryptographic format version, e.g. e2ee-v1.
+		// Cryptographic format version, e.g. envelope-v1.
 		version: text('version').notNull(),
 		createdAt: timestamp('created_at').defaultNow().notNull()
 	},

@@ -16,7 +16,7 @@ Use **Bun** for package management and script execution.
   Run `bun run gen:entitlement-keys` to create or reuse development entitlement keys and fill `.env`. Provide a positional output directory to manage standalone files without changing `.env`.
   On a VPS, the private `ace-infra` provisioning flow calls `scripts/setup-env.ts`. It creates or reuses a separate production key pair in `~/.config/ace-blocker/entitlement-keys`, writes the values to `.env` with mode 0600, and must never rotate the keys on a routine deployment.
   VPS host provisioning and updates are owned by the private `ace-infra` repository. Its production provisioning supports Debian/Ubuntu only.
-- **Single Drizzle baseline (2026-11-19):** The checked-in `drizzle/0000` is the only initial migration and creates the entire current schema, including separate `backups.data`, `backups.salt`, and `backups.nonce` columns. There is no incremental/legacy migration path or automatic database-reset behavior. `bun run db:migrate` uses a read-only guard against replaying CREATE TABLE over an existing database with a different history. For development, start with a fresh database when schema history is incompatible. Do not connect test migrations to the VPS. See README.md.
+- **Single Drizzle baseline (2026-11-19):** The checked-in `drizzle/0000` is the initial baseline; 0001 is the guarded envelope-backup migration. There is no automatic database-reset behavior. `bun run db:migrate` uses a read-only guard against replaying CREATE TABLE over an existing database with a different history. For development, start with a fresh database when schema history is incompatible. Do not connect test migrations to the VPS. See README.md.
 - **Database Management**: Run `bun run db:delete` to stop the Podman database and delete its associated volumes (virtual disk); this is destructive and must never be used as an automatic migration-repair step.
 - **Development Credentials**: `bun run setup` fills missing/blank `DEFAULT_ADMIN_EMAIL`, `DEFAULT_ADMIN_USERNAME` and `DEFAULT_ADMIN_PASSWORD` in `.env` without overwriting nonblank custom values. The dev seeder also falls back to these defaults:
     - **Email**: `dev@example.com`
@@ -74,20 +74,15 @@ Before working with a technology below, consult its current linked documentation
 
 This project is the **Ace Blocker** marketing and subscription website. It is migrating to full-stack SolidJS 2.0 with SSR in Vite start mode, file-based Solid routes and Elysia REST APIs for public pages, accounts and subscriptions. Better Auth handles authentication. DodoPayments handles payments. BunnyCDN hosts files. The website supplies site packs, Resistance scripts, and binary releases to Ace Engine.
 
-## Password-protected cloud backup (2026-11-19)
+## Cloud backup envelope encryption
 
-- New `POST /backups` payloads **must be client-encrypted**, never plaintext.
-- Password-based Argon2id/AES-256-GCM envelopes and recovery/migration limitations
-  are specified in `docs/CLOUD_BACKUP_PASSWORD_ENCRYPTION.md`. The server
-  cannot decrypt them with the backup API alone. The existing Better Auth login
-  still processes plaintext passwords during authentication: do not claim a
-  fully zero-knowledge authentication system.
-- No legacy backup API contract or old-client compatibility remains. Backups
-  store ciphertext in `data`, Argon2id `salt`, and AES-GCM `nonce`
-  in separate NOT NULL columns. The new schema requires a fresh development
-  database; keep OpenAPI docs in sync.
-- Cloud backup encryption has **no KMS or server encryption key**. A password
-  reset does not recover data encrypted with the old password.
+- Authenticated Pro clients upload and restore complete EngineBackup JSON over HTTPS.
+- The server encrypts at rest using independent per-backup AES-256-GCM DEKs wrapped with the KEK loaded via systemd credential. No user password or client key.
+- See `docs/CLOUD_BACKUP_ENVELOPE_ENCRYPTION.md`. This is not end-to-end encryption.
+- Never log backup payloads, and use no-store responses. Preserve account isolation,
+  data export, Pro gates, and engine import validation. No legacy wire fallback.
+- Migration 0001 refuses nonempty legacy backup tables; do not delete user data
+  or alter historical migration hashes to force deployment.
 
 ## UI Identity
 

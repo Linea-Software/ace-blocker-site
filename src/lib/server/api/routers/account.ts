@@ -1,3 +1,4 @@
+import { decryptUserBackup } from '$lib/server/user-backup-encryption';
 import { Elysia, t } from 'elysia';
 import { auth, apiKeyGetter, dodoPayments } from '$lib/server/auth';
 import {
@@ -483,17 +484,18 @@ export const accountRouter = new Elysia({ prefix: '/account' })
 						isPro: proStatusResult.isPro,
 						expiration: proStatusResult.expirationDate?.toISOString() ?? null
 					},
-					backup: backupData ? JSON.parse(backupData.data) : null
+					backup: backupData ? decryptUserBackup(backupData, user.id) : null
 				};
 
 				return new Response(JSON.stringify(exportData, null, 2), {
 					headers: {
 						'Content-Type': 'application/json',
-						'Content-Disposition': 'attachment; filename="ace-blocker-data.json"'
+						'Content-Disposition': 'attachment; filename="ace-blocker-data.json"',
+						'Cache-Control': 'no-store'
 					}
 				});
-			} catch (err) {
-				log.error({ err, userId: user.id }, 'Failed to export data');
+			} catch {
+				log.error({ userId: user.id }, 'Failed to export data');
 				return status(500, 'Failed to export data');
 			}
 		},

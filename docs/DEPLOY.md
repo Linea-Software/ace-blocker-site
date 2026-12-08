@@ -28,17 +28,13 @@ Proxy-set `X-Ace-Visitor-Country` is trusted for billing currency **only** when 
 
 The production desktop update feed remains disabled by default until the signed release gate is independently satisfied; the server must never gain the release-signing private key. Entitlement-signing keys and database backups remain outside the checkout. See [DESKTOP_UPDATES.md](DESKTOP_UPDATES.md) and [DEVICE_LINKING.md](DEVICE_LINKING.md).
 
-### New migration baseline
+### Cloud backup schema and key
 
-The current `drizzle/0000` is a clean initial schema for an empty database,
-not an incremental migration. Its `backups` table stores ciphertext, Argon2id
-salt, and AES-GCM nonce in distinct non-null columns.
-
-The production VPS has **not** been migrated or modified by this development
-change. Before any future production rollout, review the actual database and
-establish an appropriate deployment procedure; **do not** blindly replay
-`drizzle-kit migrate` over existing tables. The built-in read-only migration
-guard refuses incompatible histories.
+Keep the initial baseline hash unchanged. Migration 0001 adds wrapped-DEK
+fields and refuses a nonempty legacy backup table. The VPS update requires
+the separate root-owned KEK delivered via systemd LoadCredential. Follow
+ace-infra's update and recovery documentation; never replay the initial
+migration or reset the database to bypass migration checks.
 
 ## Deployment acceptance checklist
 

@@ -36,11 +36,10 @@ The startup check verifies **presence**, not that external API credentials work;
 
 ### Single Drizzle baseline (development)
 
-The Drizzle migration history has been regenerated into **one initial migration**:
-`drizzle/0000_amazing_the_hand.sql`. It creates the full schema, including the
-cloud-backup columns `data` (ciphertext), `salt` (Argon2id) and `nonce`
-(AES-GCM), each NOT NULL. Old backup formats and old migration chains are
-intentionally unsupported.
+The initial baseline remains `drizzle/0000_amazing_the_hand.sql`.
+Migration `0001_envelope_backup.sql` introduces server-side envelope encryption
+and refuses a nonempty legacy backup table. Old backup formats are unsupported.
+See [cloud backup encryption](docs/CLOUD_BACKUP_ENVELOPE_ENCRYPTION.md).
 
 For a fresh **development** database, run `bun run setup` or `bun run
 db:migrate`. The migration command checks the database history before

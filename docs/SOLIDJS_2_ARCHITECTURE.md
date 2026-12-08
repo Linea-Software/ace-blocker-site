@@ -6,7 +6,7 @@ Status: SolidJS 2 implementation on `solidjs-porting` (24 November 2026). Legacy
 
 - Official Solid 2 reference: https://docs.solidjs.com/llms-full.txt ; documentation index: https://docs.solidjs.com/llms.txt ; AI tools: https://docs.solidjs.com/guides/ai-tools. Check APIs against the installed versions, because Solid 1.x/React examples are not API-compatible.
 - Local skills: `.agents/skills/solid-2.0/SKILL.md`, `.agents/skills/solidjs-v2/SKILL.md`, `.agents/skills/reactivity-diagnostics/SKILL.md`, and the installed `node_modules/solid-js/CHEATSHEET.md`.
-- Product, security, financial, localization and desktop update invariants remain in `AGENTS.md` and feature-specific docs, including `DEVICE_LINKING.md`, `CLOUD_BACKUP_PASSWORD_ENCRYPTION.md`, `DESKTOP_UPDATES.md`, `SEO.md` and `ui-identity.md`. The framework port does **not** relax them.
+- Product, security, financial, localization and desktop update invariants remain in `AGENTS.md` and feature-specific docs, including `DEVICE_LINKING.md`, `CLOUD_BACKUP_ENVELOPE_ENCRYPTION.md`, `DESKTOP_UPDATES.md`, `SEO.md` and `ui-identity.md`. The framework port does **not** relax them.
 - This is the **website**, not the desktop app, engine or its privileged IPC. It supplies marketing pages, Better Auth accounts, Dodo subscriptions, signed release metadata and distribution, site packs, Resistance metadata, and Elysia APIs.
 
 ## 2. Runtime and directory ownership
@@ -27,7 +27,7 @@ Status: SolidJS 2 implementation on `solidjs-porting` (24 November 2026). Legacy
 | Authentication           | `src/lib/server/auth.ts` (server), `src/lib/auth-client.ts` (browser adapter)                                     |
 | Database                 | `src/lib/server/db/` and guarded Drizzle migrations                                                               |
 | Locale                   | `messages/`, generated `src/lib/paraglide/`, Paraglide middleware and runtime                                     |
-| Production build         | `dist/client` assets and `dist/server` SSR/request server; systemd starts `bun ./dist/server/node.js`  |
+| Production build         | `dist/client` assets and `dist/server` SSR/request server; systemd starts `bun ./dist/server/node.js`             |
 
 The `$lib` alias is defined in `vite.config.ts` and points to `src/lib`. `static/` is Vite's `publicDir`. Route `_components` folders hold route-specific Solid components. Shared primitives belong to `src/lib/components/ui/` and shared layout/marketing components under `src/lib/components/`. Keep server modules in `src/lib/server/`: neither routes nor shared UI should import secrets or database modules outside a real server boundary.
 
@@ -87,7 +87,7 @@ export const getPageData = query(async () => {
 - An authenticated nav badge or redirected page is not a security boundary. On **each** server query, action, account mutation, admin loader and Elysia endpoint check the session/API-key identity and the required authorization. Keep administrative routes server-enforced, never UI-only.
 - Accept either `x-api-key` or `Authorization: Bearer <key>` for the engine where supported in Better Auth configuration. Never put API keys in query strings, logs, client-rendered URLs, or SSR page data. Desktop key import uses privileged Tauri remoc only.
 - The device-link handlers are explicitly **native Solid filesystem HTTP routes**, not the generic API app. The flow uses hashed challenges, 10-minute expiry, polling at least 5 seconds apart, an email-verified approval session, single-use atomic redemption, and no browser-accessible engine listener. See `docs/DEVICE_LINKING.md`.
-- Client-encrypted cloud backup uses Argon2id/AES-256-GCM ciphertext, separate salt and nonce columns and no server KMS. Password reset cannot recover an old encrypted backup. Do not call Better Auth login zero-knowledge; see `docs/CLOUD_BACKUP_PASSWORD_ENCRYPTION.md`.
+- Cloud backup uses server-side AES-256-GCM envelope encryption and an independent systemd KEK. This is not end-to-end encryption; see `docs/CLOUD_BACKUP_ENVELOPE_ENCRYPTION.md`.
 
 ## 7. Billing and release security
 
