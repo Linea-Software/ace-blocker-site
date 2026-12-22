@@ -1,4 +1,4 @@
-import { err, ok, Result } from 'neverthrow';
+import { err, ok, type Result } from '$lib/result';
 import { env } from '$lib/server/runtime-env';
 import { eq } from 'drizzle-orm';
 import { db } from '$lib/server/db';
@@ -63,7 +63,7 @@ export async function deleteSitePack(id: string): Promise<Result<void, CDNErrorT
 	const endpointUrl = new URL(`${release.fileName}`, sitePacksUploadBase);
 
 	const deleteResult = await deleteFileFromBunnyCDN(endpointUrl);
-	if (deleteResult.isErr()) {
+	if (!deleteResult.ok) {
 		return err(deleteResult.error);
 	}
 
@@ -88,7 +88,7 @@ export async function deleteResistanceModeScript(id: string): Promise<Result<voi
 	);
 
 	const deleteResult = await deleteFileFromBunnyCDN(endpointUrl);
-	if (deleteResult.isErr()) {
+	if (!deleteResult.ok) {
 		return err(deleteResult.error);
 	}
 
@@ -114,7 +114,7 @@ export async function deleteInstaller(id: string): Promise<Result<void, CDNError
 	);
 
 	const deleteResult = await deleteFileFromBunnyCDN(endpointUrl);
-	if (deleteResult.isErr()) {
+	if (!deleteResult.ok) {
 		return err(deleteResult.error);
 	}
 

@@ -185,7 +185,7 @@ export const releasesRouter = new Elysia({ prefix: '/releases' })
 				engineCommit,
 				appCommit
 			});
-			if (result.isErr()) {
+			if (!result.ok) {
 				const errorType = result.error;
 				const responseStatus = errorType === CDNErrorType.InvalidArtifact ? 400 : 500;
 				log.error(
@@ -201,7 +201,7 @@ export const releasesRouter = new Elysia({ prefix: '/releases' })
 				});
 			}
 
-			const stored = result._unsafeUnwrap();
+			const stored = result.value;
 			log.info(
 				{ version, os, architecture, sha256: stored.hash, sourceRepository, sourceCommit },
 				'Stored staged installer release candidate'

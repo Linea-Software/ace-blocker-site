@@ -296,13 +296,13 @@ async function performAceHostsSitePackSync(): Promise<AceHostsSitePackSyncResult
 			true,
 			updatedAt
 		);
-		if (upload.isErr()) {
+		if (!upload.ok) {
 			throw new Error(
 				`failed to mirror ${definition.assetName} to BunnyCDN (error ${upload.error})`
 			);
 		}
 
-		const uploaded = upload._unsafeUnwrap();
+		const uploaded = upload.value;
 		if (uploaded.hash !== sha256) {
 			throw new Error(
 				`mirrored ${definition.assetName} checksum changed during upload: expected ${sha256}, got ${uploaded.hash}`
@@ -318,7 +318,7 @@ async function performAceHostsSitePackSync(): Promise<AceHostsSitePackSyncResult
 		(await getStoredSha256(RETIRED_ANIME_PACK_ID)) !== null
 	) {
 		const removed = await deleteSitePack(RETIRED_ANIME_PACK_ID);
-		if (removed.isErr()) {
+		if (!removed.ok) {
 			throw new Error('Failed to retire the superseded Anime/Manga Extended site pack');
 		}
 	}

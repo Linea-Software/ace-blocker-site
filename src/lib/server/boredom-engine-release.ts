@@ -201,10 +201,10 @@ async function performImport(): Promise<BoredomEngineImportResult> {
 
 	// The existing CDN uploader persists version/hash/size and invalidates caches.
 	const upload = await uploadResistanceModeScript(file, version, false);
-	if (upload.isErr()) {
+	if (!upload.ok) {
 		throw new Error(`Failed to stage Boredom Engine archive (CDN error ${upload.error})`);
 	}
-	if (upload._unsafeUnwrap().hash !== sha256) {
+	if (upload.value.hash !== sha256) {
 		throw new Error('Mirrored resistance archive checksum differs from the GitHub release');
 	}
 

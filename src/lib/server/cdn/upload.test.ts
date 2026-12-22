@@ -81,7 +81,7 @@ describe('uploadResistanceModeScript', () => {
 
 	it('rejects an unsafe version before any network call', async () => {
 		const result = await uploadResistanceModeScript(zipFile(), '../../evil');
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.InvalidArtifact);
 		} else {
 			expect.unreachable('upload must be rejected');
@@ -92,7 +92,7 @@ describe('uploadResistanceModeScript', () => {
 	it('rejects a non-zip file', async () => {
 		const textFile = new File(['not a zip'], 'x.txt', { type: 'text/plain' });
 		const result = await uploadResistanceModeScript(textFile, '1.0.0');
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.InvalidArtifact);
 		} else {
 			expect.unreachable('upload must be rejected');
@@ -105,7 +105,7 @@ describe('uploadResistanceModeScript', () => {
 			type: 'application/zip'
 		});
 		const result = await uploadResistanceModeScript(big, '1.0.0');
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.InvalidArtifact);
 		} else {
 			expect.unreachable('upload must be rejected');
@@ -115,7 +115,7 @@ describe('uploadResistanceModeScript', () => {
 
 	it('uploads with a SHA-256 checksum and records matching metadata', async () => {
 		const result = await uploadResistanceModeScript(zipFile(), '2026-09-01');
-		expect(result.isOk()).toBe(true);
+		expect(result.ok).toBe(true);
 
 		const putCall = fetchMock.mock.calls[0];
 		const putUrl = putCall[0] as URL;
@@ -142,7 +142,7 @@ describe('uploadResistanceModeScript', () => {
 		});
 
 		const result = await uploadResistanceModeScript(zipFile(), '1.0.0');
-		expect(result.isErr()).toBe(true);
+		expect(result.ok).toBe(false);
 
 		// PUT (upload) then DELETE (cleanup) must both have been attempted.
 		const calls = fetchMock.mock.calls.map((call) => call[1] as RequestInit);
@@ -155,7 +155,7 @@ describe('uploadResistanceModeScript', () => {
 		fetchMock.mockResolvedValue(new Response('nope', { status: 500 }));
 
 		const result = await uploadResistanceModeScript(zipFile(), '1.0.0');
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.UploadFailed);
 		} else {
 			expect.unreachable('upload must fail');

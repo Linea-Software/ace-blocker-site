@@ -210,8 +210,8 @@ describe('admin site-pack endpoints', () => {
 	it('accepts a spaced human-readable name and creates metadata', async () => {
 		await asAdmin();
 		uploadSitePack.mockResolvedValue({
-			isErr: () => false,
-			_unsafeUnwrap: () => ({ downloadUrl: 'https://cdn/x.zip', hash: 'abc' })
+			ok: true,
+			value: { downloadUrl: 'https://cdn/x.zip', hash: 'abc' }
 		} as never);
 
 		const res = await handle('/admin/site-packs/upload', {
@@ -233,7 +233,7 @@ describe('admin site-pack endpoints', () => {
 	it('maps a rejected artifact (invalid zip or unsafe id) to 400, not 500', async () => {
 		await asAdmin();
 		uploadSitePack.mockResolvedValue({
-			isErr: () => true,
+			ok: false,
 			error: 6 // CDNErrorType.InvalidArtifact
 		} as never);
 
@@ -250,7 +250,7 @@ describe('admin site-pack endpoints', () => {
 	it('maps a CDN upload failure to 500 without leaking internals', async () => {
 		await asAdmin();
 		uploadSitePack.mockResolvedValue({
-			isErr: () => true,
+			ok: false,
 			error: 3 // CDNErrorType.UploadFailed
 		} as never);
 

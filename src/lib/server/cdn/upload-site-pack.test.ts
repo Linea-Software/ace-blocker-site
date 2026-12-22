@@ -84,7 +84,7 @@ describe('uploadSitePack', () => {
 
 	it('accepts a spaced human-readable name (regression: name is not a version)', async () => {
 		const result = await uploadSitePack(zipFile(), 'Adult Content Pack', 'pack-1', false);
-		expect(result.isOk()).toBe(true);
+		expect(result.ok).toBe(true);
 
 		const putCall = fetchMock.mock.calls[0];
 		const putUrl = putCall[0] as URL;
@@ -107,14 +107,14 @@ describe('uploadSitePack', () => {
 			'pack-2',
 			true
 		);
-		expect(result.isOk()).toBe(true);
+		expect(result.ok).toBe(true);
 		expect(fetchMock).toHaveBeenCalledOnce();
 	});
 
 	it('rejects an unsafe id (CDN object name) before any network call', async () => {
 		for (const bad of ['../../evil', 'a/b', 'a\\b', '..', 'sp ace', '', 'x'.repeat(65)]) {
 			const result = await uploadSitePack(zipFile(), 'Adult Content Pack', bad, false);
-			if (result.isErr()) {
+			if (!result.ok) {
 				expect(result.error).toBe(CDNErrorType.InvalidArtifact);
 			} else {
 				expect.unreachable(`id '${bad}' must be rejected`);
@@ -126,7 +126,7 @@ describe('uploadSitePack', () => {
 	it('rejects an invalid name (empty or control characters)', async () => {
 		for (const bad of ['', 'bad\u0000name', 'bad\u001Fname']) {
 			const result = await uploadSitePack(zipFile(), bad, 'pack-3', false);
-			if (result.isErr()) {
+			if (!result.ok) {
 				expect(result.error).toBe(CDNErrorType.InvalidArtifact);
 			} else {
 				expect.unreachable(`name '${bad}' must be rejected`);
@@ -138,7 +138,7 @@ describe('uploadSitePack', () => {
 	it('rejects a non-zip file', async () => {
 		const textFile = new File(['not a zip'], 'x.txt', { type: 'text/plain' });
 		const result = await uploadSitePack(textFile, 'Adult Content Pack', 'pack-1', false);
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.InvalidArtifact);
 		} else {
 			expect.unreachable('upload must be rejected');
@@ -149,7 +149,7 @@ describe('uploadSitePack', () => {
 	it('rejects an empty file', async () => {
 		const empty = new File([], 'empty.zip', { type: 'application/zip' });
 		const result = await uploadSitePack(empty, 'Adult Content Pack', 'pack-1', false);
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.InvalidArtifact);
 		} else {
 			expect.unreachable('upload must be rejected');
@@ -160,7 +160,7 @@ describe('uploadSitePack', () => {
 	it('rejects a site pack larger than 2 GiB', async () => {
 		const big = { size: MAX_SITE_PACK_SIZE + 1 } as File;
 		const result = await uploadSitePack(big, 'Adult Content Pack', 'pack-1', false);
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.InvalidArtifact);
 		} else {
 			expect.unreachable('upload must be rejected');
@@ -176,7 +176,7 @@ describe('uploadSitePack', () => {
 		});
 
 		const result = await uploadSitePack(zipFile(), 'Adult Content Pack', 'pack-1', false);
-		expect(result.isErr()).toBe(true);
+		expect(result.ok).toBe(false);
 
 		const calls = fetchMock.mock.calls.map((call) => call[1] as RequestInit);
 		const methods = calls.map((call) => (call as { method?: string }).method ?? 'GET');

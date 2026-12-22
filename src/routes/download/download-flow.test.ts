@@ -69,14 +69,13 @@ describe('download [arch] route', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		getInstallerURL.mockReturnValue({
-			isOk: () => true,
-			isErr: () => false,
-			_unsafeUnwrap: () => ({
+			ok: true,
+			value: {
 				url: WINDOWS_URL,
 				version: '1.0.0',
 				sha256: 'a'.repeat(64),
 				size: 123456
-			})
+			}
 		} as never);
 	});
 
@@ -101,7 +100,7 @@ describe('download [arch] route', () => {
 
 	it('404s when no release exists for a known arch', async () => {
 		getInstallerURL.mockReturnValue({
-			isErr: () => true,
+			ok: false,
 			error: 2 // NoReleaseAvailable
 		} as never);
 

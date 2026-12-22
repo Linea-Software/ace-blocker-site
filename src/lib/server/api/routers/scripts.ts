@@ -28,7 +28,7 @@ export const scriptsRouter = new Elysia({ prefix: '/scripts' })
 
 			const result = getResistanceModeScriptsURL();
 
-			if (result.isErr()) {
+			if (!result.ok) {
 				// No release is currently marked downloadable (never published
 				// or revoked) — this is a "not found", not a server failure.
 				if (result.error === CDNErrorType.ServiceUnavailable) {
@@ -43,10 +43,10 @@ export const scriptsRouter = new Elysia({ prefix: '/scripts' })
 				return status(500, 'Internal server error');
 			}
 
-			const info = result._unsafeUnwrap();
+			const info = result.value;
 
 			// Fire-and-forget: increment download count
-			incrementResistanceScriptDownloadCount();
+			void incrementResistanceScriptDownloadCount();
 
 			return {
 				url: info.url.toString(),

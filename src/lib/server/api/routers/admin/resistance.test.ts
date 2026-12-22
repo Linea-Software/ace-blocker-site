@@ -210,8 +210,8 @@ describe('admin resistance endpoints', () => {
 	it('rejects an unsafe version before any upload', async () => {
 		await asAdmin();
 		uploadResistanceModeScript.mockResolvedValue({
-			isErr: () => false,
-			_unsafeUnwrap: () => ({})
+			ok: true,
+			value: {}
 		});
 
 		for (const bad of ['../../evil', 'a/b', 'a\\b', '..', 'sp ace', '', 'x'.repeat(65)]) {
@@ -264,8 +264,8 @@ describe('admin resistance endpoints', () => {
 	it('accepts a valid zip + version and creates metadata', async () => {
 		await asAdmin();
 		uploadResistanceModeScript.mockResolvedValue({
-			isErr: () => false,
-			_unsafeUnwrap: () => ({ downloadUrl: 'https://cdn/x.zip', hash: 'abc' })
+			ok: true,
+			value: { downloadUrl: 'https://cdn/x.zip', hash: 'abc' }
 		} as never);
 
 		const res = await handle('/admin/resistance/upload', {
@@ -286,7 +286,7 @@ describe('admin resistance endpoints', () => {
 	it('maps an upload failure to 500 without leaking internals', async () => {
 		await asAdmin();
 		uploadResistanceModeScript.mockResolvedValue({
-			isErr: () => true,
+			ok: false,
 			error: 4 // CDNErrorType.UploadFailed
 		} as never);
 

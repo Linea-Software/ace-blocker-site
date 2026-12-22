@@ -148,7 +148,7 @@ export const resistanceRouter = new Elysia({ prefix: '/resistance' })
 
 			const result = await uploadResistanceModeScript(file, version, false);
 
-			if (result.isErr()) {
+			if (!result.ok) {
 				const errorType = result.error;
 				let message = 'Internal server failure during binary deploy';
 
@@ -274,7 +274,7 @@ export const resistanceRouter = new Elysia({ prefix: '/resistance' })
 
 			const deleteResult = await deleteResistanceModeScript(id);
 
-			if (deleteResult.isErr()) {
+			if (!deleteResult.ok) {
 				log.error({ err: deleteResult.error }, 'Failed to delete resistance script');
 				set.status = 500;
 				return { error: true, message: 'Delete failed' };

@@ -216,9 +216,8 @@ describe('installer publication lifecycle (regression: upload visible on /downlo
 	it('stages a manual MSI upload for local development only', async () => {
 		vi.mocked(canPublishUnsignedInstallers).mockReturnValue(true);
 		uploadInstaller.mockResolvedValue({
-			isOk: () => true,
-			isErr: () => false,
-			_unsafeUnwrap: () => ({ downloadUrl: WINDOWS_URL.toString(), hash: 'a'.repeat(64) })
+			ok: true,
+			value: { downloadUrl: WINDOWS_URL.toString(), hash: 'a'.repeat(64) }
 		} as never);
 
 		const res = await adminHandle('/admin/installers/upload', {
@@ -238,9 +237,8 @@ describe('installer publication lifecycle (regression: upload visible on /downlo
 	it('accepts the branded EXE in development but never auto-publishes it', async () => {
 		vi.mocked(canPublishUnsignedInstallers).mockReturnValue(true);
 		uploadInstaller.mockResolvedValue({
-			isOk: () => true,
-			isErr: () => false,
-			_unsafeUnwrap: () => ({ downloadUrl: WINDOWS_URL.toString(), hash: 'a'.repeat(64) })
+			ok: true,
+			value: { downloadUrl: WINDOWS_URL.toString(), hash: 'a'.repeat(64) }
 		} as never);
 		const res = await adminHandle('/admin/installers/upload', {
 			method: 'POST',

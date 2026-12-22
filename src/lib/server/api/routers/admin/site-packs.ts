@@ -115,7 +115,7 @@ export const sitePacksRouter = new Elysia({ prefix: '/site-packs' })
 
 			const result = await uploadSitePack(file, name, id, isPro);
 
-			if (result.isErr()) {
+			if (!result.ok) {
 				const errorType = result.error;
 				let message = 'Internal server failure during binary deploy';
 
@@ -239,7 +239,7 @@ export const sitePacksRouter = new Elysia({ prefix: '/site-packs' })
 
 			const deleteResult = await deleteSitePack(id);
 
-			if (deleteResult.isErr()) {
+			if (!deleteResult.ok) {
 				log.error({ err: deleteResult.error }, 'Failed to delete site pack');
 				set.status = 500;
 				return { error: true, message: 'Failed to delete site pack' };

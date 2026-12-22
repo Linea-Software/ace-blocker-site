@@ -79,8 +79,8 @@ describe('Boredom Engine GitHub release import', () => {
 		isValidArtifactFile.mockResolvedValue(true);
 		uploadResistanceModeScript.mockReturnValue(
 			Promise.resolve({
-				isErr: () => false,
-				_unsafeUnwrap: () => ({ hash: SHA256 })
+				ok: true,
+				value: { hash: SHA256 }
 			})
 		);
 	});

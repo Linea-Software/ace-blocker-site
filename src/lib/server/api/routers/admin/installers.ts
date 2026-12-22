@@ -97,7 +97,7 @@ export const installersRouter = new Elysia({ prefix: '/installers' })
 				false
 			);
 
-			if (result.isErr()) {
+			if (!result.ok) {
 				const errorType = result.error;
 				let message = 'Internal server failure during binary deploy';
 
@@ -281,7 +281,7 @@ export const installersRouter = new Elysia({ prefix: '/installers' })
 
 			const deleteResult = await deleteInstaller(id);
 
-			if (deleteResult.isErr()) {
+			if (!deleteResult.ok) {
 				log.error({ err: deleteResult.error }, 'Failed to delete installer');
 				set.status = 500;
 				return { error: true, message: 'Delete failed' };

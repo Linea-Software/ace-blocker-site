@@ -173,8 +173,8 @@ describe('admin release uploads', () => {
 
 	it('stages a resistance upload: not downloadable until marked', async () => {
 		uploadResistanceModeScript.mockResolvedValue({
-			isErr: () => false,
-			_unsafeUnwrap: () => ({ downloadUrl: 'https://cdn/x.zip', hash: 'abc' })
+			ok: true,
+			value: { downloadUrl: 'https://cdn/x.zip', hash: 'abc' }
 		} as never);
 
 		const res = await adminHandle('/admin/resistance/upload', {
@@ -193,8 +193,8 @@ describe('admin release uploads', () => {
 	it('allows manual Windows MSI upload in local development only', async () => {
 		vi.mocked(canPublishUnsignedInstallers).mockReturnValue(true);
 		uploadInstaller.mockResolvedValue({
-			isErr: () => false,
-			_unsafeUnwrap: () => ({ downloadUrl: 'https://cdn/x.exe', hash: 'abc' })
+			ok: true,
+			value: { downloadUrl: 'https://cdn/x.exe', hash: 'abc' }
 		} as never);
 
 		const res = await adminHandle('/admin/installers/upload', {

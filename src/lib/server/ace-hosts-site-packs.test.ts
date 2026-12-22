@@ -89,7 +89,7 @@ describe('ace-hosts site-pack sync', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		storedHashes.clear();
-		deleteSitePack.mockResolvedValue({ isErr: () => false });
+		deleteSitePack.mockResolvedValue({ ok: true, value: undefined });
 	});
 
 	it('includes all 16 canonical ace-hosts release site packs', () => {
@@ -248,8 +248,8 @@ describe('ace-hosts site-pack sync', () => {
 			.mockResolvedValueOnce(new Response(bytes, { status: 200 }));
 		vi.stubGlobal('fetch', fetchMock);
 		uploadSitePack.mockResolvedValue({
-			isErr: () => false,
-			_unsafeUnwrap: () => ({ downloadUrl: 'https://cdn.test/pack.zip', hash: expectedHash })
+			ok: true,
+			value: { downloadUrl: 'https://cdn.test/pack.zip', hash: expectedHash }
 		});
 
 		await syncAceHostsSitePacks();

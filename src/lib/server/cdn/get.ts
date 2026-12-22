@@ -1,4 +1,4 @@
-import { err, ok, Result } from 'neverthrow';
+import { err, ok, type Result } from '$lib/result';
 import { getLatestSitePacks, getLatestResistanceScript, getInstallerFor } from '$lib/server/cache';
 import { expectedDesktopUrl } from '$lib/server/desktop-update-security';
 import {

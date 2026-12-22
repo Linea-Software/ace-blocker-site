@@ -39,8 +39,9 @@ describe('getResistanceModeScriptsURL', () => {
 		});
 
 		const result = getResistanceModeScriptsURL();
-		expect(result.isOk()).toBe(true);
-		const { url, version, sha256 } = result._unsafeUnwrap();
+		expect(result.ok).toBe(true);
+		if (!result.ok) expect.unreachable('expected ok');
+		const { url, version, sha256 } = result.value;
 
 		expect(version).toBe('2026-09-01');
 		expect(sha256).toBe('abc123');
@@ -56,7 +57,7 @@ describe('getResistanceModeScriptsURL', () => {
 	it('returns NoReleaseAvailable when no release is published', () => {
 		latestResistance.mockReturnValue(null as never);
 		const result = getResistanceModeScriptsURL();
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.NoReleaseAvailable);
 		} else {
 			expect.unreachable('expected NoReleaseAvailable');
@@ -83,9 +84,10 @@ describe('getInstallerURL', () => {
 
 		const result = getInstallerURL('windows', 'x64');
 		expect(installerFor).toHaveBeenCalledWith('windows', 'x64');
-		expect(result.isOk()).toBe(true);
+		expect(result.ok).toBe(true);
+		if (!result.ok) expect.unreachable('expected ok');
 
-		const { url, version, sha256, size } = result._unsafeUnwrap();
+		const { url, version, sha256, size } = result.value;
 		expect(version).toBe('1.0.0');
 		expect(sha256).toBe('abc123');
 		expect(size).toBe(123456);
@@ -110,7 +112,9 @@ describe('getInstallerURL', () => {
 			updateState: 'published',
 			canBeDownloaded: true
 		});
-		const url = getInstallerURL('windows', 'x64')._unsafeUnwrap().url;
+		const result = getInstallerURL('windows', 'x64');
+		if (!result.ok) expect.unreachable('expected ok');
+		const url = result.value.url;
 		expect(url.pathname).toBe(
 			`/dev/ace-blocker-installer/signed/windows/x64/1.10.0/${sha}.msi`
 		);
@@ -119,7 +123,7 @@ describe('getInstallerURL', () => {
 	it('does not fall through to another platform row when the target is missing', () => {
 		installerFor.mockReturnValue(null as never);
 		const result = getInstallerURL('linux', 'x64');
-		if (result.isErr()) {
+		if (!result.ok) {
 			expect(result.error).toBe(CDNErrorType.NoReleaseAvailable);
 		} else {
 			expect.unreachable('expected NoReleaseAvailable');

@@ -34,7 +34,7 @@ export const sitePacksRouter = new Elysia({ prefix: '/site-packs' })
 
 			const result = getSitePackURL(sitePackId, isPro);
 
-			if (result.isErr()) {
+			if (!result.ok) {
 				switch (result.error) {
 					case CDNErrorType.ProSubscriptionRequired:
 						return status(401, 'Pro subscription required');
@@ -47,11 +47,10 @@ export const sitePacksRouter = new Elysia({ prefix: '/site-packs' })
 				}
 			}
 
-			// We're handling the error case properly, so unsafe unwrap can be used
-			const url = result._unsafeUnwrap().toString();
+			const url = result.value.toString();
 
 			// Fire-and-forget: increment download count
-			incrementSitePackDownloadCount(sitePackId);
+			void incrementSitePackDownloadCount(sitePackId);
 
 			return { url };
 		},

@@ -46,10 +46,12 @@ describe('import-safe providers without configured credentials', () => {
 
 	it('does not generate fake CDN download links or signing tokens', () => {
 		expect(isBunnyCdnConfigured()).toBe(false);
-		expect(getInstallerURL('windows', 'x64')._unsafeUnwrapErr()).toBe(
+		const installerResult = getInstallerURL('windows', 'x64');
+		expect(installerResult.ok ? null : installerResult.error).toBe(
 			CDNErrorType.ServiceUnavailable
 		);
-		expect(getResistanceModeScriptsURL()._unsafeUnwrapErr()).toBe(
+		const resistanceResult = getResistanceModeScriptsURL();
+		expect(resistanceResult.ok ? null : resistanceResult.error).toBe(
 			CDNErrorType.ServiceUnavailable
 		);
 		expect(() => generateBunnyCDNToken('/dev/example.zip', 123456)).toThrow(/not configured/);
@@ -59,14 +61,12 @@ describe('import-safe providers without configured credentials', () => {
 		const file = new File([new Uint8Array([80, 75, 3, 4, 0])], 'resistance.zip', {
 			type: 'application/zip'
 		});
-		expect((await uploadResistanceModeScript(file, '1.0'))._unsafeUnwrapErr()).toBe(
-			CDNErrorType.ServiceUnavailable
+		const uploadResult = await uploadResistanceModeScript(file, '1.0');
+		expect(uploadResult.ok ? null : uploadResult.error).toBe(CDNErrorType.ServiceUnavailable);
+		const deleteResult = await deleteFileFromBunnyCDN(
+			new URL('https://storage.bunnycdn.com/example.zip')
 		);
-		expect(
-			(
-				await deleteFileFromBunnyCDN(new URL('https://storage.bunnycdn.com/example.zip'))
-			)._unsafeUnwrapErr()
-		).toBe(CDNErrorType.ServiceUnavailable);
+		expect(deleteResult.ok ? null : deleteResult.error).toBe(CDNErrorType.ServiceUnavailable);
 		expect(fetchTransport).not.toHaveBeenCalled();
 	});
 });

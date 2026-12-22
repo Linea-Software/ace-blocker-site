@@ -29,8 +29,8 @@ export async function GET(event: { params: { arch: string } }) {
 	}
 	for (const target of targets) {
 		const result = getInstallerURL(target.os, target.architecture);
-		if (result.isErr()) continue;
-		const { url, version } = result._unsafeUnwrap();
+		if (!result.ok) continue;
+		const { url, version } = result.value;
 		await incrementInstallerDownloadCount(target.os, target.architecture);
 		log.info(
 			{

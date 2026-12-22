@@ -97,11 +97,11 @@ describe('installer release ingest', () => {
 		findInstaller.mockResolvedValue(null);
 		getArrayBufferChecksum.mockReturnValue(SHA256);
 		uploadInstaller.mockResolvedValue({
-			isErr: () => false,
-			_unsafeUnwrap: () => ({
+			ok: true,
+			value: {
 				downloadUrl: 'https://cdn.example/installer.msi',
 				hash: SHA256
-			})
+			}
 		});
 	});
 

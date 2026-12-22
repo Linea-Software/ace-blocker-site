@@ -1,0 +1,80 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"plugins": ["typescript", "oxc"],
+	"categories": {
+		"correctness": "error"
+	},
+	"ignorePatterns": [
+		".agents/**",
+		".generated/**",
+		".svelte-kit/**",
+		"build/**",
+		"dist/**",
+		"node_modules/**",
+		"src/lib/paraglide/**",
+		"src/lib/server/db/auth-schema.ts",
+		"file-routes.d.ts",
+		"test-results/**"
+	],
+	"rules": {
+		"no-unused-vars": "error",
+		"no-control-regex": "error",
+		"no-unassigned-vars": "off",
+		"typescript/no-explicit-any": "error",
+		"typescript/ban-ts-comment": "error",
+		"typescript/no-floating-promises": "error",
+		"typescript/unbound-method": "off",
+		"typescript/await-thenable": "off",
+		"typescript/no-base-to-string": "off",
+		"typescript/require-array-sort-compare": "off",
+		"typescript/restrict-template-expressions": "off",
+		"typescript/no-redundant-type-constituents": "off",
+		"typescript/no-misused-spread": "off"
+	},
+	"overrides": [
+		{
+			"files": ["src/lib/server/api/routers/account.ts"],
+			"rules": {
+				"typescript/ban-ts-comment": "off",
+				"typescript/no-explicit-any": "off",
+				"no-unused-vars": "off"
+			}
+		},
+		{
+			"files": [
+				"src/lib/server/api/routers/admin/installers.ts",
+				"src/lib/server/api/routers/admin/resistance.ts",
+				"src/lib/server/api/routers/admin/users.ts",
+				"src/lib/server/messages.ts",
+				"src/lib/server/pro.ts",
+				"src/lib/server/seeder/price-maps.ts",
+				"src/lib/server/seeder/price-seeder.ts"
+			],
+			"rules": {
+				"no-unused-vars": "off"
+			}
+		},
+		{
+			"files": [
+				"src/lib/server/api/routers/backups.test.ts",
+				"src/lib/server/auth.webhooks.test.ts"
+			],
+			"rules": {
+				"typescript/no-explicit-any": "off"
+			}
+		},
+		{
+			"files": ["src/lib/server/auth.ts", "src/lib/server/email.ts"],
+			"rules": {
+				"typescript/no-explicit-any": "off",
+				"no-unused-vars": "off"
+			}
+		},
+		{
+			"files": ["src/lib/server/cdn/common.ts"],
+			"rules": {
+				"no-control-regex": "off"
+			}
+		}
+	]
+}
