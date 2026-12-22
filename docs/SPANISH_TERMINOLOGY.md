@@ -1,8 +1,8 @@
 # International Spanish Localization: Terms and Editorial Review
 
-Date: November 6, 2026. Locale: `es` (Spain and Latin America). Main source: both products' `messages/en.json`.
-
-This document records terms for Ace Blocker Desktop and Ace Blocker Site. GPT-6 assisted with Spanish translation and editorial review. This is **not certification by a native-speaking editor or legal expert**.
+Locale: `es` (international Spanish for Spain and Latin America). Main source: both products' `messages/en.json`.
+Pair with [`LLM_LOCALIZATION_WORKFLOW.md`](LLM_LOCALIZATION_WORKFLOW.md) for shared writing rules and workflow.
+This is **not certification by a native-speaking editor or legal expert**.
 
 ## Approved Translation Terms
 
@@ -67,8 +67,5 @@ This document records terms for Ace Blocker Desktop and Ace Blocker Site. GPT-6 
 
 ## Technical Verification
 
-At review time, `messages/es.json` matched 748/748 English Desktop keys and 818/818 Site keys.
-Placeholders were unchanged. SvelteKit and Paraglide compiled.
-Counter and locale selector tests were added or updated.
-Local site URLs and SEO include `/es` in canonical, `hreflang`, and sitemap data for seven public pages.
-The delivery report records the actual tests and their limitations.
+Preserve URLs, placeholders, and JSON keys. Run Paraglide compilation, repo checks, and visual reviews on actual screens (light/dark and narrow widths).
+Only expose `/es` in `localesForPath` for routes whose content and metadata are fully translated.

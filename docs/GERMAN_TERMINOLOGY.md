@@ -1,6 +1,7 @@
 # German Localization (de-DE): Terminology and Editorial Rules
 
-Reviewed November 6, 2026. Source: `messages/en.json`. Consult Italian only to clarify meaning.
+Review notes: see [`LLM_LOCALIZATION_WORKFLOW.md`](LLM_LOCALIZATION_WORKFLOW.md) for shared writing rules and known English-source ambiguities.
+Use Italian translations only to clarify meaning.
 
 | Product term (EN)        | Preferred German form                                   | Meaning and use                                                                                                                                            |
 | ------------------------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,6 +18,7 @@ Reviewed November 6, 2026. Source: `messages/en.json`. Consult Italian only to c
 ## Language Rules
 
 - Use standard German for Germany. Address users as `du/dein`, not `Sie`.
+- Follow the shared anti-calque and conciseness rules in [`LLM_LOCALIZATION_WORKFLOW.md`](LLM_LOCALIZATION_WORKFLOW.md).
 - Keep actions short. Explain security and cancellation effects clearly.
 - Do not use „Block“ for both a Network Block and an edit lock.
 - Use „Widerstand“ in narrow UI controls when „Widerstandsmodus“ does not fit.
