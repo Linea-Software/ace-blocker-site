@@ -1,173 +1,192 @@
 {
-  "version": 2,
   "skills": {
     "better-auth-best-practices": {
-      "source": "better-auth/skills",
-      "sourceType": "github",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "2773c3687f2cf96d659049ebf2d8c86058a33541b09360712df0dc6b1404c403",
       "skillPath": "better-auth/best-practices/SKILL.md",
-      "computedHash": ""
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "better-auth-security-best-practices": {
-      "source": "better-auth/skills",
-      "sourceType": "github",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "36e9710eaa13c61c00bec00a4902fdc6ed829e6de13127238ae57494e93c1d9d",
       "skillPath": "security/SKILL.md",
-      "computedHash": ""
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "bun-runtime": {
-      "source": "affaan-m/everything-claude-code",
-      "sourceType": "github",
+      "commit": "40de59afeb0e345d880c9847ee7e4abaf77a918e",
+      "computedHash": "920e3f890c6a03d90cc0133d0a15ea8965f992ad48819e483b31a36b69377f2f",
       "skillPath": "skills/bun-runtime/SKILL.md",
-      "computedHash": ""
+      "source": "affaan-m/everything-claude-code",
+      "sourceType": "github"
     },
     "checkout-integration": {
-      "source": "dodopayments/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "dodo-payments/checkout-integration/SKILL.md",
-      "computedHash": ""
+      "source": "dodopayments/skills",
+      "sourceType": "github"
     },
     "create-auth-skill": {
+      "computedHash": "",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "dodo-best-practices": {
-      "source": "dodopayments/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "dodo-payments/best-practices/SKILL.md",
-      "computedHash": ""
+      "source": "dodopayments/skills",
+      "sourceType": "github"
     },
     "drizzle-orm-patterns": {
-      "source": "giuseppe-trisciuoglio/developer-kit",
-      "sourceType": "github",
+      "commit": "fe73fb33a09ee6562eeec7415a3f9a3bcf795177",
+      "computedHash": "a5eaf7e1ff588b6f03c7fc71fb2850c0bf36fb66949ad41fd012ae1bc70e6c84",
       "skillPath": "plugins/developer-kit-typescript/skills/drizzle-orm-patterns/SKILL.md",
-      "computedHash": ""
+      "source": "giuseppe-trisciuoglio/developer-kit",
+      "sourceType": "github"
     },
     "elysiajs": {
-      "source": "elysiajs/skills",
-      "sourceType": "github",
+      "commit": "1466d85aa4f2a0fec91f71311e65bbfa91aa7dc5",
+      "computedHash": "a6c0405d2b902e2fe6227d612812d376f5ebb568ea55ec28634f92abf16485c4",
       "skillPath": "elysia/SKILL.md",
-      "computedHash": ""
+      "source": "elysiajs/skills",
+      "sourceType": "github"
     },
     "email-and-password-best-practices": {
-      "source": "better-auth/skills",
-      "sourceType": "github",
+      "commit": "20c9e88a5c007461a703f1c213572b073196113e",
+      "computedHash": "407c1244202876daa748818ed41dc55afde1b3f7aec48ae3a1f1c8a7ee40465e",
       "skillPath": "better-auth/emailAndPassword/SKILL.md",
-      "computedHash": ""
+      "source": "better-auth/skills",
+      "sourceType": "github"
     },
     "eslint-prettier-config": {
-      "source": "patricio0312rev/skills",
-      "sourceType": "github",
+      "commit": "79ea6af485698b31060b63f0066f712560757b29",
+      "computedHash": "325500705dbec60e8352b1ceb64347c4674414acfb63c35bc731d37e67f62fe8",
       "skillPath": "foundation/eslint-prettier-config/SKILL.md",
-      "computedHash": ""
+      "source": "patricio0312rev/skills",
+      "sourceType": "github"
     },
     "git-commit": {
-      "source": "github/awesome-copilot",
-      "sourceType": "github",
+      "commit": "162f673bfd07588d9b5ae48517b5327cbe93dc54",
+      "computedHash": "90716f49501831c6c0679509b295495021eae83923d6a39035ce7c2d9cd2e8f2",
       "skillPath": "skills/git-commit/SKILL.md",
-      "computedHash": "7a898c31bcc47800a5a3430370f75bb30feded9aa044bd8eb1639184773b2bdd"
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
     },
     "openapi-spec-generation": {
-      "source": "wshobson/agents",
-      "sourceType": "github",
+      "commit": "bde04ee1a028563f31c3175e120285037569a438",
+      "computedHash": "7d034b06630d89c13d4ac440529eb1832ac8643beddb62ba68fc05324e0a21f1",
       "skillPath": "plugins/documentation-generation/skills/openapi-spec-generation/SKILL.md",
-      "computedHash": ""
+      "source": "wshobson/agents",
+      "sourceType": "github"
     },
     "organization-best-practices": {
+      "computedHash": "",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "paraglide-js-internationalization-i18n": {
-      "source": "oimiragieo/agent-studio",
-      "sourceType": "github",
+      "commit": "64b580eab27ba37673f042ecc12ac53413cd9dd5",
+      "computedHash": "f322e79c0e68c52c4f1b446ff258732443c56011ea5f8db398ce6bcc62551dd1",
       "skillPath": ".claude/skills/paraglide-js-internationalization-i18n/SKILL.md",
-      "computedHash": "f322e79c0e68c52c4f1b446ff258732443c56011ea5f8db398ce6bcc62551dd1"
+      "source": "oimiragieo/agent-studio",
+      "sourceType": "github"
     },
     "playwright-best-practices": {
+      "commit": "0b75b5835a87de1fdd202ba965f3bc5a27738fdf",
+      "computedHash": "111e9d3e9d63dea34814120fb6583c0b28ee45371662801d8e8d8bdf4b05dcb0",
+      "skillPath": "playwright-best-practices/SKILL.md",
       "source": "currents-dev/playwright-best-practices-skill",
-      "sourceType": "github",
-      "skillPath": "SKILL.md",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "playwright-cli": {
-      "source": "microsoft/playwright-cli",
-      "sourceType": "github",
+      "commit": "e21cc1fbaaff0f57dedc4e1a07f174978f729403",
+      "computedHash": "96f6387ae279535deef88f8cb397c60b5bc4a3902c7f987e1b44920f746cd277",
       "skillPath": "skills/playwright-cli/SKILL.md",
-      "computedHash": ""
+      "source": "microsoft/playwright-cli",
+      "sourceType": "github"
     },
     "reactivity-diagnostics": {
-      "source": "solidjs/solid",
-      "commit": "30e7805eb1bbd9e2601d0252558e91d2547e96f4",
-      "sourceType": "github",
+      "commit": "017ac726c3d67346b545563efde6a63d7b90129a",
+      "computedHash": "c7971ef7dbc5ca1b417f80177e2f36bc6e039afe460a4a48ab37147dcc845550",
       "skillPath": "packages/solid/skills/reactivity-diagnostics/SKILL.md",
-      "computedHash": "75d737cb83c842dd69ab6b64395710c131e4312b294d0211123840bd063f7bea"
+      "source": "solidjs/solid",
+      "sourceType": "github"
     },
     "shadcn": {
-      "source": "shadcn/ui",
-      "sourceType": "github",
+      "commit": "b37b8de86abf8da35698ac8a0249118959330ed6",
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": ""
+      "source": "shadcn/ui",
+      "sourceType": "github"
     },
     "solid-2.0": {
-      "source": "solidjs/solid",
-      "commit": "30e7805eb1bbd9e2601d0252558e91d2547e96f4",
-      "sourceType": "github",
+      "commit": "017ac726c3d67346b545563efde6a63d7b90129a",
+      "computedHash": "78419b4ce9dc2c12163c825ca532a05887cc8ddc2ca9a40cad3381828d64d0d4",
       "skillPath": "packages/solid/skills/solid-2.0/SKILL.md",
-      "computedHash": "634a7ed28608d53a06256221f631c58932b8382dc56ae7a7101bf96e0b8fdf38"
+      "source": "solidjs/solid",
+      "sourceType": "github"
     },
     "solidjs-v2": {
-      "source": "khmm12/solidjs-v2-skills",
-      "commit": "7cfa176aee0ee2e7763d9a77b03f87fdb7f64bdb",
-      "sourceType": "github",
+      "commit": "b9f6d3e8644ee240665ce3180027d46afaa29dbd",
+      "computedHash": "7c59b25945200e99d6caa94fb6e8df943f9a0a166c7f6d4277c39dba81877249",
       "skillPath": "skills/solidjs-v2/SKILL.md",
-      "computedHash": "3a717e4214c08159fe31530aed8a07a4a00a43033ec0d3ca3fd834c0c51c91f1"
+      "source": "khmm12/solidjs-v2-skills",
+      "sourceType": "github"
     },
     "subscription-integration": {
-      "source": "dodopayments/skills",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "dodo-payments/subscription-integration/SKILL.md",
-      "computedHash": ""
+      "source": "dodopayments/skills",
+      "sourceType": "github"
     },
     "tailwind-design-system": {
-      "source": "wshobson/agents",
-      "sourceType": "github",
+      "commit": "bde04ee1a028563f31c3175e120285037569a438",
+      "computedHash": "c807f0c9619e8c389879f55846c2e395956f1073ab6d01a93fbb30b340015ab1",
       "skillPath": "plugins/frontend-mobile-development/skills/tailwind-design-system/SKILL.md",
-      "computedHash": ""
+      "source": "wshobson/agents",
+      "sourceType": "github"
     },
     "tailwind-v4-shadcn": {
-      "source": "secondsky/claude-skills",
-      "sourceType": "github",
+      "commit": "2f4f79f84d87bb52fa492874e2584be67ad04196",
+      "computedHash": "c7432deb64737b2c3294c771fccff92bc0b7849247a6132581ade27ef4800445",
       "skillPath": "plugins/tailwind-v4-shadcn/skills/tailwind-v4-shadcn/SKILL.md",
-      "computedHash": ""
+      "source": "secondsky/claude-skills",
+      "sourceType": "github"
     },
     "two-factor-authentication-best-practices": {
+      "computedHash": "",
       "source": "better-auth/skills",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "typescript-advanced-types": {
-      "source": "wshobson/agents",
-      "sourceType": "github",
+      "commit": "bde04ee1a028563f31c3175e120285037569a438",
+      "computedHash": "4ec5abb7c8d48abd6dfea0c4acd9816b5e114ac4c8da9be0fdac68bed92e9abf",
       "skillPath": "plugins/javascript-typescript/skills/typescript-advanced-types/SKILL.md",
-      "computedHash": ""
+      "source": "wshobson/agents",
+      "sourceType": "github"
     },
     "vitest": {
-      "source": "antfu/skills",
-      "sourceType": "github",
+      "commit": "33347c73b1227a4e15ee653fc4d617ac2e820b86",
+      "computedHash": "bd95e41d66d76da9008893c9bc48c30f0a68f352cd2b00017767f5e4c129501d",
       "skillPath": "skills/vitest/SKILL.md",
-      "computedHash": ""
+      "source": "antfu/skills",
+      "sourceType": "github"
     },
     "webapp-testing": {
-      "source": "anthropics/skills",
-      "sourceType": "github",
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "48cd9a742a59250edec6db89cf081ef5465f365e2133f6d6c5e29c380b754b7d",
       "skillPath": "skills/webapp-testing/SKILL.md",
-      "computedHash": ""
+      "source": "anthropics/skills",
+      "sourceType": "github"
     },
     "zod": {
-      "source": "pproenca/dot-skills",
-      "sourceType": "github",
+      "commit": "cf93c57cac89d6fc3e4194686000411567f5caf3",
+      "computedHash": "0dda8a9c32affa99f4981924798d7399f0f5bd3ecc37910cfc4b05f260f442cd",
       "skillPath": "skills/.curated/zod/SKILL.md",
-      "computedHash": ""
+      "source": "pproenca/dot-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
