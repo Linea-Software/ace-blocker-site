@@ -1,17 +1,6 @@
-import { For } from 'solid-js';
-import { LockKeyhole } from '@lucide/solid';
+import { Cloud, Monitor, ShieldCheck } from '@lucide/solid';
 import * as m from '$lib/paraglide/messages.js';
 import darkLockup from '$lib/assets/logo/ace-lockup-dark-no-tagline-transparent.svg';
-
-const weekDays = [
-	{ label: 'M', active: true },
-	{ label: 'T', active: true },
-	{ label: 'W', active: true },
-	{ label: 'T', active: true },
-	{ label: 'F', active: true },
-	{ label: 'S', active: false },
-	{ label: 'S', active: false }
-];
 
 export default function AuthBrandedPanel() {
 	return (
@@ -38,55 +27,64 @@ export default function AuthBrandedPanel() {
 				</p>
 				<div class="mt-8 overflow-hidden rounded-md border border-l-4 border-white/15 border-l-signal bg-graphite">
 					<div class="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3">
-						<div class="flex items-center gap-2.5">
-							<LockKeyhole class="size-4 text-signal" aria-hidden="true" />
-							<p class="font-display text-sm font-semibold">
-								{m.auth_panel_policy_name()}
-							</p>
-						</div>
-						<span class="inline-flex items-center gap-1.5 font-mono text-xs text-signal">
-							<span class="size-1.5 rounded-full bg-signal" aria-hidden="true" />
-							{m.auth_panel_enforcing()}
+						<p class="font-display text-sm font-semibold">{m.auth_account_kicker()}</p>
+						<span class="font-mono text-xs text-signal">
+							{m.auth_panel_account_badge()}
 						</span>
 					</div>
-					<div class="border-b border-white/10 px-4 py-3">
-						<div class="grid grid-cols-7 gap-1.5" aria-hidden="true">
-							<For each={weekDays}>
-								{(day) => (
-									<div class="flex flex-col items-center gap-1.5">
-										<span
-											class={
-												'font-mono text-[10px] ' +
-												(day.active ? 'text-paper/80' : 'text-paper/35')
-											}
-										>
-											{day.label}
-										</span>
-										<span
-											class={
-												'h-1.5 w-full rounded-[2px] ' +
-												(day.active ? 'bg-signal/85' : 'bg-white/10')
-											}
-										/>
-									</div>
-								)}
-							</For>
-						</div>
-					</div>
-					<div class="grid grid-cols-2 divide-x divide-white/10">
-						<div class="px-4 py-3">
-							<p class="text-xs text-paper/50">{m.policy_schedule_label()}</p>
-							<p class="mt-1 font-mono text-sm">{m.policy_schedule_time()}</p>
-						</div>
-						<div class="px-4 py-3">
-							<p class="text-xs text-paper/50">{m.policy_lock_until_label()}</p>
-							<p class="mt-1 font-mono text-sm text-signal">
-								{m.policy_lock_until()}
-							</p>
-						</div>
-					</div>
+					<ul class="divide-y divide-white/10">
+						<li class="flex items-start gap-3.5 px-4 py-3.5">
+							<Monitor
+								class="mt-0.5 size-4 shrink-0 text-signal"
+								aria-hidden="true"
+							/>
+							<div class="min-w-0 flex-1">
+								<div class="flex items-center justify-between gap-2">
+									<p class="text-sm font-medium text-paper">
+										{m.auth_panel_link_title()}
+									</p>
+									<span class="font-mono text-[11px] text-paper/50">PKCE</span>
+								</div>
+								<p class="mt-0.5 text-xs leading-relaxed text-paper/60">
+									{m.auth_panel_link_body()}
+								</p>
+							</div>
+						</li>
+						<li class="flex items-start gap-3.5 px-4 py-3.5">
+							<Cloud class="mt-0.5 size-4 shrink-0 text-signal" aria-hidden="true" />
+							<div class="min-w-0 flex-1">
+								<div class="flex items-center justify-between gap-2">
+									<p class="text-sm font-medium text-paper">
+										{m.auth_panel_backup_title()}
+									</p>
+									<span class="font-mono text-[11px] text-paper/50">
+										AES-256-GCM
+									</span>
+								</div>
+								<p class="mt-0.5 text-xs leading-relaxed text-paper/60">
+									{m.auth_panel_backup_body()}
+								</p>
+							</div>
+						</li>
+						<li class="flex items-start gap-3.5 px-4 py-3.5">
+							<ShieldCheck
+								class="mt-0.5 size-4 shrink-0 text-signal"
+								aria-hidden="true"
+							/>
+							<div class="min-w-0 flex-1">
+								<div class="flex items-center justify-between gap-2">
+									<p class="text-sm font-medium text-paper">
+										{m.auth_panel_pro_title()}
+									</p>
+									<span class="font-mono text-[11px] text-signal">PRO</span>
+								</div>
+								<p class="mt-0.5 text-xs leading-relaxed text-paper/60">
+									{m.auth_panel_pro_body()}
+								</p>
+							</div>
+						</li>
+					</ul>
 				</div>
-				<p class="mt-4 font-mono text-xs text-paper/50">{m.auth_panel_meta()}</p>
 			</div>
 			<p class="relative z-10 text-xs text-paper/50">
 				&copy; {new Date().getFullYear()} {m.footer_rights_suffix()}
