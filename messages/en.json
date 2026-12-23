@@ -841,6 +841,7 @@
 	"nav_language_label": "Language",
 	"demo_add": "Add",
 	"demo_hero_rule": "Choose a rule",
+	"demo_hero_block_rule": "Block rule",
 	"demo_hero_attempt": "Open the site",
 	"demo_hero_blocked": "Site blocked",
 	"demo_hero_rule_caption": "Choose a website or category to block.",

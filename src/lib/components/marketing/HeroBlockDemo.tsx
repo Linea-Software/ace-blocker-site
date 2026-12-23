@@ -2,15 +2,16 @@ import { createSignal, onSettled, For } from 'solid-js';
 import {
 	ArrowLeft,
 	ArrowRight,
+	Clock,
 	EllipsisVertical,
 	FileX,
-	Check,
 	Globe,
 	LockKeyhole,
 	Minus,
 	Pause,
 	Plus,
 	Play,
+	ShieldBan,
 	ShieldCheck,
 	RotateCw,
 	Search,
@@ -113,8 +114,11 @@ export default function HeroBlockDemo() {
 			<div class={styles.scene}>
 				<div class={styles.rule} data-current={phase() === 0 ? 'true' : 'false'}>
 					<div class={styles.ruleTop}>
-						<span class={styles.ruleIcon}>
-							<Globe size={19} strokeWidth={1.75} aria-hidden="true" />
+						<span class={styles.ruleIdentity}>
+							<span class={styles.ruleIcon}>
+								<ShieldBan size={18} strokeWidth={1.85} aria-hidden="true" />
+							</span>
+							<span class={styles.ruleKind}>{m.demo_hero_block_rule()}</span>
 						</span>
 						<span class={styles.active}>
 							<span aria-hidden="true" />
@@ -128,7 +132,7 @@ export default function HeroBlockDemo() {
 					</div>
 					<div class={styles.ruleFooter}>
 						<span>
-							<Check size={14} aria-hidden="true" />
+							<Clock size={13} aria-hidden="true" />
 							{m.demo_always()}
 						</span>
 						<span>
@@ -139,7 +143,7 @@ export default function HeroBlockDemo() {
 				</div>
 				<div class={styles.connector} aria-hidden="true">
 					{phase() === 2 ? (
-						<ShieldCheck size={23} strokeWidth={1.8} />
+						<ShieldBan size={19} strokeWidth={1.9} />
 					) : (
 						<ArrowRight size={22} strokeWidth={1.8} />
 					)}

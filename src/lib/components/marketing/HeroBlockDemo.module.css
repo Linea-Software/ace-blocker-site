@@ -48,7 +48,10 @@
 	border-color: var(--border-strong);
 }
 .rule {
-	border-left: 4px solid var(--success);
+	border-left: 4px solid var(--signal-deep);
+}
+:global(.dark) .rule {
+	border-left-color: var(--signal);
 }
 .ruleTop {
 	display: flex;
@@ -58,15 +61,32 @@
 	gap: 7px;
 	padding: 11px 11px 0;
 }
+.ruleIdentity {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	min-width: 0;
+}
 .ruleIcon {
 	display: grid;
 	place-items: center;
-	width: 32px;
-	height: 32px;
-	flex: 0 0 32px;
-	border: 1px solid var(--border);
+	width: 30px;
+	height: 30px;
+	flex: 0 0 30px;
+	border: 1px solid color-mix(in srgb, var(--signal-deep) 40%, var(--border));
 	border-radius: 4px;
-	background: var(--muted);
+	background: color-mix(in srgb, var(--signal) 12%, var(--muted));
+	color: var(--signal-deep);
+}
+:global(.dark) .ruleIcon {
+	border-color: color-mix(in srgb, var(--signal) 40%, var(--border));
+	background: color-mix(in srgb, var(--signal) 14%, var(--muted));
+	color: var(--signal);
+}
+.ruleKind {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--foreground);
 }
 .active {
 	display: flex;
@@ -74,8 +94,11 @@
 	gap: 5px;
 	font-size: 10px;
 	font-weight: 600;
-	color: var(--success);
+	color: var(--signal-deep);
 	overflow-wrap: anywhere;
+}
+:global(.dark) .active {
+	color: var(--signal);
 }
 .active > span {
 	width: 6px;
@@ -124,14 +147,29 @@
 .connector {
 	display: grid;
 	place-items: center;
+	justify-self: center;
+	width: 32px;
+	height: 32px;
+	border-radius: 999px;
+	border: 1px solid transparent;
 	color: var(--muted-foreground);
+	transition:
+		color 180ms ease,
+		background-color 180ms ease,
+		border-color 180ms ease;
 }
 .demo[data-phase='1'] .connector {
 	color: var(--foreground);
 	animation: request 700ms ease-in-out infinite;
 }
 .demo[data-phase='2'] .connector {
-	color: var(--success);
+	border-color: color-mix(in srgb, var(--signal-deep) 45%, var(--border));
+	background: color-mix(in srgb, var(--signal) 14%, var(--background));
+	color: var(--signal-deep);
+}
+:global(.dark) .demo[data-phase='2'] .connector {
+	border-color: color-mix(in srgb, var(--signal) 45%, var(--border));
+	color: var(--signal);
 }
 @keyframes request {
 	50% {
@@ -139,11 +177,36 @@
 	}
 }
 .browser {
-	background: var(--surface-raised);
+	--browser-bg: #ffffff;
+	--browser-strip: #dfe2e6;
+	--browser-toolbar: #f7f8fa;
+	--browser-address: #eceef1;
+	--browser-border: #c5c9d0;
+	--browser-border-strong: #878d98;
+	--browser-fg: #1f2328;
+	--browser-muted: #59606b;
+	background: var(--browser-bg);
+	border-color: var(--browser-border);
+	color: var(--browser-fg);
+	box-shadow: 0 8px 22px rgb(20 29 50 / 10%);
+}
+:global(.dark) .browser {
+	--browser-bg: #141518;
+	--browser-strip: #1c1d21;
+	--browser-toolbar: #2b2d32;
+	--browser-address: #1c1e22;
+	--browser-border: #43464f;
+	--browser-border-strong: #727785;
+	--browser-fg: #f1f3f5;
+	--browser-muted: #a6acb8;
+	box-shadow: 0 12px 28px rgb(0 0 0 / 42%);
+}
+.browser[data-current='true'] {
+	border-color: var(--browser-border-strong);
 }
 .chrome {
-	background: var(--surface-modal-chrome);
-	border-bottom: 1px solid var(--border);
+	background: var(--browser-toolbar);
+	border-bottom: 1px solid var(--browser-border);
 }
 .tabBar {
 	display: flex;
@@ -151,21 +214,24 @@
 	gap: 9px;
 	min-width: 0;
 	padding: 6px 10px 0;
-	background: var(--surface-control);
+	background: var(--browser-strip);
+	border-bottom: 1px solid var(--browser-border);
 }
 .tab {
+	position: relative;
 	display: flex;
 	align-items: center;
 	gap: 8px;
 	width: 172px;
 	min-width: 0;
 	min-height: 31px;
-	padding: 7px 10px;
-	border: 1px solid var(--border);
+	margin-bottom: -1px;
+	padding: 7px 10px 8px;
+	border: 1px solid var(--browser-border);
 	border-bottom: 0;
 	border-radius: 6px 6px 0 0;
-	background: var(--surface-modal-chrome);
-	color: var(--foreground);
+	background: var(--browser-toolbar);
+	color: var(--browser-fg);
 	font-size: 11px;
 }
 .tab > span {
@@ -186,7 +252,7 @@
 .windowControls,
 .navigation,
 .browserMenu {
-	color: var(--muted-foreground);
+	color: var(--browser-muted);
 }
 .windowControls {
 	display: flex;
@@ -218,14 +284,14 @@
 	min-width: 0;
 	min-height: 30px;
 	padding: 5px 9px;
-	border: 1px solid var(--border);
+	border: 1px solid var(--browser-border);
 	border-radius: 16px;
-	background: var(--background);
+	background: var(--browser-address);
 	font: 11px var(--font-sans);
 }
 .address > svg {
 	flex-shrink: 0;
-	color: var(--muted-foreground);
+	color: var(--browser-muted);
 }
 .address > span {
 	flex: 1;
@@ -236,13 +302,13 @@
 }
 .placeholder,
 .protocol {
-	color: var(--muted-foreground);
+	color: var(--browser-muted);
 }
 .url {
-	color: var(--foreground);
+	color: var(--browser-fg);
 }
 .demo[data-phase='1'] .address {
-	border-color: var(--foreground);
+	border-color: var(--browser-fg);
 }
 .loadTrack {
 	height: 2px;
@@ -252,7 +318,7 @@
 	display: block;
 	width: 45%;
 	height: 100%;
-	background: var(--foreground);
+	background: var(--browser-fg);
 	visibility: hidden;
 }
 .demo[data-phase='1'] .loadTrack span {
@@ -280,10 +346,10 @@
 	align-content: center;
 	gap: 8px;
 	font-size: 12px;
-	color: var(--muted-foreground);
+	color: var(--browser-muted);
 }
 .newTabTitle {
-	color: var(--foreground);
+	color: var(--browser-fg);
 	font-size: 17px;
 	font-weight: 600;
 }
@@ -293,9 +359,9 @@
 	gap: 8px;
 	max-width: 100%;
 	padding: 7px 12px;
-	border: 1px solid var(--border);
+	border: 1px solid var(--browser-border);
 	border-radius: 18px;
-	background: var(--background);
+	background: var(--browser-address);
 	font-size: 11px;
 }
 .searchPreview svg {
@@ -305,19 +371,19 @@
 	gap: 5px;
 }
 .errorPage > svg {
-	color: var(--muted-foreground);
+	color: var(--browser-muted);
 }
 .http {
 	font:
 		600 12px 'IBM Plex Mono',
 		monospace;
-	color: var(--muted-foreground);
+	color: var(--browser-muted);
 }
 .notFound {
 	font-size: 21px;
 	line-height: 1.15;
 	font-weight: 650;
-	color: var(--foreground);
+	color: var(--browser-fg);
 }
 .blocked {
 	display: flex;
@@ -326,7 +392,10 @@
 	gap: 5px;
 	font-size: 11px;
 	font-weight: 600;
-	color: var(--success);
+	color: var(--signal-deep);
+}
+:global(.dark) .blocked {
+	color: var(--signal);
 }
 .blocked svg {
 	flex-shrink: 0;
@@ -334,8 +403,8 @@
 .spinner {
 	width: 26px;
 	height: 26px;
-	border: 2px solid var(--border);
-	border-top-color: var(--foreground);
+	border: 2px solid var(--browser-border);
+	border-top-color: var(--browser-fg);
 	border-radius: 50%;
 	animation: spin 650ms linear infinite;
 }
@@ -436,6 +505,7 @@
 	.domain {
 		font-size: 18px;
 	}
+	.ruleKind,
 	.active,
 	.label,
 	.category,
