@@ -27,7 +27,7 @@ export default function AuthBrandedPanel() {
 							<p class="mt-1 font-mono text-sm">{m.policy_schedule_time()}</p>
 						</div>
 						<div class="px-4 py-4">
-							<p class="text-xs text-paper/45">{m.policy_lock_title()}</p>
+							<p class="text-xs text-paper/45">{m.policy_lock_until_label()}</p>
 							<p class="mt-1 font-mono text-sm text-signal">
 								{m.policy_lock_until()}
 							</p>

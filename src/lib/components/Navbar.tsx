@@ -240,7 +240,7 @@ export default function Navbar(props: { isPro?: boolean }) {
 						</a>
 						<nav
 							class="hidden h-16 items-stretch lg:flex"
-							aria-label={m.nav_toggle_menu()}
+							aria-label={m.nav_main_navigation()}
 						>
 							<For each={links}>
 								{(link) => (
@@ -332,7 +332,7 @@ export default function Navbar(props: { isPro?: boolean }) {
 						<a
 							href={href('/get-pro')}
 							aria-current={active('/get-pro') ? 'page' : undefined}
-							class={`hidden min-h-10 items-center gap-1 rounded-md border px-3 text-sm font-semibold sm:inline-flex ${isPro() ? (active('/get-pro') ? 'border-foreground bg-foreground text-background' : 'border-border bg-card hover:bg-accent') : active('/get-pro') ? 'border-signal bg-signal/15 text-foreground' : 'border-signal bg-card text-foreground hover:bg-signal/10'}`}
+							class={`hidden min-h-10 items-center gap-1 rounded-md border px-3 text-sm font-semibold sm:inline-flex ${isPro() ? (active('/get-pro') ? 'border-foreground bg-foreground text-background' : 'border-border bg-card hover:bg-accent') : active('/get-pro') ? 'border-signal-deep bg-signal text-ink' : 'border-signal-deep/70 bg-card text-foreground hover:bg-signal/15'}`}
 						>
 							{isPro() ? m.nav_pro_features() : m.account_get_pro()}
 							<Show when={!isPro()}>
@@ -356,8 +356,7 @@ export default function Navbar(props: { isPro?: boolean }) {
 										href={href('/signup')}
 										class="inline-flex min-h-10 items-center rounded-md bg-foreground px-3.5 text-sm font-medium text-background hover:opacity-90"
 									>
-										<span class="hidden sm:inline">{m.nav_sign_up()}</span>
-										<span class="sm:hidden">{m.nav_join()}</span>
+										{m.nav_sign_up()}
 									</a>
 								</>
 							}
@@ -466,7 +465,7 @@ export default function Navbar(props: { isPro?: boolean }) {
 								{m.nav_menu_description()}
 							</p>
 						</div>
-						<nav class="flex flex-1 flex-col" aria-label={m.nav_toggle_menu()}>
+						<nav class="flex flex-1 flex-col" aria-label={m.nav_main_navigation()}>
 							<For each={links}>
 								{(link) => {
 									const Icon = link.icon;
@@ -490,7 +489,7 @@ export default function Navbar(props: { isPro?: boolean }) {
 								<Gauge class="size-4" aria-hidden="true" />
 								{isPro() ? m.nav_pro_features() : m.account_get_pro()}
 							</a>
-							<div class="mt-auto border-t border-border">
+							<div class="mt-4 border-t border-border">
 								<LanguageSelector mobile />
 								<Show
 									when={user()}

@@ -16,7 +16,7 @@ export default function AuthTopBar(props: { backHref?: '/' | '/signin'; backLabe
 				type="button"
 				onClick={toggleTheme}
 				aria-label={m.auth_theme_toggle()}
-				class="relative flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+				class="relative flex h-11 w-11 items-center justify-center rounded-md border border-border bg-card/60 text-muted-foreground hover:bg-accent hover:text-foreground"
 			>
 				<Sun
 					class="size-[1.1rem] scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90"

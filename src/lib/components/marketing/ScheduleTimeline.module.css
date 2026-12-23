@@ -107,7 +107,7 @@
 
 .day {
 	color: var(--muted-foreground);
-	opacity: 0.45;
+	opacity: 0.72;
 	font-family: 'IBM Plex Mono', monospace;
 	font-size: 10px;
 	font-weight: 500;

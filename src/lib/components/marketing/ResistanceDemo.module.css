@@ -372,8 +372,11 @@
 .resistance-demo button:focus-visible,
 .resistance-demo input:focus-visible,
 .resistance-demo select:focus-visible {
-	outline: 2px solid var(--foreground);
+	outline: 2px solid var(--signal-deep);
 	outline-offset: 2px;
+}
+:global(.dark) .resistance-demo select:focus-visible {
+	outline-color: var(--signal);
 }
 .compact .group-intro p {
 	display: none;

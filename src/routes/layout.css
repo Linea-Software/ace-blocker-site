@@ -24,7 +24,7 @@
 
 	--signal: #ffb000;
 	--signal-bright: #ffc533;
-	--signal-deep: #d58b00;
+	--signal-deep: #8f5700;
 	--ink: #141d32;
 	--graphite: #202d45;
 	--steel: #394b66;
@@ -70,6 +70,7 @@
 }
 
 .dark {
+	--signal-deep: #e69a00;
 	--success: #4ade80;
 	--ash: #9daabd;
 	--danger: #ef786d;
@@ -132,8 +133,7 @@
 	--radius-xl: calc(var(--radius) + 4px);
 
 	--font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-	--font-display:
-		var(--font-sans);
+	--font-display: var(--font-sans);
 	--font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
 
 	--color-signal: var(--signal);
@@ -198,6 +198,7 @@
 	}
 
 	html.dark {
+		--signal-deep: #e69a00;
 		color-scheme: dark;
 	}
 
@@ -212,8 +213,7 @@
 	h4,
 	h5,
 	h6 {
-		font-family:
-			var(--font-sans);
+		font-family: var(--font-sans);
 		text-wrap: balance;
 		scroll-margin-top: 5.5rem;
 	}

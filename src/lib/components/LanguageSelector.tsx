@@ -33,8 +33,8 @@ export default function LanguageSelector(props: { mobile?: boolean }) {
 				aria-label={m.nav_language_label()}
 				class={
 					props.mobile
-						? 'min-h-11 rounded border border-border bg-card px-3 text-sm text-foreground'
-						: 'min-h-10 max-w-25 rounded border border-border bg-card px-2 text-xs font-medium text-foreground'
+						? 'h-10 rounded border border-border bg-card px-3 py-1.5 text-sm leading-normal text-foreground'
+						: 'h-9 max-w-25 rounded border border-border bg-card px-2 py-1 text-xs leading-normal font-medium text-foreground'
 				}
 				value={activeLocale()}
 				onChange={(event) => selectLanguage(event.currentTarget.value)}

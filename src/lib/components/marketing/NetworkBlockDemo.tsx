@@ -81,7 +81,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 	const compact = () => props.compact ?? false;
 	const [stage, setStage] = createSignal<Stage>(compact() ? 'result' : 'content');
 	const [category, setCategory] = createSignal(compact());
-	const [domain, setDomain] = createSignal('example.com');
+	const [domain, setDomain] = createSignal('');
 	const [addedDomain, setAddedDomain] = createSignal('');
 	const [scheduleMode, setScheduleMode] = createSignal<'always' | 'scheduled'>(
 		compact() ? 'scheduled' : 'always'
@@ -347,8 +347,7 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 	}
 	function addWebsite() {
 		playback.manual();
-		const cleaned = domain()
-			.trim()
+		const cleaned = (domain().trim() || 'example.com')
 			.toLowerCase()
 			.replace(/^https?:\/\//, '')
 			.replace(/\/.*$/, '');
@@ -945,9 +944,19 @@ export default function NetworkBlockDemo(props: { compact?: boolean }) {
 														<Ellipsis size={16} aria-hidden="true" />
 													</button>
 													{menuOpen() ? (
-														<div class={cls('menu-panel')}>
+														<div
+															class={cls('menu-panel')}
+															role="menu"
+															onKeyDown={(e) => {
+																if (e.key === 'Escape') {
+																	e.preventDefault();
+																	setMenuOpen(false);
+																}
+															}}
+														>
 															<button
 																type="button"
+																role="menuitem"
 																disabled={lockedNow()}
 																onClick={() => {
 																	playback.manual();

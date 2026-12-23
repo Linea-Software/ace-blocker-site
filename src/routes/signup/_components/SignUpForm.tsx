@@ -2,6 +2,7 @@ import { createMemo, createSignal, Show } from 'solid-js';
 import { CheckCircle2, Loader2 } from '@lucide/solid';
 import { authClient } from '$lib/auth-client';
 import * as m from '$lib/paraglide/messages.js';
+import { localizeHref } from '$lib/paraglide/runtime';
 import { AuthAlert, AuthLabel, inputClass, primaryButtonClass } from '$lib/components/AuthFields';
 
 export default function SignUpForm(props: { onSubmitted: (email: string) => void }) {
@@ -147,6 +148,23 @@ export default function SignUpForm(props: { onSubmitted: (email: string) => void
 					</Show>
 					{loading() ? m.auth_signing_up() : m.auth_sign_up_button()}
 				</button>
+				<p class="text-center text-xs leading-relaxed text-muted-foreground">
+					{m.auth_terms_notice_prefix()}{' '}
+					<a
+						href={localizeHref('/terms')}
+						class="underline underline-offset-4 hover:text-foreground"
+					>
+						{m.footer_terms()}
+					</a>{' '}
+					{m.auth_terms_notice_and()}{' '}
+					<a
+						href={localizeHref('/privacy')}
+						class="underline underline-offset-4 hover:text-foreground"
+					>
+						{m.footer_privacy()}
+					</a>
+					.
+				</p>
 			</form>
 			<p class="mt-8 text-center text-sm text-muted-foreground">
 				{m.auth_already_have_account()}{' '}

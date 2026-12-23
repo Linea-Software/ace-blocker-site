@@ -64,9 +64,6 @@ export default function PricingSection(props: Props) {
 										{m.plan_free_description()}
 									</p>
 								</div>
-								<p class="font-mono text-xs text-muted-foreground">
-									{m.plan_free_name()}
-								</p>
 							</div>
 						</div>
 						<div class="hidden md:block" aria-hidden="true" />
@@ -210,18 +207,21 @@ export default function PricingSection(props: Props) {
 							</colgroup>
 							<thead>
 								<tr class="bg-muted/60">
-									<th scope="col" class="px-3 py-3 font-semibold sm:px-8 sm:py-4">
+									<th
+										scope="col"
+										class="px-2.5 py-3 font-semibold sm:px-8 sm:py-4"
+									>
 										{m.pricing_feature()}
 									</th>
 									<th
 										scope="col"
-										class="border-l border-border px-3 py-3 font-semibold sm:px-5 sm:py-4"
+										class="border-l border-border px-2.5 py-3 font-semibold sm:px-5 sm:py-4"
 									>
 										{m.pricing_basic()}
 									</th>
 									<th
 										scope="col"
-										class="border-l border-border bg-signal/10 px-3 py-3 font-semibold sm:px-5 sm:py-4"
+										class="border-l border-border bg-signal/10 px-2.5 py-3 font-semibold sm:px-5 sm:py-4"
 									>
 										{m.pricing_pro()}
 									</th>
@@ -233,11 +233,11 @@ export default function PricingSection(props: Props) {
 										<tr class="border-t border-border">
 											<th
 												scope="row"
-												class="px-3 py-3 font-medium sm:px-8 sm:py-4"
+												class="px-2.5 py-3 font-medium sm:px-8 sm:py-4"
 											>
 												{row.label()}
 											</th>
-											<td class="border-l border-border px-3 py-3 text-muted-foreground sm:px-5 sm:py-4">
+											<td class="border-l border-border px-2.5 py-3 text-muted-foreground sm:px-5 sm:py-4">
 												<Show when={row.available} fallback={row.basic?.()}>
 													<Minus class="size-4" />
 													<span class="sr-only">
@@ -245,7 +245,7 @@ export default function PricingSection(props: Props) {
 													</span>
 												</Show>
 											</td>
-											<td class="border-l border-border bg-signal/[0.045] px-3 py-3 font-medium sm:px-5 sm:py-4">
+											<td class="border-l border-border bg-signal/[0.045] px-2.5 py-3 font-medium sm:px-5 sm:py-4">
 												<Show when={row.available} fallback={row.pro?.()}>
 													<Check class="size-4 text-signal-deep dark:text-signal" />
 													<span class="sr-only">

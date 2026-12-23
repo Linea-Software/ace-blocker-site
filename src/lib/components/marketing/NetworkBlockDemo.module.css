@@ -1040,8 +1040,14 @@
 	font-size: 12px;
 }
 .block-demo button:disabled {
-	opacity: 0.4;
+	opacity: 0.7;
 	cursor: not-allowed;
+}
+.block-demo .primary:disabled {
+	background-color: var(--surface-control);
+	color: var(--text-secondary);
+	border-color: var(--border);
+	opacity: 0.85;
 }
 .block-demo button:focus-visible,
 .block-demo input:focus-visible {
