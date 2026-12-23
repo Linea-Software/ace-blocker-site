@@ -1,0 +1,36 @@
+{
+    "compilerOptions": {
+        "target": "ES2022",
+        "useDefineForClassFields": true,
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "jsx": "preserve",
+        "jsxImportSource": "@solidjs/web",
+        "allowJs": true,
+        "checkJs": false,
+        "strict": true,
+        "skipLibCheck": true,
+        "resolveJsonModule": true,
+        "esModuleInterop": true,
+        "isolatedModules": true,
+        "noEmit": true,
+        "allowImportingTsExtensions": true,
+        "types": ["vite/client", "bun-types"],
+        "paths": {
+            "$lib": ["./src/lib"],
+            "$lib/*": ["./src/lib/*"]
+        }
+    },
+    "include": ["src/**/*.ts", "src/**/*.tsx", "vite.solid.config.ts"],
+    "exclude": [
+        "src/**/*.svelte.ts",
+        "src/hooks.server.ts",
+        "src/hooks.ts",
+        "src/routes/**/+layout.server.ts",
+        "src/routes/**/+server.ts",
+        "src/routes/**/*.svelte.spec.ts",
+        "src/**/*.test.ts",
+        "src/**/*.spec.ts"
+    ]
+}
