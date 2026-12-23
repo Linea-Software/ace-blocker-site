@@ -138,7 +138,7 @@ export default function SignInPage() {
 					<Show when={!origin()}>
 						<AuthTopBar backLabel={m.auth_back_home()} />
 					</Show>
-					<div class="w-full max-w-md">
+					<div class="w-full max-w-md rounded-lg border border-border bg-card p-6 sm:p-8">
 						<Switch>
 							<Match when={linkPending()}>
 								<div
@@ -192,11 +192,14 @@ export default function SignInPage() {
 								</div>
 							</Match>
 							<Match when={step() === 'credentials'}>
-								<header class="mb-8">
-									<h1 class="font-display text-4xl font-semibold">
+								<header class="mb-6">
+									<p class="mb-2 font-mono text-xs text-signal-deep dark:text-signal">
+										{m.auth_account_kicker()}
+									</p>
+									<h1 class="font-display text-3xl font-semibold sm:text-4xl">
 										{m.auth_sign_in_title()}
 									</h1>
-									<p class="mt-2 text-muted-foreground">
+									<p class="mt-2 text-sm text-muted-foreground">
 										{m.auth_sign_in_description()}
 									</p>
 								</header>
@@ -288,11 +291,11 @@ export default function SignInPage() {
 										</Show>
 									</Button>
 								</form>
-								<p class="mt-8 text-center text-sm text-muted-foreground">
+								<p class="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
 									{m.auth_don_t_have_account()}
 									<a
 										href={localizeHref('/signup')}
-										class="ml-1 inline-flex min-h-11 items-center font-medium text-foreground hover:underline"
+										class="ml-1 inline-flex min-h-10 items-center font-medium text-foreground hover:underline"
 									>
 										{m.auth_sign_up_button()}
 									</a>

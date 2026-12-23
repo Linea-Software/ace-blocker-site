@@ -46,9 +46,14 @@ export default function SignUpForm(props: { onSubmitted: (email: string) => void
 	}
 	return (
 		<>
-			<header class="mb-8">
-				<h1 class="font-display text-4xl font-semibold">{m.auth_sign_up_title()}</h1>
-				<p class="mt-2 text-muted-foreground">{m.auth_sign_up_description()}</p>
+			<header class="mb-6">
+				<p class="mb-2 font-mono text-xs text-signal-deep dark:text-signal">
+					{m.auth_account_kicker()}
+				</p>
+				<h1 class="font-display text-3xl font-semibold sm:text-4xl">
+					{m.auth_sign_up_title()}
+				</h1>
+				<p class="mt-2 text-sm text-muted-foreground">{m.auth_sign_up_description()}</p>
 			</header>
 			<Show when={error()}>
 				<AuthAlert message={error()!} />
@@ -166,7 +171,7 @@ export default function SignUpForm(props: { onSubmitted: (email: string) => void
 					.
 				</p>
 			</form>
-			<p class="mt-8 text-center text-sm text-muted-foreground">
+			<p class="mt-6 border-t border-border pt-5 text-center text-sm text-muted-foreground">
 				{m.auth_already_have_account()}{' '}
 				<a href="/signin" class="ml-1 font-medium text-foreground hover:underline">
 					{m.auth_sign_in_button()}

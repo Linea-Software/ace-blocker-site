@@ -63,7 +63,7 @@ export default function SignUpPage() {
 				>
 					<AuthMobileHeader switchHref="/signin" switchLabel={m.auth_sign_in_button()} />
 					<AuthTopBar backLabel={m.auth_back_home()} />
-					<div class="w-full max-w-md">
+					<div class="w-full max-w-md rounded-lg border border-border bg-card p-6 sm:p-8">
 						<Switch>
 							<Match when={linkError()}>
 								<div role="alert" class="border-l-4 border-danger bg-danger/5 p-6">
