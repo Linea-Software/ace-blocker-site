@@ -17,7 +17,7 @@ const days = [
 ];
 
 export default function ScheduleTimeline() {
-	const [mode, setMode] = createSignal<'always' | 'scheduled'>('always');
+	const [mode, setMode] = createSignal<'always' | 'scheduled'>('scheduled');
 	return (
 		<div class={cls('schedule-card')} aria-label={m.schedule_visual_label()}>
 			<div class={cls('schedule-header')}>
@@ -60,21 +60,28 @@ export default function ScheduleTimeline() {
 				</div>
 				<div class={cls('rows')} aria-hidden="true">
 					<For each={days}>
-						{(day, index) => (
-							<div class={cls('day-row')}>
-								<span class={cls('day')}>{day()}</span>
-								<span class={cls('track')}>
-									<Show when={mode() === 'always' || index() < 5}>
-										<span
-											class={
-												cls('window') +
-												(mode() === 'always' ? ' ' + cls('all-day') : '')
-											}
-										/>
-									</Show>
-								</span>
-							</div>
-						)}
+						{(day, index) => {
+							const active = () => mode() === 'always' || index() < 5;
+							return (
+								<div
+									class={
+										cls('day-row') + (active() ? ' ' + cls('is-active') : '')
+									}
+								>
+									<span class={cls('day')}>{day()}</span>
+									<span class={cls('track')}>
+										<Show when={active()}>
+											<span
+												class={
+													cls('window') +
+													(mode() === 'always' ? ' ' + cls('all-day') : '')
+												}
+											/>
+										</Show>
+									</span>
+								</div>
+							);
+						}}
 					</For>
 				</div>
 			</div>

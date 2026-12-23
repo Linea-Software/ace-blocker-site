@@ -7,6 +7,7 @@ import {
 	Palette,
 	Hourglass,
 	ShieldQuestionMark,
+	ShieldBan,
 	Globe
 } from '@lucide/solid';
 import * as m from '$lib/paraglide/messages';
@@ -170,6 +171,12 @@ export default function ResistanceDemo(props: { compact?: boolean }) {
 	const count = (section: Section) =>
 		section.scripts.filter((script) => selected().includes(script.id)).length;
 	const partial = (section: Section) => count(section) > 0 && !all(section);
+	const siteScripts = () =>
+		sections
+			.flatMap((section) => section.scripts)
+			.filter((script) => script.site === previewSite());
+	const activeSiteScripts = () =>
+		siteScripts().filter((script) => selected().includes(script.id));
 	return (
 		<div style={{ display: 'contents' }}>
 			<section
@@ -226,7 +233,10 @@ export default function ResistanceDemo(props: { compact?: boolean }) {
 									return (
 										<div style={{ display: 'contents' }}>
 											<div
-												class={cls('category')}
+												class={
+													cls('category') +
+													(count(section) > 0 ? ' ' + cls('has-active') : '')
+												}
 												data-testid={'category-' + section.kind}
 											>
 												<div class={cls('category-header')}>
@@ -451,62 +461,64 @@ export default function ResistanceDemo(props: { compact?: boolean }) {
 						</div>
 					</div>
 					<div class={cls('preview')}>
-						<div class={cls('preview-head')}>
-							<strong>{m.demo_before_after()}</strong>
-							<span>{m.demo_fake_site()}</span>
-						</div>
-						<label class={cls('preview-site')}>
-							<span>{m.demo_preview_site()}</span>
-							<select
-								class={
-									'' +
-									((playback.phase === 'hover' || playback.phase === 'press') &&
-									pointerTarget() === 'preview-site'
-										? ' ' + cls('guide-active')
-										: '')
-								}
-								data-testid="resistance-preview-site"
-								data-demo-target="preview-site"
-								value={previewSite()}
-								onChange={(event) => {
-									playback.manual();
-									showSite(event.currentTarget.value);
-								}}
+						<div class={cls('preview-toolbar')}>
+							<label class={cls('preview-site')}>
+								<Globe size={14} aria-hidden="true" />
+								<select
+									class={
+										'' +
+										((playback.phase === 'hover' || playback.phase === 'press') &&
+										pointerTarget() === 'preview-site'
+											? ' ' + cls('guide-active')
+											: '')
+									}
+									aria-label={m.demo_preview_site()}
+									data-testid="resistance-preview-site"
+									data-demo-target="preview-site"
+									value={previewSite()}
+									onChange={(event) => {
+										playback.manual();
+										showSite(event.currentTarget.value);
+									}}
+								>
+									<option value="reddit.com">reddit.com</option>
+									<option value="youtube.com">youtube.com</option>
+									<option value="x.com">x.com</option>
+									<option value="netflix.com">netflix.com</option>
+								</select>
+							</label>
+							<div
+								class={cls('view-switch')}
+								role="group"
+								aria-label={m.demo_before_after()}
 							>
-								<option value="reddit.com">reddit.com</option>
-								<option value="youtube.com">youtube.com</option>
-								<option value="x.com">x.com</option>
-								<option value="netflix.com">netflix.com</option>
-							</select>
-						</label>
-						<p class={cls('preview-scope')}>{m.demo_preview_scope()}</p>
-						<div
-							class={cls('view-switch')}
-							role="group"
-							aria-label={m.demo_before_after()}
-						>
-							<button
-								class={'' + (previewView() === 'before' ? ' ' + cls('active') : '')}
-								type="button"
-								aria-pressed={previewView() === 'before' ? 'true' : 'false'}
-								onClick={() => {
-									playback.manual();
-									setPreviewView('before');
-								}}
-							>
-								{m.demo_before()}
-							</button>
-							<button
-								class={'' + (previewView() === 'after' ? ' ' + cls('active') : '')}
-								type="button"
-								aria-pressed={previewView() === 'after' ? 'true' : 'false'}
-								onClick={() => {
-									playback.manual();
-									setPreviewView('after');
-								}}
-							>
-								{m.demo_after()}
-							</button>
+								<button
+									class={
+										'' + (previewView() === 'before' ? ' ' + cls('active') : '')
+									}
+									type="button"
+									aria-pressed={previewView() === 'before' ? 'true' : 'false'}
+									onClick={() => {
+										playback.manual();
+										setPreviewView('before');
+									}}
+								>
+									{m.demo_before()}
+								</button>
+								<button
+									class={
+										'' + (previewView() === 'after' ? ' ' + cls('active') : '')
+									}
+									type="button"
+									aria-pressed={previewView() === 'after' ? 'true' : 'false'}
+									onClick={() => {
+										playback.manual();
+										setPreviewView('after');
+									}}
+								>
+									{m.demo_after()}
+								</button>
+							</div>
 						</div>
 						<div
 							class={
@@ -523,19 +535,19 @@ export default function ResistanceDemo(props: { compact?: boolean }) {
 								}
 							>
 								<div class={cls('browser-bar')}>
-									<span></span>
-									<span></span>
-									<span></span>
-									<strong>{previewSite()}</strong>
+									<span class={cls('browser-url')}>
+										<Globe size={11} aria-hidden="true" />
+										<strong>https://{previewSite()}</strong>
+									</span>
+									<span class={cls('browser-badge')}>{m.demo_before()}</span>
 								</div>
-								<div style={{ display: 'contents' }}>
+								<div class={cls('mock-viewport')}>
 									<ResistanceSiteScene
 										site={previewSite()}
 										after={false}
 										selected={selected()}
 									/>
 								</div>
-								<div class={cls('preview-caption')}>{m.demo_before()}</div>
 							</div>
 							<div
 								class={
@@ -544,12 +556,22 @@ export default function ResistanceDemo(props: { compact?: boolean }) {
 								}
 							>
 								<div class={cls('browser-bar')}>
-									<span></span>
-									<span></span>
-									<span></span>
-									<strong>{previewSite()}</strong>
+									<span class={cls('browser-url')}>
+										<ShieldBan size={11} aria-hidden="true" />
+										<strong>https://{previewSite()}</strong>
+									</span>
+									<span
+										class={
+											cls('browser-badge') +
+											(activeSiteScripts().length > 0
+												? ' ' + cls('is-ace')
+												: '')
+										}
+									>
+										{m.demo_after()}
+									</span>
 								</div>
-								<div style={{ display: 'contents' }}>
+								<div class={cls('mock-viewport')}>
 									<ResistanceSiteScene
 										site={previewSite()}
 										after={true}
@@ -561,10 +583,11 @@ export default function ResistanceDemo(props: { compact?: boolean }) {
 										}
 									/>
 								</div>
-								<div class={cls('preview-caption')}>{m.demo_after()}</div>
 							</div>
 						</div>
-						<p class={cls('preview-disclaimer')}>{m.demo_preview_disclaimer()}</p>
+						{!compact() ? (
+							<p class={cls('preview-disclaimer')}>{m.demo_preview_disclaimer()}</p>
+						) : null}
 					</div>
 				</div>
 				{!compact() ? (

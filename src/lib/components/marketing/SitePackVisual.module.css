@@ -3,17 +3,22 @@
 	border: 1px solid var(--border);
 	border-radius: 6px;
 	background: var(--card);
+	box-shadow: 0 4px 16px rgb(20 29 50 / 6%);
 	container: pack-catalog / inline-size;
+}
+:global(.dark) .pack-catalog {
+	background: var(--surface-raised);
+	box-shadow: 0 8px 22px rgb(0 0 0 / 26%);
 }
 .site-pack-row {
 	display: flex;
 	width: 100%;
-	min-height: 62px;
+	min-height: 60px;
 	align-items: center;
 	gap: 12px;
 	border-bottom: 1px solid var(--border);
-	padding: 9px 14px;
-	background: var(--card);
+	padding: 10px 14px;
+	background: transparent;
 	color: var(--foreground);
 }
 .site-pack-row:last-child {
@@ -34,76 +39,59 @@
 	flex: 1;
 	min-width: 0;
 	flex-direction: column;
-	gap: 3px;
+	gap: 2px;
 }
-.identity-heading {
-	display: flex;
-	align-items: baseline;
-	gap: 9px;
-	flex-wrap: wrap;
-}
-.identity-heading strong {
+.identity strong {
 	font-family: var(--font-sans);
-	font-size: 15px;
+	font-size: 14px;
 	font-weight: 600;
 	overflow-wrap: anywhere;
-}
-.tier-label {
-	color: var(--muted-foreground);
-	font:
-		500 11px 'IBM Plex Mono',
-		monospace;
 }
 .subtitle {
 	color: var(--muted-foreground);
 	font-size: 12px;
 }
-.coverage {
+.tiers {
 	display: flex;
-	flex-direction: column;
-	align-items: flex-end;
-	gap: 4px;
-	font:
-		500 12px 'IBM Plex Mono',
-		monospace;
-	text-align: right;
-}
-.coverage-pro {
-	display: flex;
-	gap: 4px;
-	align-items: center;
-	font-size: 11px;
-}
-:global(.dark) .coverage-pro {
-	color: var(--signal);
-}
-.coverage-pro svg {
-	box-sizing: content-box;
 	flex-shrink: 0;
-	padding: 2px;
-	border-radius: 3px;
-	color: var(--ink);
-	background: var(--signal);
+	align-items: center;
+	gap: 6px;
 }
-.chevron {
-	flex: 0 0 auto;
-	color: var(--muted-foreground);
+.tier-pill,
+.tier-pill-pro {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px 8px;
+	border-radius: 4px;
+	font:
+		600 11px 'IBM Plex Mono',
+		monospace;
+}
+.tier-pill {
+	border: 1px solid var(--border);
+	background: var(--muted);
+	color: var(--foreground);
+}
+.tier-pill-pro {
+	border: 1px solid color-mix(in srgb, var(--signal-deep) 45%, var(--border));
+	background: color-mix(in srgb, var(--signal) 15%, var(--card));
+	color: var(--signal-deep);
+}
+:global(.dark) .tier-pill-pro {
+	border-color: color-mix(in srgb, var(--signal) 45%, var(--border));
+	background: color-mix(in srgb, var(--signal) 16%, var(--surface-raised));
+	color: var(--signal);
 }
 @container pack-catalog (max-width: 440px) {
 	.site-pack-row {
 		flex-wrap: wrap;
-		gap: 6px 10px;
+		gap: 8px 10px;
 	}
 	.identity {
-		flex-basis: calc(100% - 85px);
+		flex-basis: calc(100% - 48px);
 	}
-	.coverage {
-		margin-left: 44px;
-		align-items: flex-start;
-		text-align: left;
-		min-width: 0;
-	}
-	.chevron {
-		margin-left: auto;
+	.tiers {
+		margin-left: 46px;
 	}
 }

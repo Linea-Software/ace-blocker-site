@@ -1,6 +1,5 @@
 import { For } from 'solid-js';
 import {
-	ChevronRight,
 	CircleDollarSign,
 	EyeOff,
 	LockKeyhole,
@@ -28,30 +27,22 @@ export default function SitePackVisual() {
 							<Dynamic component={pack.icon} size={18} strokeWidth={1.75} />
 						</span>
 						<span class={styles.identity}>
-							<span class={styles['identity-heading']}>
-								<strong>{pack.name()}</strong>
-								{!pack.paired ? (
-									<span class={styles['tier-label']}>
-										{m.site_pack_plan_free()}
-									</span>
-								) : null}
+							<strong>{pack.name()}</strong>
+							<span class={styles.subtitle}>
+								{pack.paired
+									? m.demo_category_starter() + ' · ' + m.demo_category_extended()
+									: m.site_pack_domains_curated()}
 							</span>
+						</span>
+						<span class={styles.tiers}>
+							<span class={styles['tier-pill']}>{m.site_pack_plan_free()}</span>
 							{pack.paired ? (
-								<span class={styles.subtitle}>
-									{m.site_pack_plan_free()} · {m.demo_category_starter()}
+								<span class={styles['tier-pill-pro']}>
+									<LockKeyhole size={11} aria-hidden="true" />
+									{m.site_pack_plan_pro()}
 								</span>
 							) : null}
 						</span>
-						<span class={styles.coverage}>
-							<span>{m.site_pack_domains_curated()}</span>
-							{pack.paired ? (
-								<span class={styles['coverage-pro']}>
-									<LockKeyhole size={12} aria-hidden="true" />
-									{m.demo_category_extended()} · {m.site_pack_plan_pro()}
-								</span>
-							) : null}
-						</span>
-						<ChevronRight class={styles.chevron} size={16} aria-hidden="true" />
 					</div>
 				)}
 			</For>
