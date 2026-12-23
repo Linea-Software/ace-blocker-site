@@ -337,7 +337,7 @@ export default function Navbar(props: { isPro?: boolean }) {
 							{isPro() ? m.nav_pro_features() : m.account_get_pro()}
 							<Show when={!isPro()}>
 								<ArrowUpRight
-									class="size-3.5 text-signal-deep"
+									class={`size-3.5 ${active('/get-pro') ? 'text-ink' : 'text-signal-deep dark:text-signal'}`}
 									aria-hidden="true"
 								/>
 							</Show>

@@ -1,6 +1,6 @@
 import { For, Loading, Show, createMemo, createSignal } from 'solid-js';
 import { useLocation, useNavigate } from '@solidjs/router';
-import { Check } from '@lucide/solid';
+import { Check, Cloud, ListChecks, LockKeyhole } from '@lucide/solid';
 import Navbar from '$lib/components/Navbar';
 import MarketingFooter from '$lib/components/marketing/MarketingFooter';
 import ResistanceDemo from '$lib/components/marketing/ResistanceDemo';
@@ -174,26 +174,60 @@ export default function GetProPage() {
 					</Show>
 
 					<section class="border-b border-border bg-card py-14 sm:py-20">
-						<div class="ace-shell grid gap-12 lg:grid-cols-2">
+						<div class="ace-shell grid gap-10 lg:grid-cols-[0.78fr_1.22fr] lg:items-center">
 							<div>
-								<h2 class="font-display text-3xl font-semibold">
+								<p class="font-mono text-xs text-signal-deep dark:text-signal">
+									{m.policy_resistance_label()} · {m.plan_pro_name()}
+								</p>
+								<h2 class="mt-3 font-display text-3xl font-semibold">
 									{m.about_resistance_title()}
 								</h2>
 								<p class="mt-3 max-w-lg leading-relaxed text-muted-foreground">
 									{m.pricing_resistance_description()}
 								</p>
-								<div class="mt-7">
-									<ResistanceDemo compact />
-									<a
-										href={localizeHref('/features/resistance')}
-										class="mt-4 inline-block text-sm font-semibold underline underline-offset-4"
-									>
-										{m.feature_explore_resistance()}
-									</a>
-								</div>
+								<ul class="mt-6 divide-y divide-border border-y border-border text-sm">
+									<li class="flex items-center gap-3 py-3 font-medium">
+										<Check
+											class="size-4 shrink-0 text-signal-deep dark:text-signal"
+											aria-hidden="true"
+										/>
+										<span>{m.pro_resistance_delays()}</span>
+									</li>
+									<li class="flex items-center gap-3 py-3 font-medium">
+										<Check
+											class="size-4 shrink-0 text-signal-deep dark:text-signal"
+											aria-hidden="true"
+										/>
+										<span>{m.pro_resistance_captcha()}</span>
+									</li>
+									<li class="flex items-center gap-3 py-3 font-medium">
+										<Check
+											class="size-4 shrink-0 text-signal-deep dark:text-signal"
+											aria-hidden="true"
+										/>
+										<span>{m.pricing_resistance_lock()}</span>
+									</li>
+								</ul>
+								<a
+									href={localizeHref('/features/resistance')}
+									class="mt-5 inline-block text-sm font-semibold underline underline-offset-4"
+								>
+									{m.feature_explore_resistance()}
+								</a>
 							</div>
 							<div>
-								<h2 class="font-display text-3xl font-semibold">
+								<ResistanceDemo compact />
+							</div>
+						</div>
+					</section>
+
+					<section class="border-b border-border bg-background py-14 sm:py-20">
+						<div class="ace-shell grid gap-12 lg:grid-cols-2 lg:items-start">
+							<div class="flex flex-col">
+								<p class="font-mono text-xs text-muted-foreground">
+									{m.site_pack_scope()}
+								</p>
+								<h2 class="mt-3 font-display text-3xl font-semibold">
 									{m.about_packs_title()}
 								</h2>
 								<p class="mt-3 max-w-lg leading-relaxed text-muted-foreground">
@@ -207,6 +241,73 @@ export default function GetProPage() {
 									>
 										{m.feature_explore_blocks()}
 									</a>
+								</div>
+							</div>
+							<div class="flex flex-col">
+								<p class="font-mono text-xs text-signal-deep dark:text-signal">
+									{m.pro_infra_kicker()}
+								</p>
+								<h2 class="mt-3 font-display text-3xl font-semibold">
+									{m.pro_infra_title()}
+								</h2>
+								<p class="mt-3 max-w-lg leading-relaxed text-muted-foreground">
+									{m.pro_infra_description()}
+								</p>
+								<div class="mt-7 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+									<div class="flex items-start gap-4 p-5">
+										<div class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-control text-foreground">
+											<ListChecks class="size-4" aria-hidden="true" />
+										</div>
+										<div class="min-w-0 flex-1">
+											<div class="flex items-center justify-between gap-2">
+												<h3 class="font-display text-base font-semibold">
+													{m.pro_infra_custom_lists_title()}
+												</h3>
+												<span class="rounded border border-signal-deep/45 bg-signal/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-signal-deep dark:border-signal/40 dark:text-signal">
+													{m.plan_pro_name()}
+												</span>
+											</div>
+											<p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+												{m.pro_infra_custom_lists_body()}
+											</p>
+										</div>
+									</div>
+									<div class="flex items-start gap-4 p-5">
+										<div class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-control text-foreground">
+											<Cloud class="size-4" aria-hidden="true" />
+										</div>
+										<div class="min-w-0 flex-1">
+											<div class="flex items-center justify-between gap-2">
+												<h3 class="font-display text-base font-semibold">
+													{m.pro_infra_backup_title()}
+												</h3>
+												<span class="rounded border border-signal-deep/45 bg-signal/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-signal-deep dark:border-signal/40 dark:text-signal">
+													{m.plan_pro_name()}
+												</span>
+											</div>
+											<p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+												{m.pro_infra_backup_body()}
+											</p>
+										</div>
+									</div>
+									<div class="flex items-start gap-4 p-5">
+										<div class="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-control text-foreground">
+											<LockKeyhole class="size-4" aria-hidden="true" />
+										</div>
+										<div class="min-w-0 flex-1">
+											<div class="flex items-center justify-between gap-2">
+												<h3 class="font-display text-base font-semibold">
+													{m.pricing_resistance_lock()}
+												</h3>
+												<span class="rounded border border-signal-deep/45 bg-signal/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-signal-deep dark:border-signal/40 dark:text-signal">
+													{m.plan_pro_name()}
+												</span>
+											</div>
+											<p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+												{m.pro_infra_lock_body()}
+											</p>
+										</div>
+									</div>
 								</div>
 							</div>
 						</div>
