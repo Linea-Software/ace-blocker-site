@@ -1,8 +1,18 @@
 # Ace Blocker Site: UI Identity
 
-Status: **Experimental Midnight & Porcelain design target** for the public website.
+Status: **Active Midnight & Porcelain design baseline** for the public website — open to unbiased UI/UX review and radical redesigns when they improve clarity, usability, conversion, or visual craft.
 This guide applies to new and redesigned marketing and account UI in `ace-blocker-site`.
 The website and desktop app share one brand identity. The website can use a more expressive presentation.
+
+> **Unbiased review & redesign mandate:** Treat the palette, typography, layouts,
+> and component recipes below as the **current starting baseline**, not
+> immutable dogma. When reviewing a page, evaluate rendered screenshots with
+> fresh eyes (as a first-time visitor), call out structural UX or visual flaws
+> honestly, and do not shy away from bold or radical redesigns when incremental
+> tweaks only polish a weak composition. Keep hard constraints intact (security,
+> auth/billing integrity, SEO, Paraglide i18n, accessibility, SolidJS 2.0 rules,
+> and local-only marketing demos). Ask the user before discarding core brand
+> identity completely or changing product-level behavior.
 
 ## 1. Relationship to the Desktop App
 

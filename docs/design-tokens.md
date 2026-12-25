@@ -1,12 +1,10 @@
 # Ace Blocker: Design Tokens and UI Consistency
 
-Status: Token audit and consolidation plan.
-The system uses Tailwind CSS v4 and shadcn-svelte.
-This document records the tokens, code that does not use them, and required migration decisions.
+Status: **Historical / superseded** (legacy SvelteKit + `shadcn-svelte` token audit).
+For the current SolidJS 2.0 visual baseline and unbiased UI/UX review mandate, see [`ui-identity.md`](ui-identity.md) and `src/routes/layout.css`.
 
-> Protect the approved visual identity.
-> Do not change the values without founder approval.
-> Verify all color migrations in a browser or screenshots. Do not infer visual results from source code.
+> Historical reference only — do **not** treat the values or migration notes below as a lock against redesign.
+> Review rendered pages without status-quo bias and verify all visual changes in light and dark mode screenshots.
 
 ## 1. Token System
 
