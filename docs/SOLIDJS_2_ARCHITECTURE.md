@@ -1,6 +1,6 @@
 # Ace Blocker Site — SolidJS 2.0 architecture
 
-Status: SolidJS 2 implementation on `solidjs-porting` (24 November 2026). Legacy Svelte source and tooling have been removed. Production deployment is a separate operation; the verification matrix below documents the required gates.
+Status: SolidJS 2 SSR architecture. Legacy Svelte source and tooling have been removed. Production deployment is a separate operation; the verification matrix below documents the required gates.
 
 ## 1. Sources of truth and scope
 
@@ -122,7 +122,7 @@ At minimum, after the application and dependency port is complete:
 3. **Auth/security:** Signed-out and wrong-role requests must be rejected by **server** routes/functions, not just UI. Check cross-account access, 2FA, email verification, API keys, request/response CSRF/origin behavior, logs without credentials, device link single-use/expiration/rate limits and page-data serialization.
 4. **Billing:** Verify test-mode checkout, country/currency from trusted proxy, post-checkout retry cap, cancellation/renewal and **signed** webhook dedupe/stale delivery with `bun scripts/test-dodo-webhooks.ts` (requires running dev server/DB). Do not test production card charges.
 5. **Distribution:** Verify digest-checked site-pack sync, release staging/publish/withdraw, unsigned dev-only mode, validated Linux companion, signed updater feed default off and backup encryption/storage contract.
-6. **Visual/E2E:** Run `bun run test:e2e` (disposable local PostgreSQL, HTTPS proxy, generated keys, isolated provider fixtures and real production bundle) and focused Playwright suites; compare light/dark and mobile/desktop screenshots for UI/UX parity, keyboard focus, theme on first paint, reduced motion and no overflow/console errors. Replace legacy Svelte component specs with Solid 2 browser tests before retiring them.
+6. **Visual/E2E:** Run `bun run test:e2e` (disposable local PostgreSQL, HTTPS proxy, generated keys, isolated provider fixtures and real production bundle) and focused Playwright suites; review light/dark and mobile/desktop screenshots for visual quality, UX clarity, keyboard focus, theme on first paint, reduced motion and no overflow/console errors.
 7. **Deployment:** Build and smoke-test the actual Node-compatible Bun entry from `dist/server/node.js` behind the intended proxy with `dist/client` assets, local URLs, SSR on hard refresh, API/webhook delivery and actual production env validation. Then run `bun run seo:audit` for deployed pages.
 
 **Current verification status:** This guide was authored from inspected source/configuration and official documentation during an in-progress multi-agent port. It contains **required checks**, not assertions that those checks succeeded. Revisit this document after the implementation stabilizes and record passing evidence separately.

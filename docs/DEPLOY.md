@@ -1,6 +1,6 @@
 # Production deployment (SolidJS 2.0 SSR)
 
-> **Port in progress:** This guide describes the intended application-owned deployment for branch `solidjs-porting`; it is **not** evidence of a passing production build, a smoke-tested port, or a migrated VPS. Complete the verification gates in [SOLIDJS_2_ARCHITECTURE.md](SOLIDJS_2_ARCHITECTURE.md) before any rollout.
+> Complete the verification gates in [SOLIDJS_2_ARCHITECTURE.md](SOLIDJS_2_ARCHITECTURE.md) before any production rollout.
 
 VPS provisioning, host configuration, and production update procedures are maintained in the private **Linea-Software/ace-infra** repository.
 

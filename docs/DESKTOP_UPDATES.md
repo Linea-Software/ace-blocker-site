@@ -193,7 +193,7 @@ GitHub Actions claims.
    normal ingest. Only a protected operator can approve publication.
 
 Unlike the legacy `POST /api/v1/releases/ingest/installer`, the signed route
-must **not** transfer large MSI files through SvelteKit/Bun or call
+must **not** transfer large MSI files through Bun/SSR or call
 `file.arrayBuffer()`. Existing CI jobs can use the legacy route for legacy
 candidates until migration.
 The website still has a 100 MiB in-memory installer uploader. Never use it
@@ -208,7 +208,7 @@ artifact, a withdrawn signed release, a missing Linux companion, a legacy build,
 or a platform linked to a signed Windows release.
 
 **Local development:** Allow manual Windows x64 MSI and Linux x64 tar.gz uploads
-only in a SvelteKit development build with `NODE_ENV=development` and a
+only in a local development build with `NODE_ENV=development` and a
 **local PostgreSQL database**.
 Before upload, validate the installer's structure and format.
 Mark a row downloadable only when `artifact_validated_at` is set.
