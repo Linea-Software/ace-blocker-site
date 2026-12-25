@@ -2,7 +2,7 @@ import { dodoPayments } from './auth';
 import { db } from './db';
 import { user, proStatus } from './db/schema';
 import { eq } from 'drizzle-orm';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import { LRUCache } from 'lru-cache';
 import { createLogger } from './logger';
 

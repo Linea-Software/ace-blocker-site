@@ -2,7 +2,7 @@ import { Elysia, t } from 'elysia';
 import { auth, dodoPayments } from '$lib/server/auth';
 import { db } from '$lib/server/db';
 import { proStatus, user } from '$lib/server/db/schema';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import { createLogger } from '$lib/server/logger';
 
 const log = createLogger('api:admin:users');

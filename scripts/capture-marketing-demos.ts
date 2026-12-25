@@ -3,8 +3,7 @@
  * Start the Ace site dev server, then: bun scripts/capture-marketing-demos.ts
  * Output remains local in the ignored test-results/marketing-demos directory.
  */
-import { chromium, type Page } from 'playwright';
-import { expect } from '@playwright/test';
+import { chromium, expect, type Page } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 
 const origin = process.env.MARKETING_VISUAL_ORIGIN ?? 'http://localhost:5173';

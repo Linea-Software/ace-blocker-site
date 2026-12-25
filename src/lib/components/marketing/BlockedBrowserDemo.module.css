@@ -18,7 +18,7 @@
 .browser-scene h3 {
 	margin: 4px 0 0;
 	font:
-		600 21px/1.15 'IBM Plex Sans Condensed',
+		600 21px/1.15 var(--font-sans),
 		sans-serif;
 }
 .back-to-rule {
@@ -183,14 +183,14 @@
 .response strong {
 	display: block;
 	font:
-		600 55px/1 'IBM Plex Sans Condensed',
+		600 55px/1 var(--font-sans),
 		sans-serif;
 	letter-spacing: -0.04em;
 }
 .response h4 {
 	margin: 8px 0;
 	font:
-		600 22px 'IBM Plex Sans Condensed',
+		600 22px var(--font-sans),
 		sans-serif;
 }
 .response p {

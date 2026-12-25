@@ -4,7 +4,7 @@ import { aceBlockerInstaller } from '$lib/server/db/schema';
 import { desc, eq, sql } from 'drizzle-orm';
 import { uploadInstaller, deleteInstaller, CDNErrorType } from '$lib/server/cdn';
 import { invalidateInstallerCache } from '$lib/server/cache';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import { createLogger } from '$lib/server/logger';
 import { validateInstallerArtifact } from '$lib/server/installer-artifact-validation';
 import { supportedInstallerTarget } from '$lib/installer-release-policy';

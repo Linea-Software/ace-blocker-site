@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { parse } from 'dotenv';
-import { configureDevelopmentAdminEnv } from '../../../../scripts/dev-admin-setup';
+import {
+	configureDevelopmentAdminEnv,
+	parseEnvContent as parse
+} from '../../../../scripts/dev-admin-setup';
 
 const local = 'DATABASE_URL="postgresql://postgres:secret@localhost:5432/aceblocker"\n';
 

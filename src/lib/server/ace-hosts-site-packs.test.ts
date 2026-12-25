@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 
 vi.mock('$lib/server/runtime-env', () => ({
 	env: {

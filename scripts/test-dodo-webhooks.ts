@@ -12,7 +12,6 @@
  * DATABASE_URL. Uses the seeder's dev user delivered+user1@resend.dev and its active
  * test-mode subscription (sub_0Nh5UEeRJdJYMY3jNz54E in this environment).
  */
-import 'dotenv/config';
 import crypto from 'node:crypto';
 import postgres from 'postgres';
 

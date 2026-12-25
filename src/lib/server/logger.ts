@@ -4,7 +4,7 @@ import pino from 'pino';
 const require = createRequire(import.meta.url);
 
 // Use process.env so Better Auth CLI (`auth generate`) can resolve this
-// without needing SvelteKit's $app/environment alias.
+// without needing Vite's runtime environment helpers.
 const isDev = process.env.NODE_ENV !== 'production';
 
 /**

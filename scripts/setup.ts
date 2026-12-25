@@ -1,5 +1,5 @@
 import { $ } from 'bun';
-import { join } from 'path';
+import { join } from 'node:path';
 import { configureDevelopmentAdminEnv } from './dev-admin-setup';
 import {
 	defaultEntitlementKeyDirectory,

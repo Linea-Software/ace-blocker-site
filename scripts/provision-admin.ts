@@ -1,6 +1,5 @@
 #!/usr/bin/env bun
 
-import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { betterAuth } from 'better-auth';
@@ -32,8 +31,8 @@ function formatError(error: unknown): string {
 }
 
 // Keep this provisioning instance deliberately minimal. Importing the app's
-// full auth.ts pulls in SvelteKit-only virtual modules such as $env/static/private,
-// which plain `bun scripts/provision-admin.ts` cannot resolve on the VPS.
+// full auth.ts pulls in app-only modules and side effects that plain
+// `bun scripts/provision-admin.ts` does not need on the VPS.
 // Better Auth still owns password hashing and credential-account creation here.
 const provisioningAuth = betterAuth({
 	database: drizzleAdapter(db, { provider: 'pg', schema }),

@@ -15,7 +15,7 @@ export default function Page(props: { isPro?: boolean }) {
 					</h1>
 					<p class="mb-12 text-muted-foreground">{m.legal_last_updated()}</p>
 
-					<div class="prose prose-neutral dark:prose-invert max-w-none space-y-8">
+					<div class="max-w-none space-y-8">
 						<section>
 							<h2 class="mb-3 font-display text-2xl font-semibold">
 								{m.terms_s1_title()}

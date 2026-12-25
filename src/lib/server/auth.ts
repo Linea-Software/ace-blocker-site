@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { betterAuth } from 'better-auth';
 import { admin, openAPI, twoFactor, emailOTP } from 'better-auth/plugins';
 import { apiKey } from '@better-auth/api-key';

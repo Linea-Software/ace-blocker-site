@@ -11,7 +11,7 @@ import {
 	MAX_ARTIFACT_SIZE
 } from '$lib/server/cdn';
 import { invalidateResistanceCache } from '$lib/server/cache';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import { createLogger } from '$lib/server/logger';
 import {
 	getBoredomEngineImportStatus,

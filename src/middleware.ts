@@ -7,7 +7,7 @@ import { app } from '$lib/server/api/app';
 import { db } from '$lib/server/db';
 import { siteVisits } from '$lib/server/db/schema';
 import { logger } from '$lib/server/logger';
-import { v7 as uuidv7 } from 'uuid';
+import { randomUUIDv7 } from '$lib/server/uuid';
 import { basePath, isIndexablePage, localeFromPath, localizedPath } from '$lib/seo';
 
 import { auth } from '$lib/server/auth';
@@ -101,7 +101,7 @@ const siteMiddleware: StartMiddleware = async (event, next) => {
 		void db
 			.insert(siteVisits)
 			.values({
-				id: uuidv7(),
+				id: randomUUIDv7(),
 				path: pathname,
 				referrer: safeReferrer(event.request.headers.get('referer'))
 			})

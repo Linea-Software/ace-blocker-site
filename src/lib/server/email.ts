@@ -1,4 +1,3 @@
-import 'dotenv/config';
 import { Resend } from 'resend';
 import type { Locale } from './messages';
 import { env } from '$lib/server/runtime-env';
@@ -218,7 +217,7 @@ ${emailHead}
   <td class="email-document-cell" style="padding:34px 36px; text-align:left;">
     <div style="margin:0 0 24px 0;">${logoHtml(locale)}</div>
     <div class="email-divider" style="border-top:1px solid #D7D2C7; margin:0 0 26px 0;"></div>
-    <h1 class="email-heading" style="margin:0 0 14px 0; font-family:'IBM Plex Sans Condensed','Arial Narrow',Arial,sans-serif; font-size:31px; line-height:35px; font-weight:600; letter-spacing:-0.01em; color:#10100E;">
+    <h1 class="email-heading" style="margin:0 0 14px 0; font-family:'Plus Jakarta Sans','IBM Plex Sans','Arial Narrow',Arial,sans-serif; font-size:31px; line-height:35px; font-weight:600; letter-spacing:-0.01em; color:#10100E;">
       ${escapeHtml(heading)}
     </h1>
     ${mainContent}

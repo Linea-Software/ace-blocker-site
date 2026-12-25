@@ -12,7 +12,7 @@
  * release pages. The 2FA helpers mirror Better Auth internals; if a Better
  * Auth upgrade changes the secret format, update decrypt2faSecret/totp.
  */
-import { chromium } from 'playwright';
+import { chromium } from '@playwright/test';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';

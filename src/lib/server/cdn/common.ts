@@ -1,5 +1,5 @@
 import { env } from '$lib/server/runtime-env';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import { getCdnEnvironmentPrefix } from './environment';
 import { createLogger } from '$lib/server/logger';
 import { isProduction } from '$lib/env';

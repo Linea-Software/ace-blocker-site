@@ -1,9 +1,42 @@
-import { parse } from 'dotenv';
 import {
 	assertLocalDevelopmentDatabase,
 	DEFAULT_DEVELOPMENT_ADMIN,
 	resolveDevelopmentAdmin
 } from '../src/lib/server/config/dev-admin';
+
+/**
+ * Minimal `.env` parser for in-memory setup and tests without relying on `dotenv`.
+ */
+export function parseEnvContent(content: string): Record<string, string> {
+	const result: Record<string, string> = {};
+	for (const rawLine of content.split(/\r?\n/)) {
+		const line = rawLine.trim();
+		if (!line || line.startsWith('#')) continue;
+		const match = line.match(/^(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/);
+		if (!match) continue;
+		const key = match[1];
+		let value = match[2].trim();
+		if (
+			(value.startsWith('"') && value.endsWith('"') && value.length >= 2) ||
+			(value.startsWith("'") && value.endsWith("'") && value.length >= 2)
+		) {
+			const quote = value[0];
+			value = value.slice(1, -1);
+			if (quote === '"') {
+				value = value
+					.replace(/\\n/g, '\n')
+					.replace(/\\r/g, '\r')
+					.replace(/\\"/g, '"')
+					.replace(/\\\\/g, '\\');
+			}
+		} else {
+			const commentIndex = value.search(/\s+#/);
+			if (commentIndex !== -1) value = value.slice(0, commentIndex).trim();
+		}
+		result[key] = value;
+	}
+	return result;
+}
 
 /**
  * Prepare local development admin credentials without overwriting any
@@ -14,7 +47,7 @@ export function configureDevelopmentAdminEnv(content: string): {
 	changed: boolean;
 	email: string;
 } {
-	const environment = parse(content);
+	const environment = parseEnvContent(content);
 	assertLocalDevelopmentDatabase(environment);
 	const { email } = resolveDevelopmentAdmin(environment);
 	const newline = content.includes('\r\n') ? '\r\n' : '\n';

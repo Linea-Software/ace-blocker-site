@@ -4,7 +4,7 @@ import { auth } from '$lib/server/auth';
 import { db } from '$lib/server/db';
 import { backups } from '$lib/server/db/schema';
 import { isUserPro } from '$lib/server/pro';
-import { v7 as uuidv7 } from 'uuid';
+import { randomUUIDv7 } from '$lib/server/uuid';
 import {
 	encryptUserBackup,
 	decryptUserBackup,
@@ -107,7 +107,7 @@ export const backupsRouter = new Elysia({ prefix: '/backups' })
 					.where(eq(backups.userId, user.id))
 					.limit(1);
 				if (existing) decryptUserBackup(existing, user.id);
-				const id = uuidv7();
+				const id = randomUUIDv7();
 				const encrypted = encryptUserBackup({ id, userId: user.id }, body);
 				await db
 					.insert(backups)

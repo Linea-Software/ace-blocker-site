@@ -1,6 +1,6 @@
 import { Elysia, t } from 'elysia';
 import { and, eq } from 'drizzle-orm';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import { getLatestInstaller, getLatestResistanceScript, getLatestSitePacks } from '../../cache';
 import { createLogger } from '$lib/server/logger';
 import { db } from '$lib/server/db';

@@ -1,6 +1,6 @@
 import { err, ok, type Result } from '$lib/result';
 import { env } from '$lib/server/runtime-env';
-import crypto from 'crypto';
+import crypto from 'node:crypto';
 import { db } from '$lib/server/db';
 import { sitePack, resistanceModeScripts, aceBlockerInstaller } from '$lib/server/db/schema';
 import {
