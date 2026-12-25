@@ -2,13 +2,11 @@
 
 SolidJS 2.0 (SSR) marketing website, account portal, subscription checkout and API for Ace Blocker.
 
-> **SolidJS 2 migration:** The website uses SolidJS 2 with Vite start mode. Legacy Svelte source, routing, tooling and browser tests have been removed. See the architecture document for verification scope and remaining deployment checks.
-
 ## Architecture
 
 The website runs on **Bun + Vite 8** using **SolidJS 2.0** and `@solidjs/vite-plugin` start mode with SSR, server functions and a Node-compatible Bun production handler. `filesystem-routing` powers pages and selected HTTP handlers. `src/middleware.ts` delegates `/api/*` (except native device-link handlers) to **Elysia**; `/api/auth/*` is served by **Better Auth** through Elysia. PostgreSQL/Drizzle, Paraglide, DodoPayments and BunnyCDN provide persistence, localization, billing and distribution.
 
-**Read [docs/SOLIDJS_2_ARCHITECTURE.md](docs/SOLIDJS_2_ARCHITECTURE.md)** for request routing, SSR/hydration, server/client boundaries, auth/payments, security invariants, testing and deployment. [AGENTS.md](AGENTS.md) documents product behavior and mandatory conventions; [docs/ui-identity.md](docs/ui-identity.md) defines the visual system. Start new components as Solid `.tsx` with `@lucide/solid`, not Svelte components or SvelteKit `+page` files.
+**Read [docs/SOLIDJS_2_ARCHITECTURE.md](docs/SOLIDJS_2_ARCHITECTURE.md)** for request routing, SSR/hydration, server/client boundaries, auth/payments, security invariants, testing and deployment. [AGENTS.md](AGENTS.md) documents product behavior and mandatory conventions; [docs/ui-identity.md](docs/ui-identity.md) defines the visual system (as an open baseline). New components are Solid `.tsx` with `@lucide/solid`.
 
 ## Local development
 
@@ -85,7 +83,7 @@ BunnyCDN storage credentials must be configured on the website.
 
 ## Verification
 
-The current package scripts use Paraglide compilation and `tsc --noEmit` (not `svelte-check` or `svelte-kit sync`). Run after the code migration is complete:
+Package scripts use Paraglide compilation and `tsc --noEmit`:
 
 ```sh
 bun run check
