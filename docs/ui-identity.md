@@ -44,9 +44,9 @@ For new marketing pages and visible marketing redesigns:
 2. Use `frontend-design`.
 3. Use `design-taste-frontend`.
 4. Use `ui-ux-pro-max`.
-5. For Solid 2 `.tsx` implementation, read installed `.agents/skills/solid-2.0/SKILL.md`, `solidjs-v2` and `reactivity-diagnostics` as applicable; consult the official [Solid 2 documentation](https://docs.solidjs.com/llms-full.txt). Do not reuse old Svelte skills or Svelte MCP workflows.
+5. For Solid 2 `.tsx` implementation, read installed `.agents/skills/solid-2.0/SKILL.md`, `solidjs-v2` and `reactivity-diagnostics` as applicable; consult the official [Solid 2 documentation](https://docs.solidjs.com/llms-full.txt).
 6. Use `web-design-guidelines` for the final review when available; do not claim a skill is installed unless it is present in `.agents/skills/`.
-7. Check real screenshots in light and dark modes, on desktop and mobile, and compare with the Svelte reference where necessary.
+7. Check real screenshots in light and dark modes, on desktop and mobile.
 
 For account and admin UI, prioritize `frontend-design` and `ui-ux-pro-max`.
 Do not let `design-taste-frontend` override the needs of dense product UI.
@@ -178,15 +178,14 @@ On mobile, show one readable Before/After panel at a time.
 
 ## 10. Solid 2 UI primitives
 
-Use the migrated/project-owned Solid `.tsx` primitives under `src/lib/components/ui/` for common controls and forms. They are implementation tools, not the brand identity. The older shadcn-svelte and Bits UI components belong to the Svelte reference implementation and must not be introduced into new Solid UI.
+Use the project-owned Solid `.tsx` primitives under `src/lib/components/ui/` for common controls and forms. They are implementation tools, not the brand identity.
 
 For important new UI components:
 
 - Use Ace-specific structure, styling and actual product semantics.
 - Check accessible Solid-compatible headless patterns if custom behavior is needed; verify APIs against Solid 2, not Solid 1 or React.
-- Do not keep default shadcn visual styles without review.
 - Do not let a component library determine information structure.
-- Preserve visual/keyboard behavior and SSR/hydration consistency while porting; framework changes must not silently redesign the interface.
+- Preserve keyboard behavior and SSR/hydration consistency while iterating on layout or visual design.
 
 ## 11. Accessibility and Verification
 
