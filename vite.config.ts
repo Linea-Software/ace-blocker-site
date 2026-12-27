@@ -17,6 +17,11 @@ function requireDevelopmentEnvironment(): Plugin {
 			if (process.env.VITEST) return;
 			const loaded = loadEnv(server.config.mode, server.config.envDir, '');
 			assertDevelopmentEnvironment({ ...process.env, ...loaded });
+			for (const [key, value] of Object.entries(loaded)) {
+				if (process.env[key] === undefined) {
+					process.env[key] = value;
+				}
+			}
 		}
 	};
 }
