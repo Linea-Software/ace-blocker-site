@@ -57,8 +57,8 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
-		"@better-auth/api-key": "^1.7.31",
-		"@better-auth/core": "^1.7.31",
+		"@better-auth/api-key": "^1.7.32",
+		"@better-auth/core": "^1.7.32",
 		"@dodopayments/better-auth": "^1.7.0",
 		"@elysiajs/eden": "^1.4.9",
 		"@elysiajs/openapi": "^1.4.17",
@@ -66,7 +66,7 @@
 		"@solidjs/meta": "^2.0.0",
 		"@solidjs/router": "^2.0.1",
 		"@solidjs/web": "^2.0.6",
-		"better-auth": "^1.7.31",
+		"better-auth": "^1.7.32",
 		"dodopayments": "^2.68.0",
 		"dodopayments-checkout": "^2.3.0",
 		"drizzle-orm": "^0.45.4",
