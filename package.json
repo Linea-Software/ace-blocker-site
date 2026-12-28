@@ -34,7 +34,7 @@
 		"@better-auth/utils": "^0.5.3",
 		"@fontsource-variable/plus-jakarta-sans": "^5.3.1",
 		"@fontsource/ibm-plex-mono": "^5.3.2",
-		"@inlang/paraglide-js": "^2.29.3",
+		"@inlang/paraglide-js": "^3.5.1",
 		"@noble/ciphers": "^2.5.0",
 		"@playwright/test": "^1.66.1",
 		"@solidjs/babel-plugin": "^2.0.5",
