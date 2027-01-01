@@ -15,7 +15,7 @@ describe('development startup environment', () => {
 	it('lists every missing or blank variable in a recognizable startup error', () => {
 		const environment = configuredEnvironment();
 		delete environment.RESEND_API_KEY;
-		environment.BUNNY_STORAGE_ACCESS_KEY = '   ';
+		environment.R2_SECRET_ACCESS_KEY = '   ';
 		expect(() => assertDevelopmentEnvironment(environment)).toThrow(
 			/\[ACE ENV ERROR\] Development startup aborted/
 		);
@@ -25,7 +25,7 @@ describe('development startup environment', () => {
 		} catch (error) {
 			const message = (error as Error).message;
 			expect(message).toContain('RESEND_API_KEY');
-			expect(message).toContain('BUNNY_STORAGE_ACCESS_KEY');
+			expect(message).toContain('R2_SECRET_ACCESS_KEY');
 			expect(message).not.toContain('configured-DATABASE_URL');
 			expect(message).toContain('restart the server');
 		}
@@ -39,10 +39,11 @@ describe('development startup environment', () => {
 			'DODO_PAYMENTS_API_KEY',
 			'DODO_PAYMENTS_WEBHOOK_SECRET',
 			'RESEND_API_KEY',
-			'BUNNY_URL_TOKEN_AUTH_KEY',
-			'BUNNY_STORAGE_ZONE',
-			'BUNNY_CDN_BASE_URL',
-			'BUNNY_STORAGE_ACCESS_KEY'
+			'R2_ACCOUNT_ID',
+			'R2_ACCESS_KEY_ID',
+			'R2_SECRET_ACCESS_KEY',
+			'R2_BUCKET_NAME',
+			'R2_PUBLIC_BASE_URL'
 		]) {
 			expect(requiredRuntimeEnvironmentKeys).toContain(key);
 			const environment = configuredEnvironment();

@@ -139,10 +139,11 @@ try {
 			.subarray(-32)
 			.toString('base64'),
 		RESEND_API_KEY: 're_fixture',
-		BUNNY_URL_TOKEN_AUTH_KEY: 'fixture',
-		BUNNY_STORAGE_ZONE: 'fixture',
-		BUNNY_CDN_BASE_URL: 'cdn.fixture.invalid',
-		BUNNY_STORAGE_ACCESS_KEY: 'fixture',
+		R2_ACCOUNT_ID: 'fixture-account',
+		R2_ACCESS_KEY_ID: 'fixture-access-key',
+		R2_SECRET_ACCESS_KEY: 'fixture-secret-key',
+		R2_BUCKET_NAME: 'fixture-bucket',
+		R2_PUBLIC_BASE_URL: 'cdn.fixture.invalid',
 		PORT: String(backendPort),
 		HOST: '127.0.0.1',
 		ACE_E2E_BASE_URL: origin

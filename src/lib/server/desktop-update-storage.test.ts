@@ -3,7 +3,9 @@ import { createHash } from 'node:crypto';
 
 vi.mock('$lib/server/cdn/common', () => ({
 	installersBasePath: new URL('https://cdn.example.test/ace-blocker-installer/'),
-	installersUploadBase: new URL('https://storage.bunnycdn.com/public-zone/ace-blocker-installer/')
+	installersUploadBase: new URL(
+		'https://test-account.r2.cloudflarestorage.com/public-bucket/ace-blocker-installer/'
+	)
 }));
 import { promoteDesktopObject, verifyStoredObject } from './desktop-update-storage';
 
@@ -14,20 +16,26 @@ contents.writeUInt16LE(9, 30);
 const digest = createHash('sha256').update(contents).digest('hex');
 const version = '1.10.0';
 const previous = {
-	ACE_DESKTOP_STAGING_ZONE: process.env.ACE_DESKTOP_STAGING_ZONE,
-	ACE_DESKTOP_STAGING_ACCESS_KEY: process.env.ACE_DESKTOP_STAGING_ACCESS_KEY,
-	BUNNY_STORAGE_ACCESS_KEY: process.env.BUNNY_STORAGE_ACCESS_KEY,
-	BUNNY_STORAGE_ZONE: process.env.BUNNY_STORAGE_ZONE,
-	BUNNY_CDN_BASE_URL: process.env.BUNNY_CDN_BASE_URL
+	R2_ACCOUNT_ID: process.env.R2_ACCOUNT_ID,
+	R2_STAGING_BUCKET_NAME: process.env.R2_STAGING_BUCKET_NAME,
+	R2_STAGING_ACCESS_KEY_ID: process.env.R2_STAGING_ACCESS_KEY_ID,
+	R2_STAGING_SECRET_ACCESS_KEY: process.env.R2_STAGING_SECRET_ACCESS_KEY,
+	R2_BUCKET_NAME: process.env.R2_BUCKET_NAME,
+	R2_ACCESS_KEY_ID: process.env.R2_ACCESS_KEY_ID,
+	R2_SECRET_ACCESS_KEY: process.env.R2_SECRET_ACCESS_KEY,
+	R2_PUBLIC_BASE_URL: process.env.R2_PUBLIC_BASE_URL
 };
 
-describe('Bunny desktop release object verification and promotion', () => {
+describe('Cloudflare R2 desktop release object verification and promotion', () => {
 	beforeEach(() => {
-		process.env.ACE_DESKTOP_STAGING_ZONE = 'private-zone';
-		process.env.ACE_DESKTOP_STAGING_ACCESS_KEY = 'test-stage-key';
-		process.env.BUNNY_STORAGE_ZONE = 'public-zone';
-		process.env.BUNNY_STORAGE_ACCESS_KEY = 'test-public-key';
-		process.env.BUNNY_CDN_BASE_URL = 'cdn.example.test';
+		process.env.R2_ACCOUNT_ID = 'test-account';
+		process.env.R2_STAGING_BUCKET_NAME = 'private-bucket';
+		process.env.R2_STAGING_ACCESS_KEY_ID = 'test-stage-key-id';
+		process.env.R2_STAGING_SECRET_ACCESS_KEY = 'test-stage-secret';
+		process.env.R2_BUCKET_NAME = 'public-bucket';
+		process.env.R2_ACCESS_KEY_ID = 'test-public-key-id';
+		process.env.R2_SECRET_ACCESS_KEY = 'test-public-secret';
+		process.env.R2_PUBLIC_BASE_URL = 'cdn.example.test';
 	});
 	afterEach(() => {
 		vi.unstubAllGlobals();
@@ -37,11 +45,13 @@ describe('Bunny desktop release object verification and promotion', () => {
 		}
 	});
 
-	it('streams and hashes private storage without a large ArrayBuffer or CDN token', async () => {
+	it('streams and hashes private R2 staging storage with SigV4 and staging credentials', async () => {
 		const get = vi.fn(async (url: URL, init: RequestInit) => {
-			expect(url.origin).toBe('https://storage.bunnycdn.com');
-			expect(url.pathname).toContain('/private-zone/desktop-updates/1.10.0/');
-			expect(init.headers).toEqual({ AccessKey: 'test-stage-key' });
+			expect(url.origin).toBe('https://test-account.r2.cloudflarestorage.com');
+			expect(url.pathname).toContain('/private-bucket/desktop-updates/1.10.0/');
+			const headers = new Headers(init.headers);
+			expect(headers.get('Authorization')).toContain('Credential=test-stage-key-id/');
+			expect(headers.get('x-amz-date')).toMatch(/^\d{8}T\d{6}Z$/);
 			return new Response(contents);
 		});
 		vi.stubGlobal('fetch', get);
@@ -49,7 +59,7 @@ describe('Bunny desktop release object verification and promotion', () => {
 		expect(get).toHaveBeenCalledTimes(1);
 	});
 
-	it('rejects truncated, tampered, non-MSI, unavailable and wrong-credential staging', async () => {
+	it('rejects truncated, tampered, non-MSI, unavailable, and colliding bucket staging', async () => {
 		vi.stubGlobal(
 			'fetch',
 			vi.fn(async () => new Response(Buffer.alloc(contents.length)))
@@ -71,23 +81,28 @@ describe('Bunny desktop release object verification and promotion', () => {
 		await expect(
 			verifyStoredObject('staging', version, digest, contents.length)
 		).rejects.toThrow(/storage returned an error/i);
-		process.env.ACE_DESKTOP_STAGING_ZONE = 'public-zone';
+		process.env.R2_STAGING_BUCKET_NAME = 'public-bucket';
 		await expect(
 			verifyStoredObject('staging', version, digest, contents.length)
 		).rejects.toThrow(/separate private/);
+		delete process.env.R2_STAGING_SECRET_ACCESS_KEY;
+		await expect(
+			verifyStoredObject('staging', version, digest, contents.length)
+		).rejects.toThrow(/not configured/);
 	});
 
 	it('copies private staging only once during approval and revalidates public bytes', async () => {
 		const calls: string[] = [];
 		vi.stubGlobal(
 			'fetch',
-			vi.fn(async (url: URL, init: RequestInit) => {
+			vi.fn(async (url: URL | string, init: RequestInit) => {
+				const parsed = typeof url === 'string' ? new URL(url) : url;
 				calls.push(init.method ?? 'GET');
-				const pathname = url.pathname;
+				const pathname = parsed.pathname;
 				if (init.method === 'HEAD') {
-					if (url.hostname === 'storage.bunnycdn.com')
+					if (parsed.hostname === 'test-account.r2.cloudflarestorage.com')
 						return new Response(null, { status: 404 });
-					expect(init.headers).toBeUndefined(); // Anonymous pull zone, no token.
+					expect(init.headers).toBeUndefined(); // Anonymous custom domain, no token.
 					return new Response(null, {
 						status: 200,
 						headers: { 'content-length': String(contents.length) }
@@ -95,29 +110,36 @@ describe('Bunny desktop release object verification and promotion', () => {
 				}
 				if (init.method === 'PUT') {
 					expect(pathname).toContain('/signed/windows/x64/1.10.0/');
-					expect(init.headers).toMatchObject({
-						AccessKey: 'test-public-key',
-						Checksum: digest
-					});
+					const headers = new Headers(init.headers);
+					expect(headers.get('Authorization')).toContain(
+						'Credential=test-public-key-id/'
+					);
+					expect(headers.get('x-amz-content-sha256')).toBe(digest);
+					expect(headers.get('content-length')).toBe(String(contents.length));
 					expect(init.body).toBeTruthy();
-					return new Response(null, { status: 201 });
+					return new Response(null, { status: 200 });
 				}
-				if (pathname.includes('/private-zone/')) return new Response(contents);
-				if (pathname.includes('/public-zone/')) return new Response(contents);
+				if (pathname.includes('/private-bucket/')) return new Response(contents);
+				if (pathname.includes('/public-bucket/')) return new Response(contents);
 				throw new Error('Unknown URL');
 			})
 		);
 		await promoteDesktopObject(version, digest, contents.length);
 		expect(calls).toEqual(['HEAD', 'GET', 'GET', 'PUT', 'GET', 'HEAD']);
 	});
-	it('rejects a CDN pull zone that requires authentication', async () => {
+
+	it('rejects a public custom domain that requires authentication', async () => {
 		vi.stubGlobal(
 			'fetch',
-			vi.fn(async (url: URL, init: RequestInit) => {
-				if (init.method === 'HEAD' && url.hostname === 'storage.bunnycdn.com')
+			vi.fn(async (url: URL | string, init: RequestInit) => {
+				const parsed = typeof url === 'string' ? new URL(url) : url;
+				if (
+					init.method === 'HEAD' &&
+					parsed.hostname === 'test-account.r2.cloudflarestorage.com'
+				)
 					return new Response(null, { status: 404 });
 				if (init.method === 'HEAD') return new Response(null, { status: 403 });
-				if (init.method === 'PUT') return new Response(null, { status: 201 });
+				if (init.method === 'PUT') return new Response(null, { status: 200 });
 				return new Response(contents);
 			})
 		);
@@ -125,6 +147,7 @@ describe('Bunny desktop release object verification and promotion', () => {
 			/requires authentication/
 		);
 	});
+
 	it('never overwrites an existing public object', async () => {
 		const fetchMock = vi.fn(async () => new Response(null, { status: 200 }));
 		vi.stubGlobal('fetch', fetchMock);

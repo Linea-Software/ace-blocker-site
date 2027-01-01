@@ -55,10 +55,11 @@ vi.mock('$lib/server/db', () => ({
 
 vi.mock('$lib/server/runtime-env', () => ({
 	env: {
-		BUNNY_URL_TOKEN_AUTH_KEY: 'test-url-token-key',
-		BUNNY_STORAGE_ZONE: 'test-zone',
-		BUNNY_CDN_BASE_URL: 'cdn.aceblocker.test',
-		BUNNY_STORAGE_ACCESS_KEY: 'test-access-key'
+		R2_ACCOUNT_ID: 'test-account',
+		R2_ACCESS_KEY_ID: 'test-access-key-id',
+		R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
+		R2_BUCKET_NAME: 'test-bucket',
+		R2_PUBLIC_BASE_URL: 'cdn.aceblocker.test'
 	}
 }));
 
@@ -244,7 +245,8 @@ describe('admin site-pack endpoints', () => {
 		expect(res.status).toBe(400);
 		const body = await res.json();
 		expect(body.message).toContain('rejected');
-		expect(body.message).not.toContain('Bunny');
+		expect(body.message).not.toContain('Cloudflare');
+		expect(body.message).not.toContain('R2');
 	});
 
 	it('maps a CDN upload failure to 500 without leaking internals', async () => {

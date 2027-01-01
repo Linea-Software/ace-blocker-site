@@ -1,5 +1,4 @@
 import { err, ok, type Result } from '$lib/result';
-import { env } from '$lib/server/runtime-env';
 import crypto from 'node:crypto';
 import { db } from '$lib/server/db';
 import { sitePack, resistanceModeScripts, aceBlockerInstaller } from '$lib/server/db/schema';
@@ -16,15 +15,18 @@ import {
 	resistanceModeScriptBasePath,
 	resistanceModeScriptsFileName,
 	installersUploadBase,
+	installersBasePath,
 	getArrayBufferChecksum,
+	getPublicR2Credentials,
 	isValidArtifactFile,
 	isValidArtifactName,
 	isValidArtifactVersion,
 	MAX_ARTIFACT_SIZE,
 	MAX_SITE_PACK_SIZE,
-	isBunnyCdnConfigured
+	isR2Configured
 } from './common';
-import { deleteFileFromBunnyCDN } from './delete';
+import { deleteFileFromR2 } from './delete';
+import { signR2Request } from './r2';
 import { createLogger } from '$lib/server/logger';
 import { validateInstallerArtifact } from '$lib/server/installer-artifact-validation';
 import { expectedInstallerFiles } from '$lib/installer-release-policy';
@@ -69,39 +71,44 @@ async function validateArtifact(
 	return validateArtifactFile(file, label, options);
 }
 
-async function uploadFileToBunnyCDN(
+async function uploadFileToR2(
 	file: File,
 	endpointUrl: URL
 ): Promise<Result<{ hash: string }, CDNErrorType>> {
-	if (!isBunnyCdnConfigured()) return err(CDNErrorType.ServiceUnavailable);
+	if (!isR2Configured()) return err(CDNErrorType.ServiceUnavailable);
 	const arrayBuffer = await file.arrayBuffer();
 	const hash = getArrayBufferChecksum(arrayBuffer);
 
 	try {
-		log.info({ url: endpointUrl.toString() }, 'Uploading to BunnyCDN');
+		log.info({ url: endpointUrl.toString() }, 'Uploading to Cloudflare R2');
+		const headers = signR2Request({
+			method: 'PUT',
+			url: endpointUrl,
+			credentials: getPublicR2Credentials(),
+			payloadHash: hash,
+			headers: {
+				'Content-Type': 'application/octet-stream'
+			}
+		});
 		const response = await fetch(endpointUrl, {
 			method: 'PUT',
-			headers: {
-				AccessKey: env.BUNNY_STORAGE_ACCESS_KEY,
-				Checksum: hash,
-				'Content-Type': 'application/octet-stream'
-			},
+			headers,
 			body: arrayBuffer
 		});
 
 		if (!response.ok) {
 			log.error(
 				{ status: response.status, url: endpointUrl.toString() },
-				'BunnyCDN upload failed'
+				'Cloudflare R2 upload failed'
 			);
 			return err(CDNErrorType.UploadFailed);
 		}
 
-		return ok({ hash: hash });
+		return ok({ hash });
 	} catch (error) {
 		log.error(
 			{ err: error, url: endpointUrl.toString() },
-			'Network failure during BunnyCDN upload'
+			'Network failure during Cloudflare R2 upload'
 		);
 		return err(CDNErrorType.NetworkFailure);
 	}
@@ -141,13 +148,13 @@ export async function uploadSitePack(
 	const listFileName = `${id}.zip`;
 	const endpointUrl = new URL(`${listFileName}`, sitePacksUploadBase);
 
-	const uploadResult = await uploadFileToBunnyCDN(file, endpointUrl);
+	const uploadResult = await uploadFileToR2(file, endpointUrl);
 	if (!uploadResult.ok) {
 		return err(uploadResult.error);
 	}
 
 	const { hash } = uploadResult.value;
-	const downloadUrl = new URL(endpointUrl, sitePacksBasePath).toString();
+	const downloadUrl = new URL(listFileName, sitePacksBasePath).toString();
 
 	try {
 		await db
@@ -178,7 +185,7 @@ export async function uploadSitePack(
 			});
 	} catch (error) {
 		log.error({ err: error, id }, 'DB write failed after CDN upload; cleaning up object');
-		const cleanupResult = await deleteFileFromBunnyCDN(endpointUrl);
+		const cleanupResult = await deleteFileFromR2(endpointUrl);
 		if (!cleanupResult.ok) {
 			log.error(
 				{ id, cleanupError: cleanupResult.error },
@@ -206,18 +213,16 @@ export async function uploadResistanceModeScript(
 		return err(CDNErrorType.InvalidArtifact);
 	}
 
-	const endpointUrl = new URL(
-		`${version}/${resistanceModeScriptsFileName}`,
-		resistanceModeScriptsUploadBase
-	);
+	const relativePath = `${version}/${resistanceModeScriptsFileName}`;
+	const endpointUrl = new URL(relativePath, resistanceModeScriptsUploadBase);
 
-	const uploadResult = await uploadFileToBunnyCDN(file, endpointUrl);
+	const uploadResult = await uploadFileToR2(file, endpointUrl);
 	if (!uploadResult.ok) {
 		return err(uploadResult.error);
 	}
 
 	const { hash } = uploadResult.value;
-	const downloadUrl = new URL(endpointUrl, resistanceModeScriptBasePath).toString();
+	const downloadUrl = new URL(relativePath, resistanceModeScriptBasePath).toString();
 
 	try {
 		await db.insert(resistanceModeScripts).values({
@@ -234,7 +239,7 @@ export async function uploadResistanceModeScript(
 		// The CDN object is already stored — remove it so a failed DB insert
 		// never leaves an inconsistent database/CDN state behind.
 		log.error({ err: error, version }, 'DB insert failed after CDN upload; cleaning up object');
-		const cleanupResult = await deleteFileFromBunnyCDN(endpointUrl);
+		const cleanupResult = await deleteFileFromR2(endpointUrl);
 		if (!cleanupResult.ok) {
 			log.error(
 				{ version, cleanupError: cleanupResult.error },
@@ -276,18 +281,16 @@ export async function uploadInstaller(
 	const installerFileName = file.name;
 	if (!expectedInstallerFiles(os, version).includes(installerFileName))
 		return err(CDNErrorType.InvalidArtifact);
-	const endpointUrl = new URL(
-		`${version}/${os}/${architecture}/${installerFileName}`,
-		installersUploadBase
-	);
+	const relativePath = `${version}/${os}/${architecture}/${installerFileName}`;
+	const endpointUrl = new URL(relativePath, installersUploadBase);
 
-	const uploadResult = await uploadFileToBunnyCDN(file, endpointUrl);
+	const uploadResult = await uploadFileToR2(file, endpointUrl);
 	if (!uploadResult.ok) {
 		return err(uploadResult.error);
 	}
 
 	const { hash } = uploadResult.value;
-	const downloadUrl = new URL(endpointUrl, installersUploadBase).toString();
+	const downloadUrl = new URL(relativePath, installersBasePath).toString();
 
 	try {
 		await db.insert(aceBlockerInstaller).values({
@@ -311,7 +314,7 @@ export async function uploadInstaller(
 		});
 	} catch (error) {
 		log.error({ err: error, version }, 'DB insert failed after CDN upload; cleaning up object');
-		const cleanupResult = await deleteFileFromBunnyCDN(endpointUrl);
+		const cleanupResult = await deleteFileFromR2(endpointUrl);
 		if (!cleanupResult.ok) {
 			log.error(
 				{ version, cleanupError: cleanupResult.error },

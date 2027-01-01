@@ -14,10 +14,14 @@ export const envSchema = z.object({
 	DODO_PAYMENTS_API_KEY: z.string().min(1).optional(),
 	DODO_PAYMENTS_WEBHOOK_SECRET: z.string().min(1).optional(),
 	RESEND_API_KEY: z.string().min(1).optional(),
-	BUNNY_URL_TOKEN_AUTH_KEY: z.string().min(1).optional(),
-	BUNNY_STORAGE_ZONE: z.string().min(1).optional(),
-	BUNNY_CDN_BASE_URL: z.string().min(1).optional(),
-	BUNNY_STORAGE_ACCESS_KEY: z.string().min(1).optional(),
+	R2_ACCOUNT_ID: z.string().min(1).optional(),
+	R2_ACCESS_KEY_ID: z.string().min(1).optional(),
+	R2_SECRET_ACCESS_KEY: z.string().min(1).optional(),
+	R2_BUCKET_NAME: z.string().min(1).optional(),
+	R2_PUBLIC_BASE_URL: z.string().min(1).optional(),
+	R2_STAGING_BUCKET_NAME: z.string().min(1).optional(),
+	R2_STAGING_ACCESS_KEY_ID: z.string().min(1).optional(),
+	R2_STAGING_SECRET_ACCESS_KEY: z.string().min(1).optional(),
 	PUBLIC_BETTER_AUTH_URL: z.string().min(1).optional()
 });
 

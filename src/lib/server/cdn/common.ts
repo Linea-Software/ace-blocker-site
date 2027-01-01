@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import { getCdnEnvironmentPrefix } from './environment';
 import { createLogger } from '$lib/server/logger';
 import { isProduction } from '$lib/env';
+import { encodeRfc3986, presignR2GetObjectUrl, r2EndpointOrigin, type R2Credentials } from './r2';
 
 const log = createLogger('cdn');
 
@@ -27,6 +28,9 @@ export enum CDNErrorType {
 export const MAX_ARTIFACT_SIZE = 100 * 1024 * 1024;
 /** Site packs follow the GitHub release asset ceiling and may be much larger. */
 export const MAX_SITE_PACK_SIZE = 2 * 1024 * 1024 * 1024;
+
+/** Default TTL (seconds) for R2 S3 presigned download URLs (10 minutes). */
+export const R2_PRESIGNED_URL_TTL_SECONDS = 600;
 
 /**
  * Version identifiers become CDN object path segments and are stored in the
@@ -81,81 +85,97 @@ export async function isValidArtifactFile(
 	}
 }
 
-const requiredBunnySettings = [
-	'BUNNY_URL_TOKEN_AUTH_KEY',
-	'BUNNY_STORAGE_ZONE',
-	'BUNNY_CDN_BASE_URL',
-	'BUNNY_STORAGE_ACCESS_KEY'
+const requiredR2Settings = [
+	'R2_ACCOUNT_ID',
+	'R2_ACCESS_KEY_ID',
+	'R2_SECRET_ACCESS_KEY',
+	'R2_BUCKET_NAME',
+	'R2_PUBLIC_BASE_URL'
 ] as const;
 
-export function isBunnyCdnConfigured(): boolean {
-	return requiredBunnySettings.every((key) => Boolean(env[key]?.trim()));
+export function isR2Configured(): boolean {
+	return requiredR2Settings.every((key) => Boolean(env[key]?.trim()));
 }
 
-const missingBunnySettings = requiredBunnySettings.filter((key) => !env[key]?.trim());
-if (missingBunnySettings.length && !isProduction()) {
-	log.warn({ missing: missingBunnySettings }, 'BunnyCDN is disabled in development');
+const missingR2Settings = requiredR2Settings.filter((key) => !env[key]?.trim());
+if (missingR2Settings.length && !isProduction()) {
+	log.warn({ missing: missingR2Settings }, 'Cloudflare R2 is disabled in development');
+}
+
+export function getPublicR2Credentials(): R2Credentials {
+	if (!isR2Configured()) {
+		throw new Error('Cloudflare R2 is not configured');
+	}
+	return {
+		accountId: env.R2_ACCOUNT_ID.trim(),
+		bucketName: env.R2_BUCKET_NAME.trim(),
+		accessKeyId: env.R2_ACCESS_KEY_ID.trim(),
+		secretAccessKey: env.R2_SECRET_ACCESS_KEY.trim()
+	};
+}
+
+function normalizePublicBaseHost(raw: string | undefined): string {
+	const trimmed = raw?.trim();
+	if (!trimmed) return 'unconfigured.invalid';
+	return trimmed.replace(/^https:\/\//i, '').replace(/\/+$/, '');
 }
 
 // === Base paths/URLs declarations === //
 
 // In production, files are served from the root. In dev, use /dev/ prefix.
 // Trailing slash is required so that new URL(relative, base) appends rather than replaces the last segment.
-const storageZoneBase = new URL(
-	`https://${env.BUNNY_CDN_BASE_URL?.trim() || 'unconfigured.invalid'}/${getCdnEnvironmentPrefix()}`
+const publicCdnBase = new URL(
+	`https://${normalizePublicBaseHost(env.R2_PUBLIC_BASE_URL)}/${getCdnEnvironmentPrefix()}`
 );
 
-export const sitePacksBasePath = new URL(CDNObjectPath.SitePacks + '/', storageZoneBase);
+export const sitePacksBasePath = new URL(CDNObjectPath.SitePacks + '/', publicCdnBase);
 export const resistanceModeScriptBasePath = new URL(
 	CDNObjectPath.ResistanceModeScripts + '/',
-	storageZoneBase
+	publicCdnBase
 );
-export const installersBasePath = new URL(CDNObjectPath.Installer + '/', storageZoneBase);
+export const installersBasePath = new URL(CDNObjectPath.Installer + '/', publicCdnBase);
 
-// === Upload base paths === //
-const bunnyUploadBase = new URL(
-	`https://storage.bunnycdn.com/${env.BUNNY_STORAGE_ZONE?.trim() || '_unconfigured'}/${getCdnEnvironmentPrefix()}`
+// === R2 S3 API upload base paths === //
+const r2UploadBase = new URL(
+	`/${encodeRfc3986(env.R2_BUCKET_NAME?.trim() || '_unconfigured')}/${getCdnEnvironmentPrefix()}`,
+	r2EndpointOrigin(env.R2_ACCOUNT_ID?.trim() || '_unconfigured')
 );
 
-if (isBunnyCdnConfigured()) {
-	log.info({ url: bunnyUploadBase.toString() }, 'Bunny upload base URL configured');
+if (isR2Configured()) {
+	log.info({ url: r2UploadBase.toString() }, 'Cloudflare R2 upload base URL configured');
 }
 
-export const sitePacksUploadBase = new URL(CDNObjectPath.SitePacks + '/', bunnyUploadBase);
+export const sitePacksUploadBase = new URL(CDNObjectPath.SitePacks + '/', r2UploadBase);
 export const resistanceModeScriptsUploadBase = new URL(
 	CDNObjectPath.ResistanceModeScripts + '/',
-	bunnyUploadBase
+	r2UploadBase
 );
-export const installersUploadBase = new URL(CDNObjectPath.Installer + '/', bunnyUploadBase);
+export const installersUploadBase = new URL(CDNObjectPath.Installer + '/', r2UploadBase);
 
 export const resistanceModeScriptsFileName = 'resistance-mode-scripts.zip';
 
-// === Token generator === //
+/** Builds the R2 object key for an artifact in the public bucket (includes `dev/` outside production). */
+export function buildCdnObjectKey(section: CDNObjectPath, relativePath: string): string {
+	const cleanRelative = relativePath.replace(/^\/+/, '');
+	return `${getCdnEnvironmentPrefix()}${section}/${cleanRelative}`;
+}
+
 /**
- * Generate a BunnyCDN token-authentication token (Basic Token Authentication,
- * https://bunny.net/docs/cdn/security/token-authentication/basic):
- *
- *   token = base64url( HMAC-SHA256( securityKey, path + expiration ) )
- *
- * and append it to the URL as `?token=...&expires=<unix seconds>`.
- * The signed path must be the exact request path (no query string).
+ * Generates an S3 SigV4 presigned `GetObject` URL for a protected object in the
+ * public R2 bucket (Pro site packs, Resistance Mode scripts).
  */
-export function generateBunnyCDNToken(path: string, expiration: number): string {
-	if (!isBunnyCdnConfigured()) {
-		throw new Error('BunnyCDN is not configured; cannot sign download URL');
+export function createPresignedR2DownloadUrl(
+	objectKey: string,
+	expiresInSeconds: number = R2_PRESIGNED_URL_TTL_SECONDS
+): URL {
+	if (!isR2Configured()) {
+		throw new Error('Cloudflare R2 is not configured; cannot sign download URL');
 	}
-	const securityKey = env.BUNNY_URL_TOKEN_AUTH_KEY;
-	const hashableBase = path + expiration;
-
-	const token = crypto
-		.createHmac('sha256', securityKey)
-		.update(hashableBase)
-		.digest('base64')
-		.replace(/\+/g, '-')
-		.replace(/\//g, '_')
-		.replace(/=+$/g, '');
-
-	return token;
+	return presignR2GetObjectUrl({
+		credentials: getPublicR2Credentials(),
+		key: objectKey,
+		expiresInSeconds
+	});
 }
 
 // === Utilities === //

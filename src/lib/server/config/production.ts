@@ -22,6 +22,19 @@ const betterAuthSecret = z
 		'must not use a placeholder/default value'
 	);
 
+const r2AccountId = z
+	.string()
+	.regex(/^[A-Za-z0-9_-]{1,64}$/, 'must be a valid Cloudflare account ID');
+
+const r2BucketName = z
+	.string()
+	.regex(/^[A-Za-z0-9_-]{1,80}$/, 'must be a valid Cloudflare R2 bucket name');
+
+const r2PublicBaseUrl = z
+	.string()
+	.min(1)
+	.refine((value) => !/^http:\/\//i.test(value.trim()), 'must not use insecure http://');
+
 /** Production-only requirements. Tooling should use the permissive env schema instead. */
 export const productionEnvSchema = z.object({
 	NODE_ENV: z.literal('production'),
@@ -35,10 +48,15 @@ export const productionEnvSchema = z.object({
 	ACE_ENTITLEMENT_SIGNING_KEY_BASE64: z.string().min(40),
 	ACE_ENTITLEMENT_PUBLIC_KEY_BASE64: z.string().min(40),
 	RESEND_API_KEY: z.string().min(1),
-	BUNNY_URL_TOKEN_AUTH_KEY: z.string().min(1),
-	BUNNY_STORAGE_ZONE: z.string().min(1),
-	BUNNY_CDN_BASE_URL: z.string().min(1),
-	BUNNY_STORAGE_ACCESS_KEY: z.string().min(1),
+	R2_ACCOUNT_ID: r2AccountId,
+	R2_ACCESS_KEY_ID: z.string().min(1),
+	R2_SECRET_ACCESS_KEY: z.string().min(1),
+	R2_BUCKET_NAME: r2BucketName,
+	R2_PUBLIC_BASE_URL: r2PublicBaseUrl,
+	// Optional private R2 staging bucket for signed desktop MSI releases.
+	R2_STAGING_BUCKET_NAME: r2BucketName.optional(),
+	R2_STAGING_ACCESS_KEY_ID: z.string().min(1).optional(),
+	R2_STAGING_SECRET_ACCESS_KEY: z.string().min(1).optional(),
 	// Optional rollout gate: when absent, the CI release-ingest endpoint returns 503.
 	ACE_RELEASE_INGEST_TOKEN: z.string().min(32).optional()
 });

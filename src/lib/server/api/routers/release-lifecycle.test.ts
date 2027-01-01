@@ -57,10 +57,11 @@ vi.mock('$lib/server/db', () => ({
 
 vi.mock('$lib/server/runtime-env', () => ({
 	env: {
-		BUNNY_URL_TOKEN_AUTH_KEY: 'test-url-token-key',
-		BUNNY_STORAGE_ZONE: 'test-zone',
-		BUNNY_CDN_BASE_URL: 'cdn.aceblocker.test',
-		BUNNY_STORAGE_ACCESS_KEY: 'test-access-key'
+		R2_ACCOUNT_ID: 'test-account',
+		R2_ACCESS_KEY_ID: 'test-access-key-id',
+		R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
+		R2_BUCKET_NAME: 'test-bucket',
+		R2_PUBLIC_BASE_URL: 'cdn.aceblocker.test'
 	}
 }));
 
@@ -453,7 +454,8 @@ describe('public gating (canBeDownloaded drives the public routes)', () => {
 		const body = (await res.json()) as { url: string; version: string; sha256: string };
 		expect(body.version).toBe('2026-09-01');
 		expect(body.url).toContain('/dev/resistance-mode-scripts/2026-09-01/');
-		expect(body.url).toContain('token=');
+		expect(body.url).toContain('X-Amz-Signature=');
+		expect(body.url).toContain('X-Amz-Expires=600');
 		expect(incrementResistanceScriptDownloadCount).toHaveBeenCalledOnce();
 	});
 });

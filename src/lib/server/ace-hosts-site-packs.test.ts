@@ -3,10 +3,11 @@ import crypto from 'node:crypto';
 
 vi.mock('$lib/server/runtime-env', () => ({
 	env: {
-		BUNNY_URL_TOKEN_AUTH_KEY: 'test-token-key',
-		BUNNY_STORAGE_ZONE: 'test-zone',
-		BUNNY_CDN_BASE_URL: 'cdn.aceblocker.test',
-		BUNNY_STORAGE_ACCESS_KEY: 'test-access-key'
+		R2_ACCOUNT_ID: 'test-account',
+		R2_ACCESS_KEY_ID: 'test-access-key-id',
+		R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
+		R2_BUCKET_NAME: 'test-bucket',
+		R2_PUBLIC_BASE_URL: 'cdn.aceblocker.test'
 	}
 }));
 

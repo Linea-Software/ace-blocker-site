@@ -51,7 +51,7 @@ Account data is stored on secure servers with encryption at rest and in transit.
 We use the following third-party services:
 
 - **Dodo Payments**: Processes subscription payments. Their privacy policy applies to payment data.
-- **BunnyCDN**: Hosts downloadable content (site packs, scripts). No personal data is shared.
+- **Cloudflare R2**: Hosts downloadable content (site packs, scripts, installers). No personal data is shared.
 
 ## 6. Data Retention
 

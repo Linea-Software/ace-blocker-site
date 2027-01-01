@@ -11,6 +11,7 @@ import * as readline from 'node:readline/promises';
 import { stdin as input, stdout as output } from 'node:process';
 import { resolve } from 'node:path';
 import { productionEnvSchema } from '../src/lib/server/config/production';
+import { r2BucketUrl, signR2Request } from '../src/lib/server/cdn/r2';
 
 type EnvMap = Map<string, string>;
 type FetchLike = typeof fetch;
@@ -92,11 +93,15 @@ export function formatEnv(env: EnvMap): string {
 			'ACE_ENTITLEMENT_PUBLIC_KEY_BASE64'
 		],
 		[
-			'# ── BunnyCDN ──',
-			'BUNNY_URL_TOKEN_AUTH_KEY',
-			'BUNNY_STORAGE_ZONE',
-			'BUNNY_CDN_BASE_URL',
-			'BUNNY_STORAGE_ACCESS_KEY'
+			'# ── Cloudflare R2 ──',
+			'R2_ACCOUNT_ID',
+			'R2_ACCESS_KEY_ID',
+			'R2_SECRET_ACCESS_KEY',
+			'R2_BUCKET_NAME',
+			'R2_PUBLIC_BASE_URL',
+			'R2_STAGING_BUCKET_NAME',
+			'R2_STAGING_ACCESS_KEY_ID',
+			'R2_STAGING_SECRET_ACCESS_KEY'
 		]
 	];
 	const lines: string[] = [];
@@ -216,35 +221,50 @@ export async function validateResendApiKey(
 	}
 }
 
-/** Validate both the Bunny storage-zone name and its Storage API password. */
-export async function validateBunnyStorageCredentials(
-	storageZone: string,
-	accessKey: string,
+/** Validate the Cloudflare R2 account ID, bucket name, and S3 API credentials via HeadBucket. */
+export async function validateR2StorageCredentials(
+	accountId: string,
+	bucketName: string,
+	accessKeyId: string,
+	secretAccessKey: string,
 	fetchImpl: FetchLike = fetch
 ): Promise<CredentialValidationResult> {
+	if (!accountId.trim() || !bucketName.trim() || !accessKeyId.trim() || !secretAccessKey.trim()) {
+		return {
+			status: 'invalid',
+			message: 'Cloudflare R2 account ID, bucket name, and API credentials are required.'
+		};
+	}
 	try {
-		const response = await fetchImpl(
-			`https://storage.bunnycdn.com/${encodeURIComponent(storageZone)}/`,
-			{
-				headers: { AccessKey: accessKey },
-				signal: AbortSignal.timeout(CREDENTIAL_TIMEOUT_MS)
+		const url = r2BucketUrl({ accountId, bucketName });
+		const headers = signR2Request({
+			method: 'HEAD',
+			url,
+			credentials: {
+				accessKeyId: accessKeyId.trim(),
+				secretAccessKey: secretAccessKey.trim()
 			}
-		);
+		});
+		const response = await fetchImpl(url.toString(), {
+			method: 'HEAD',
+			headers,
+			signal: AbortSignal.timeout(CREDENTIAL_TIMEOUT_MS)
+		});
 		if (response.status === 401 || response.status === 403 || response.status === 404) {
 			return {
 				status: 'invalid',
-				message: 'Bunny rejected the storage zone/access-key combination.'
+				message: 'Cloudflare R2 rejected the account/bucket/credentials combination.'
 			};
 		}
 		if (response.ok) {
-			return { status: 'valid', message: 'Bunny storage credentials verified.' };
+			return { status: 'valid', message: 'Cloudflare R2 credentials verified.' };
 		}
 		return {
 			status: 'unavailable',
-			message: `Bunny returned HTTP ${response.status} while validating storage credentials.`
+			message: `Cloudflare R2 returned HTTP ${response.status} while validating storage credentials.`
 		};
 	} catch (error) {
-		return providerUnavailable('Bunny Storage', error);
+		return providerUnavailable('Cloudflare R2', error);
 	}
 }
 
@@ -317,16 +337,20 @@ async function validateStoredProviderCredentials(env: EnvMap): Promise<Set<strin
 	if (resend.status === 'invalid') invalid.add('RESEND_API_KEY');
 	else ok(resend.message);
 
-	const bunny = await validateBunnyStorageCredentials(
-		env.get('BUNNY_STORAGE_ZONE') || '',
-		env.get('BUNNY_STORAGE_ACCESS_KEY') || ''
+	const r2 = await validateR2StorageCredentials(
+		env.get('R2_ACCOUNT_ID') || '',
+		env.get('R2_BUCKET_NAME') || '',
+		env.get('R2_ACCESS_KEY_ID') || '',
+		env.get('R2_SECRET_ACCESS_KEY') || ''
 	);
-	if (bunny.status === 'unavailable') throw new Error(bunny.message);
-	if (bunny.status === 'invalid') {
-		invalid.add('BUNNY_STORAGE_ZONE');
-		invalid.add('BUNNY_STORAGE_ACCESS_KEY');
+	if (r2.status === 'unavailable') throw new Error(r2.message);
+	if (r2.status === 'invalid') {
+		invalid.add('R2_ACCOUNT_ID');
+		invalid.add('R2_BUCKET_NAME');
+		invalid.add('R2_ACCESS_KEY_ID');
+		invalid.add('R2_SECRET_ACCESS_KEY');
 	} else {
-		ok(bunny.message);
+		ok(r2.message);
 	}
 
 	return invalid;
@@ -445,50 +469,67 @@ async function main() {
 			)
 		);
 
-		env.set(
-			'BUNNY_URL_TOKEN_AUTH_KEY',
-			await promptRequiredValue(
-				rl,
-				'Bunny URL token auth key:',
-				env.get('BUNNY_URL_TOKEN_AUTH_KEY') || '',
-				true
-			)
-		);
-		info('Bunny URL-token signing keys have no safe standalone authentication endpoint.');
-
-		let bunnyZone = env.get('BUNNY_STORAGE_ZONE') || 'aceblocker-storage';
-		let bunnyAccessKey = env.get('BUNNY_STORAGE_ACCESS_KEY') || '';
+		let r2AccountId = env.get('R2_ACCOUNT_ID') || '';
+		let r2BucketName = env.get('R2_BUCKET_NAME') || 'aceblocker-storage';
+		let r2AccessKeyId = env.get('R2_ACCESS_KEY_ID') || '';
+		let r2SecretAccessKey = env.get('R2_SECRET_ACCESS_KEY') || '';
 		while (true) {
-			bunnyZone = await promptRequiredValue(rl, 'Bunny storage zone:', bunnyZone, false);
-			bunnyAccessKey = await promptRequiredValue(
+			r2AccountId = await promptRequiredValue(
 				rl,
-				'Bunny storage access key:',
-				bunnyAccessKey,
+				'Cloudflare R2 account ID:',
+				r2AccountId,
+				false
+			);
+			r2BucketName = await promptRequiredValue(
+				rl,
+				'Cloudflare R2 public bucket name:',
+				r2BucketName,
+				false
+			);
+			r2AccessKeyId = await promptRequiredValue(
+				rl,
+				'Cloudflare R2 access key ID:',
+				r2AccessKeyId,
 				true
 			);
-			info('Validating Bunny storage credentials...');
-			const result = await validateBunnyStorageCredentials(bunnyZone, bunnyAccessKey);
+			r2SecretAccessKey = await promptRequiredValue(
+				rl,
+				'Cloudflare R2 secret access key:',
+				r2SecretAccessKey,
+				true
+			);
+			info('Validating Cloudflare R2 credentials...');
+			const result = await validateR2StorageCredentials(
+				r2AccountId,
+				r2BucketName,
+				r2AccessKeyId,
+				r2SecretAccessKey
+			);
 			if (result.status === 'valid') {
 				ok(result.message);
 				break;
 			}
 			if (result.status === 'invalid') {
-				warn(`${result.message} Please enter both values again.`);
-				bunnyZone = '';
-				bunnyAccessKey = '';
+				warn(`${result.message} Please enter the R2 values again.`);
+				r2AccountId = '';
+				r2BucketName = '';
+				r2AccessKeyId = '';
+				r2SecretAccessKey = '';
 				continue;
 			}
 			throw new Error(result.message);
 		}
-		env.set('BUNNY_STORAGE_ZONE', bunnyZone);
-		env.set('BUNNY_STORAGE_ACCESS_KEY', bunnyAccessKey);
+		env.set('R2_ACCOUNT_ID', r2AccountId);
+		env.set('R2_BUCKET_NAME', r2BucketName);
+		env.set('R2_ACCESS_KEY_ID', r2AccessKeyId);
+		env.set('R2_SECRET_ACCESS_KEY', r2SecretAccessKey);
 
 		env.set(
-			'BUNNY_CDN_BASE_URL',
+			'R2_PUBLIC_BASE_URL',
 			await promptRequiredValue(
 				rl,
-				'Bunny CDN hostname:',
-				env.get('BUNNY_CDN_BASE_URL') || 'cdn.aceblocker.com',
+				'Cloudflare R2 public custom domain:',
+				env.get('R2_PUBLIC_BASE_URL') || 'cdn.aceblocker.com',
 				false
 			)
 		);

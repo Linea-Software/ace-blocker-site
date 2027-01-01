@@ -7,7 +7,7 @@ import {
 	configureProductionEnvironment,
 	formatEnv,
 	parseEnv,
-	validateBunnyStorageCredentials,
+	validateR2StorageCredentials,
 	validateConfiguredProductionEnvironment,
 	validateDodoApiKey,
 	validateResendApiKey
@@ -35,10 +35,11 @@ function configuredEnv() {
 		['DODO_PAYMENTS_API_KEY', 'dodo-test-key'],
 		['DODO_PAYMENTS_WEBHOOK_SECRET', 'dodo-webhook-secret'],
 		['RESEND_API_KEY', 'resend-test-key'],
-		['BUNNY_URL_TOKEN_AUTH_KEY', 'bunny-token-key'],
-		['BUNNY_STORAGE_ZONE', 'aceblocker-storage'],
-		['BUNNY_CDN_BASE_URL', 'cdn.aceblocker.com'],
-		['BUNNY_STORAGE_ACCESS_KEY', 'bunny-storage-key']
+		['R2_ACCOUNT_ID', '0123456789abcdef0123456789abcdef'],
+		['R2_ACCESS_KEY_ID', 'r2-access-key-id'],
+		['R2_SECRET_ACCESS_KEY', 'r2-secret-access-key'],
+		['R2_BUCKET_NAME', 'aceblocker-storage'],
+		['R2_PUBLIC_BASE_URL', 'cdn.aceblocker.com']
 	]);
 }
 
@@ -112,19 +113,38 @@ describe('production credential probes', () => {
 		);
 	});
 
-	it('validates Bunny storage zone and access key together', async () => {
+	it('validates Cloudflare R2 account, bucket, and S3 credentials via signed HeadBucket', async () => {
 		const validFetch = fetchReturning(200);
-		const invalidFetch = fetchReturning(404);
+		const invalidFetch = fetchReturning(403);
 
 		expect(
-			await validateBunnyStorageCredentials('aceblocker-storage', 'good', validFetch)
+			await validateR2StorageCredentials(
+				'0123456789abcdef0123456789abcdef',
+				'aceblocker-storage',
+				'good-key-id',
+				'good-secret',
+				validFetch
+			)
 		).toMatchObject({ status: 'valid' });
 		expect(
-			await validateBunnyStorageCredentials('wrong-zone', 'bad', invalidFetch)
+			await validateR2StorageCredentials(
+				'0123456789abcdef0123456789abcdef',
+				'wrong-bucket',
+				'bad-key-id',
+				'bad-secret',
+				invalidFetch
+			)
 		).toMatchObject({ status: 'invalid' });
 		expect(validFetch).toHaveBeenCalledWith(
-			'https://storage.bunnycdn.com/aceblocker-storage/',
-			expect.objectContaining({ headers: { AccessKey: 'good' } })
+			'https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com/aceblocker-storage',
+			expect.objectContaining({
+				method: 'HEAD',
+				headers: expect.objectContaining({
+					Authorization: expect.stringMatching(
+						/^AWS4-HMAC-SHA256 Credential=good-key-id\//
+					)
+				})
+			})
 		);
 	});
 

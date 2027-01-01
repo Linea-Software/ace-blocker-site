@@ -7,10 +7,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 vi.mock('$lib/server/runtime-env', () => ({
 	env: {
-		BUNNY_URL_TOKEN_AUTH_KEY: 'test-url-token-key',
-		BUNNY_STORAGE_ZONE: 'test-zone',
-		BUNNY_CDN_BASE_URL: 'cdn.aceblocker.test',
-		BUNNY_STORAGE_ACCESS_KEY: 'test-access-key'
+		R2_ACCOUNT_ID: 'test-account',
+		R2_ACCESS_KEY_ID: 'test-access-key-id',
+		R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
+		R2_BUCKET_NAME: 'test-bucket',
+		R2_PUBLIC_BASE_URL: 'cdn.aceblocker.test'
 	}
 }));
 
@@ -88,13 +89,20 @@ describe('uploadSitePack', () => {
 
 		const putCall = fetchMock.mock.calls[0];
 		const putUrl = putCall[0] as URL;
-		expect(putUrl.toString()).toContain('/site-packs/pack-1.zip');
+		const putInit = putCall[1] as RequestInit;
+		expect(putUrl.origin).toBe('https://test-account.r2.cloudflarestorage.com');
+		expect(putUrl.pathname).toBe('/test-bucket/dev/site-packs/pack-1.zip');
+		const headers = new Headers(putInit.headers);
+		expect(headers.get('Authorization')).toMatch(/^AWS4-HMAC-SHA256 /);
 
 		const valuesFn = dbInsert.mock.results[0].value.values as ReturnType<typeof vi.fn>;
 		const insertValues = valuesFn.mock.calls[0][0];
 		expect(insertValues.name).toBe('Adult Content Pack');
 		expect(insertValues.id).toBe('pack-1');
 		expect(insertValues.fileName).toBe('pack-1.zip');
+		expect(insertValues.downloadUrl).toBe(
+			'https://cdn.aceblocker.test/dev/site-packs/pack-1.zip'
+		);
 		expect(insertValues.sha256).toMatch(/^[0-9a-f]{64}$/);
 		expect(insertValues.size).toBe(ZIP_BYTES.length);
 		expect(insertValues.requiresProSubscription).toBe(false);

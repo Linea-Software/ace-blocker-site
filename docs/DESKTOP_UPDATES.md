@@ -118,10 +118,11 @@ Required **server** settings (leave them unset until you verify production readi
 | `ACE_DESKTOP_UPDATE_PUBLIC_KEYS`                 | JSON map of approved key IDs to 64-hex Ed25519 **public** keys, e.g. `{"ace-stable-v1":"<32-byte-public-key-in-hex>"}` |
 | `ACE_DESKTOP_PUBLISHER_CERT_SHA256`              | Approved Authenticode signing certificate SHA-256, lowercase/uppercase hex                                             |
 | `ACE_RELEASE_INGEST_TOKEN`                       | Existing token, exclusively for authenticated CI ingest                                                                |
-| `ACE_DESKTOP_STAGING_ZONE`                       | Separate **private**, pull-zone-unattached Bunny Storage zone                                                          |
-| `ACE_DESKTOP_STAGING_ACCESS_KEY`                 | Least-privilege storage access to that private zone                                                                    |
-| `BUNNY_STORAGE_ZONE`, `BUNNY_STORAGE_ACCESS_KEY` | Existing public release storage zone/access                                                                            |
-| `BUNNY_CDN_BASE_URL`                             | Public HTTPS CDN host, no tokenized downloads                                                                          |
+| `R2_ACCOUNT_ID`                                          | Cloudflare account ID (`https://<account>.r2.cloudflarestorage.com`)                                                   |
+| `R2_STAGING_BUCKET_NAME`                                 | Separate **private** R2 bucket with no custom domain and no public access                                              |
+| `R2_STAGING_ACCESS_KEY_ID`, `R2_STAGING_SECRET_ACCESS_KEY` | Least-privilege R2 S3 API credentials scoped exclusively to the private staging bucket                                 |
+| `R2_BUCKET_NAME`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | Public release R2 bucket and its S3 API credentials                                                                    |
+| `R2_PUBLIC_BASE_URL`                                     | Public HTTPS custom domain (e.g. `cdn.aceblocker.com`), no tokenized downloads                                         |
 
 The **client build** pins `ACE_RELEASE_MANIFEST_PUBLIC_KEY_HEX`,
 `ACE_RELEASE_PUBLISHER_CERT_SHA256`, and
@@ -150,11 +151,13 @@ GitHub Actions claims.
    and approved `key_id`. **Do not treat `assemble` as signature verification.**
    Independently verify the signature before submission.
 3. Upload the MSI **directly** from the protected CI runner to the private
-   Bunny Storage API. Use its dedicated AccessKey. Never send the MSI through
-   the VPS:
-   `PUT https://storage.bunnycdn.com/PRIVATE_ZONE/desktop-updates/<version>/<sha256>.msi`.
-   Keep this zone separate from every public pull zone. A hard-to-guess URL
-   does not make a public zone private.
+   Cloudflare R2 S3 API. Use its dedicated least-privilege R2 staging credentials.
+   Never send the MSI through the VPS:
+   `PUT https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com/<R2_STAGING_BUCKET_NAME>/desktop-updates/<version>/<sha256>.msi`
+   (authenticated with AWS SigV4, region `auto`, service `s3`).
+   Keep this bucket separate from the public bucket and never attach a custom
+   domain or `r2.dev` public access. A hard-to-guess key does not make a public
+   bucket private.
 4. POST a **small JSON** document to
    `https://aceblocker.com/api/v1/releases/ingest/desktop`, with
    `Authorization: Bearer <ACE_RELEASE_INGEST_TOKEN>` and:
@@ -186,7 +189,7 @@ GitHub Actions claims.
    Verify the MSI header, bytes, size, and SHA-256. Successful result:
    `201 {"success":true,"id":"<UUID>","state":"staged"}`.
    Return 400 for invalid input, 409 for duplicates, and 401 for authentication
-   failures. Return 503 for disabled or failed Bunny storage.
+   failures. Return 503 for disabled or failed Cloudflare R2 storage.
    Return 413 or 429 for limit violations.
    A DB partial unique index prevents concurrent signed target/version
    reservations. Reuse of a legacy target/version is also rejected during
@@ -213,7 +216,7 @@ only in a local development build with `NODE_ENV=development` and a
 Before upload, validate the installer's structure and format.
 Mark a row downloadable only when `artifact_validated_at` is set.
 Never promote an unsigned development release to the signed desktop update feed.
-Store development files in the existing Bunny `/dev/` namespace.
+Store development files in the existing R2 `/dev/` namespace.
 Changing `NODE_ENV` must not enable manual publication in a production build.
 
 **Production/release:** Allow **only Linux companion bundles** in the ordinary
@@ -285,7 +288,7 @@ gated deliverables.
   Verify immutable row-to-signature consistency and revalidate the private MSI.
   Reject reuse of an older version that was already distributed.
   Stream the package once to its immutable public hash-based path.
-  Rehash the **public storage bytes** and check the **anonymous public pull-zone HEAD**
+  Rehash the **public storage bytes** and check the **anonymous public custom-domain HEAD**
   before committing and announcing `published`.
   After a failure, return the row to `staged`. Attempt best-effort deletion of
   partial CDN output, including after a failed database commit following promotion.
@@ -293,7 +296,7 @@ gated deliverables.
   Never promote such a row automatically after restart.
 - After approval, let the legacy manual installer download route recognize
   the new content-addressed public MSI path.
-  Never use the Bunny Storage API URL as a public download URL.
+  Never use the R2 S3 Storage API URL as a public download URL.
 - Use `staged`, `publishing`, `published`, and `withdrawn` for signed release
   states. Migrate existing rows to `legacy`.
   Show only explicitly published, valid, signed versions in desktop discovery.
@@ -318,16 +321,17 @@ gated deliverables.
   Before scaling to multiple processes, implement inter-instance invalidation.
   Never deploy replicas with independent stale release caches.
 
-## BunnyCDN and production gates
+## Cloudflare R2 and production gates
 
-Serve **only** the approved final hash-addressed MSI from the existing public
-Bunny CDN. Never require a token, signed expiry, login, or license check on
-this signed update path. Never redirect to a user-supplied URL.
-Configure public reads for `ace-blocker-installer/signed/` without Bunny URL
-Token Authentication. Test anonymous HEAD and GET on the configured public host
+Serve **only** the approved final hash-addressed MSI from the public
+Cloudflare R2 custom domain (`cdn.aceblocker.com`). Never require a token,
+presigned URL, signed expiry, login, or license check on this signed update
+path. Never redirect to a user-supplied URL.
+Configure anonymous public reads for `ace-blocker-installer/signed/` on the
+public custom domain. Test anonymous HEAD and GET on the configured public host
 before you enable the client.
-Keep the staging storage zone **physically private** and separate from public
-pull zones. Rate-limit and monitor authenticated staging operations.
+Keep the staging R2 bucket **physically private** with no custom domain and no
+`r2.dev` public access. Rate-limit and monitor authenticated staging operations.
 CDN integrity at rest remains an operational responsibility. Each client must
 independently verify the release signature, MSI hash, and Windows publisher
 certificate.
@@ -343,7 +347,7 @@ channel.
 **Keep `ACE_DESKTOP_UPDATES_ENABLED` unset** until independent verification of
 all production gates: offline/HSM Ed25519 signing, the pinned client release
 key, the pinned Authenticode publisher, private staging storage, anonymous public
-pull-zone downloads, signed CI packaging, manual approval, client 204 handling,
+custom-domain downloads, signed CI packaging, manual approval, client 204 handling,
 a client rollback floor, and a safe privileged MSI installer.
 This code and its tests do **not** prove Windows installer safety, rollback
 of installed software, or the integrity of production credentials.

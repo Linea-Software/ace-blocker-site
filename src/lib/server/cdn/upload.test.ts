@@ -1,15 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
-// Unit tests for the CDN upload path: validation, SHA-256 handling, and
-// cleanup of the CDN object when the DB write fails (no inconsistent
-// database/CDN state).
+// Unit tests for the Cloudflare R2 upload path: validation, SHA-256 handling,
+// SigV4 signing, and cleanup of the R2 object when the DB write fails (no
+// inconsistent database/storage state).
 
 vi.mock('$lib/server/runtime-env', () => ({
 	env: {
-		BUNNY_URL_TOKEN_AUTH_KEY: 'test-url-token-key',
-		BUNNY_STORAGE_ZONE: 'test-zone',
-		BUNNY_CDN_BASE_URL: 'cdn.aceblocker.test',
-		BUNNY_STORAGE_ACCESS_KEY: 'test-access-key'
+		R2_ACCOUNT_ID: 'test-account',
+		R2_ACCESS_KEY_ID: 'test-access-key-id',
+		R2_SECRET_ACCESS_KEY: 'test-secret-access-key',
+		R2_BUCKET_NAME: 'test-bucket',
+		R2_PUBLIC_BASE_URL: 'cdn.aceblocker.test'
 	}
 }));
 
@@ -72,7 +73,7 @@ function zipFile(name = 'resistance-scripts.zip'): File {
 describe('uploadResistanceModeScript', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
-		fetchMock.mockResolvedValue(new Response(null, { status: 201 }));
+		fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
 		// db.insert(...).values(...) chain
 		dbInsert.mockReturnValue({
 			values: vi.fn().mockResolvedValue(undefined)
@@ -113,30 +114,36 @@ describe('uploadResistanceModeScript', () => {
 		expect(fetchMock).not.toHaveBeenCalled();
 	});
 
-	it('uploads with a SHA-256 checksum and records matching metadata', async () => {
+	it('uploads to R2 with SigV4 and a SHA-256 content digest, recording matching metadata', async () => {
 		const result = await uploadResistanceModeScript(zipFile(), '2026-09-01');
 		expect(result.ok).toBe(true);
 
 		const putCall = fetchMock.mock.calls[0];
 		const putUrl = putCall[0] as URL;
 		const putInit = putCall[1] as RequestInit;
-		expect(putUrl.toString()).toContain(
-			'/resistance-mode-scripts/2026-09-01/resistance-mode-scripts.zip'
+		expect(putUrl.origin).toBe('https://test-account.r2.cloudflarestorage.com');
+		expect(putUrl.pathname).toBe(
+			'/test-bucket/dev/resistance-mode-scripts/2026-09-01/resistance-mode-scripts.zip'
 		);
 		const headers = new Headers(putInit.headers);
-		expect(headers.get('Checksum')).toMatch(/^[0-9a-f]{64}$/);
+		expect(headers.get('x-amz-content-sha256')).toMatch(/^[0-9a-f]{64}$/);
+		expect(headers.get('Authorization')).toMatch(/^AWS4-HMAC-SHA256 /);
+		expect(headers.get('x-amz-date')).toMatch(/^\d{8}T\d{6}Z$/);
 
 		// The DB row stores the same lowercase hex SHA-256 (data is passed to
 		// db.insert(table).values(data)).
 		const valuesFn = dbInsert.mock.results[0].value.values as ReturnType<typeof vi.fn>;
 		const insertValues = valuesFn.mock.calls[0][0];
 		expect(insertValues.version).toBe('2026-09-01');
-		expect(insertValues.sha256).toBe(headers.get('Checksum'));
+		expect(insertValues.sha256).toBe(headers.get('x-amz-content-sha256'));
 		expect(insertValues.size).toBe(ZIP_BYTES.length);
 		expect(insertValues.canBeDownloaded).toBe(true);
+		expect(insertValues.downloadUrl).toBe(
+			'https://cdn.aceblocker.test/dev/resistance-mode-scripts/2026-09-01/resistance-mode-scripts.zip'
+		);
 	});
 
-	it('cleans up the CDN object when the DB insert fails', async () => {
+	it('cleans up the R2 object when the DB insert fails', async () => {
 		dbInsert.mockReturnValue({
 			values: vi.fn().mockRejectedValue(new Error('connection lost'))
 		});
@@ -151,7 +158,7 @@ describe('uploadResistanceModeScript', () => {
 		expect(methods).toContain('DELETE');
 	});
 
-	it('does not leave a DB row when the CDN upload itself fails', async () => {
+	it('does not leave a DB row when the R2 upload itself fails', async () => {
 		fetchMock.mockResolvedValue(new Response('nope', { status: 500 }));
 
 		const result = await uploadResistanceModeScript(zipFile(), '1.0.0');

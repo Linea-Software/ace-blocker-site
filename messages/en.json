@@ -817,7 +817,7 @@
 	"privacy_s5_title": "5. Third-Party Services",
 	"privacy_s5_intro": "We use the following third-party services:",
 	"privacy_s5_dodo": "Processes subscription payments. Their privacy policy applies to payment data.",
-	"privacy_s5_bunny": "Hosts downloadable category data and Resistance Mode scripts. No personal data is shared.",
+	"privacy_s5_r2": "Hosts downloadable category data and Resistance Mode scripts. No personal data is shared.",
 	"privacy_s6_title": "6. Data Retention",
 	"privacy_s6_body": "Cloud backup data is deleted from the active database when you delete your account. Historical database copies may retain data until they expire under our backup-retention procedures. Payment and other records may be retained where required by law. Voluntary diagnostic reports are removed from the active database after 30 days; historical backups may retain them until the backup expires.",
 	"privacy_s7_title": "7. Your Rights",

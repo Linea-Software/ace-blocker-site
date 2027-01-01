@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { env } from '$lib/server/runtime-env';
 import type { aceBlockerInstaller } from '$lib/server/db/schema';
 import { installersUploadBase } from '$lib/server/cdn/common';
+import { signR2Request } from '$lib/server/cdn/r2';
 import { validateInstallerArtifact } from './installer-artifact-validation';
 import { expectedInstallerFiles, supportedInstallerTarget } from '$lib/installer-release-policy';
 
@@ -30,13 +31,21 @@ export async function verifyLegacyInstallerObject(
 	) {
 		throw new Error('Invalid installer metadata');
 	}
+	const accessKeyId = env.R2_ACCESS_KEY_ID?.trim();
+	const secretAccessKey = env.R2_SECRET_ACCESS_KEY?.trim();
+	if (!accessKeyId || !secretAccessKey) {
+		throw new Error('R2 storage credentials are not configured');
+	}
 	const storageUrl = new URL(
 		`${release.version}/${release.os}/${release.architecture}/${name}`,
 		installersUploadBase
 	);
-	const response = await fetch(storageUrl, {
-		headers: { AccessKey: env.BUNNY_STORAGE_ACCESS_KEY }
+	const headers = signR2Request({
+		method: 'GET',
+		url: storageUrl,
+		credentials: { accessKeyId, secretAccessKey }
 	});
+	const response = await fetch(storageUrl, { method: 'GET', headers });
 	if (!response.ok || !response.body) throw new Error('Installer cannot be read from storage');
 	const expectedContentLength = response.headers.get('content-length');
 	if (expectedContentLength && Number(expectedContentLength) !== release.size) {

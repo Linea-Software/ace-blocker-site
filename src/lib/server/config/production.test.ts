@@ -15,10 +15,11 @@ function validEnv(): NodeJS.ProcessEnv {
 		ACE_ENTITLEMENT_SIGNING_KEY_BASE64: placeholder.repeat(4),
 		ACE_ENTITLEMENT_PUBLIC_KEY_BASE64: placeholder.repeat(4),
 		RESEND_API_KEY: placeholder,
-		BUNNY_URL_TOKEN_AUTH_KEY: placeholder,
-		BUNNY_STORAGE_ZONE: 'aceblocker-storage',
-		BUNNY_CDN_BASE_URL: 'cdn.aceblocker.com',
-		BUNNY_STORAGE_ACCESS_KEY: placeholder
+		R2_ACCOUNT_ID: '0123456789abcdef0123456789abcdef',
+		R2_ACCESS_KEY_ID: placeholder,
+		R2_SECRET_ACCESS_KEY: placeholder,
+		R2_BUCKET_NAME: 'aceblocker-storage',
+		R2_PUBLIC_BASE_URL: 'cdn.aceblocker.com'
 	};
 }
 
@@ -33,13 +34,14 @@ describe('production runtime configuration', () => {
 		expect(() => validateProductionEnvironment(env)).toThrow();
 	});
 
-	it('requires Resend and BunnyCDN credentials in production', () => {
+	it('requires Resend and Cloudflare R2 credentials in production', () => {
 		for (const key of [
 			'RESEND_API_KEY',
-			'BUNNY_URL_TOKEN_AUTH_KEY',
-			'BUNNY_STORAGE_ZONE',
-			'BUNNY_CDN_BASE_URL',
-			'BUNNY_STORAGE_ACCESS_KEY',
+			'R2_ACCOUNT_ID',
+			'R2_ACCESS_KEY_ID',
+			'R2_SECRET_ACCESS_KEY',
+			'R2_BUCKET_NAME',
+			'R2_PUBLIC_BASE_URL',
 			'ACE_ENTITLEMENT_SIGNING_KEY_BASE64',
 			'ACE_ENTITLEMENT_PUBLIC_KEY_BASE64'
 		]) {

@@ -25,9 +25,9 @@ vi.mock('$lib/server/cache', () => ({
 vi.stubGlobal('fetch', fetchTransport);
 
 import { resend } from './email';
-import { CDNErrorType, generateBunnyCDNToken, isBunnyCdnConfigured } from './cdn/common';
-import { getInstallerURL, getResistanceModeScriptsURL } from './cdn/get';
-import { deleteFileFromBunnyCDN } from './cdn/delete';
+import { CDNErrorType, createPresignedR2DownloadUrl, isR2Configured } from './cdn/common';
+import { getInstallerURL, getResistanceModeScriptsURL, getSitePackURL } from './cdn/get';
+import { deleteFileFromR2 } from './cdn/delete';
 import { uploadResistanceModeScript } from './cdn/upload';
 
 describe('import-safe providers without configured credentials', () => {
@@ -44,8 +44,12 @@ describe('import-safe providers without configured credentials', () => {
 		expect(fetchTransport).not.toHaveBeenCalled();
 	});
 
-	it('does not generate fake CDN download links or signing tokens', () => {
-		expect(isBunnyCdnConfigured()).toBe(false);
+	it('does not generate fake CDN download links or presigned URLs', () => {
+		expect(isR2Configured()).toBe(false);
+		const sitePackResult = getSitePackURL('pack-1', true);
+		expect(sitePackResult.ok ? null : sitePackResult.error).toBe(
+			CDNErrorType.ServiceUnavailable
+		);
 		const installerResult = getInstallerURL('windows', 'x64');
 		expect(installerResult.ok ? null : installerResult.error).toBe(
 			CDNErrorType.ServiceUnavailable
@@ -54,17 +58,19 @@ describe('import-safe providers without configured credentials', () => {
 		expect(resistanceResult.ok ? null : resistanceResult.error).toBe(
 			CDNErrorType.ServiceUnavailable
 		);
-		expect(() => generateBunnyCDNToken('/dev/example.zip', 123456)).toThrow(/not configured/);
+		expect(() => createPresignedR2DownloadUrl('dev/example.zip', 600)).toThrow(
+			/not configured/
+		);
 	});
 
-	it('does not contact Bunny storage for uploads or deletes', async () => {
+	it('does not contact Cloudflare R2 storage for uploads or deletes', async () => {
 		const file = new File([new Uint8Array([80, 75, 3, 4, 0])], 'resistance.zip', {
 			type: 'application/zip'
 		});
 		const uploadResult = await uploadResistanceModeScript(file, '1.0');
 		expect(uploadResult.ok ? null : uploadResult.error).toBe(CDNErrorType.ServiceUnavailable);
-		const deleteResult = await deleteFileFromBunnyCDN(
-			new URL('https://storage.bunnycdn.com/example.zip')
+		const deleteResult = await deleteFileFromR2(
+			new URL('https://test-account.r2.cloudflarestorage.com/test-bucket/example.zip')
 		);
 		expect(deleteResult.ok ? null : deleteResult.error).toBe(CDNErrorType.ServiceUnavailable);
 		expect(fetchTransport).not.toHaveBeenCalled();

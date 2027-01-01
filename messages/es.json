@@ -791,7 +791,7 @@
 	"privacy_s5_title": "5. Servicios de terceros",
 	"privacy_s5_intro": "Utilizamos los siguientes servicios de terceros:",
 	"privacy_s5_dodo": "Procesa los pagos de las suscripciones. Su política de privacidad se aplica a los datos de pago.",
-	"privacy_s5_bunny": "Aloja los datos descargables de las categorías y los scripts del Modo Resistencia. No se comparten datos personales.",
+	"privacy_s5_r2": "Aloja los datos descargables de las categorías y los scripts del Modo Resistencia. No se comparten datos personales.",
 	"privacy_s6_title": "6. Conservación de datos",
 	"privacy_s6_body": "Al eliminar tu cuenta, se elimina la copia en la nube de la base de datos activa. Las copias históricas de la base de datos pueden conservar datos hasta que venza el plazo de retención aplicable. Algunos registros de pagos y otros datos pueden conservarse por obligación legal. Los informes de diagnóstico voluntarios se eliminan de la base de datos activa después de 30 días; las copias históricas pueden conservarlos hasta su vencimiento.",
 	"privacy_s7_title": "7. Tus derechos",

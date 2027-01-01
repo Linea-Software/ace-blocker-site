@@ -298,7 +298,7 @@ async function performAceHostsSitePackSync(): Promise<AceHostsSitePackSyncResult
 		);
 		if (!upload.ok) {
 			throw new Error(
-				`failed to mirror ${definition.assetName} to BunnyCDN (error ${upload.error})`
+				`failed to mirror ${definition.assetName} to Cloudflare R2 (error ${upload.error})`
 			);
 		}
 

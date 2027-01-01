@@ -2,7 +2,7 @@
 
 Marketing website, account portal, Pro subscriptions (DodoPayments), cloud API ("Ace Server"), encrypted cloud backups, and CDN distribution for Ace Blocker.
 
-**Stack:** SolidJS 2.0 (SSR via Vite 8 start mode), `@solidjs/router`, `filesystem-routing`, Elysia (`/api/*`), Better Auth (`/api/auth/*`), Drizzle ORM + PostgreSQL, Tailwind CSS v4, Paraglide i18n, Pino, BunnyCDN.
+**Stack:** SolidJS 2.0 (SSR via Vite 8 start mode), `@solidjs/router`, `filesystem-routing`, Elysia (`/api/*`), Better Auth (`/api/auth/*`), Drizzle ORM + PostgreSQL, Tailwind CSS v4, Paraglide i18n, Pino, Cloudflare R2.
 
 ---
 
@@ -54,7 +54,7 @@ Consult [`docs/SOLIDJS_2_ARCHITECTURE.md`](docs/SOLIDJS_2_ARCHITECTURE.md) and t
   - `auth.ts`: Better Auth config.
   - `db/`: `auth-schema.ts` (regenerated via `bun run gen:auth-schema` — keep hand-added `user.locale`), `schema.ts` (`proStatus`, `backups`, `relations`), `artifacts-schema.ts`.
   - `api/routers/`: modular Elysia routers.
-  - `cdn/`: BunnyCDN helpers (`common.ts`, `upload.ts`, `get.ts`, `delete.ts`).
+  - `cdn/`: Cloudflare R2 S3-compatible helpers (`r2.ts`, `common.ts`, `upload.ts`, `get.ts`, `delete.ts`).
   - `logger.ts`: Pino structured logging (`createLogger('component:name')`). **Never use `console.log`/`console.error`** on the server; never log secrets, query strings, or backup payloads.
 
 ---
@@ -70,7 +70,7 @@ Consult [`docs/SOLIDJS_2_ARCHITECTURE.md`](docs/SOLIDJS_2_ARCHITECTURE.md) and t
   - `src/lib/server/billing-subscription.ts` reconciles subscriptions by verified email; missing customer linkage must not cause HTTP 400 or revoke manual Pro grants.
   - Test webhooks locally with `bun scripts/test-dodo-webhooks.ts` (requires running dev server + DB).
 - **Site packs & installers:**
-  - `src/lib/server/ace-hosts-site-packs.ts` syncs canonical `site-pack-*.zip` releases from `Linea-Software/ace-hosts` GitHub Releases (startup + monthly 2nd at 04:00 UTC + admin trigger), verifying SHA-256 before mirroring to BunnyCDN.
+  - `src/lib/server/ace-hosts-site-packs.ts` syncs canonical `site-pack-*.zip` releases from `Linea-Software/ace-hosts` GitHub Releases (startup + monthly 2nd at 04:00 UTC + admin trigger), verifying SHA-256 before mirroring to Cloudflare R2.
   - Admin installer uploads validate binary structure (`src/lib/server/installer-artifact-validation.ts` — MSI, x64 PE/WiX Burn, tar.gz ELF), never filename/MIME alone. In production, Windows MSIs only enter through the signed CI/offline pipeline (`docs/DESKTOP_UPDATES.md`).
   - macOS downloads remain inactive (`src/lib/public-download-platforms.ts`) until validated on Mac.
   - `/download` shows one selected-platform installer card + terminal command (`installer-command.ts`); release notes are deferred (`docs/FEATURE_BACKLOG.md`).

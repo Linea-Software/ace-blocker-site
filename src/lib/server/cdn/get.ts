@@ -3,18 +3,20 @@ import { getLatestSitePacks, getLatestResistanceScript, getInstallerFor } from '
 import { expectedDesktopUrl } from '$lib/server/desktop-update-security';
 import {
 	CDNErrorType,
+	CDNObjectPath,
+	R2_PRESIGNED_URL_TTL_SECONDS,
+	buildCdnObjectKey,
+	createPresignedR2DownloadUrl,
 	sitePacksBasePath,
-	resistanceModeScriptBasePath,
 	installersBasePath,
-	generateBunnyCDNToken,
-	isBunnyCdnConfigured
+	isR2Configured
 } from './common';
 
 export function getSitePackURL(
 	sitePackUuid: string,
 	isUserPro: boolean
 ): Result<URL, CDNErrorType> {
-	if (!isBunnyCdnConfigured()) return err(CDNErrorType.ServiceUnavailable);
+	if (!isR2Configured()) return err(CDNErrorType.ServiceUnavailable);
 	const cache = getLatestSitePacks();
 
 	const latestRecord = cache.get(sitePackUuid);
@@ -23,54 +25,37 @@ export function getSitePackURL(
 		return err(CDNErrorType.SitePackNotFound);
 	}
 
-	if (latestRecord.requiresProSubscription && !isUserPro) {
-		return err(CDNErrorType.ProSubscriptionRequired);
-	}
-
-	const sitePackPath = new URL(latestRecord.fileName, sitePacksBasePath);
-
 	if (latestRecord.requiresProSubscription) {
 		if (!isUserPro) {
 			return err(CDNErrorType.ProSubscriptionRequired);
 		}
 
-		// We're generating a token to ensure that only pro members can access it (hopefully)
-		const expiration = Math.round(Date.now() / 1000) + 600; // 10 minutes
-		const token = generateBunnyCDNToken(sitePackPath.pathname, expiration);
-
-		// BunnyCDN reads the expiry from `expires`, not `expiration`.
-		sitePackPath.searchParams.append('token', token);
-		sitePackPath.searchParams.append('expires', expiration.toString());
+		const objectKey = buildCdnObjectKey(CDNObjectPath.SitePacks, latestRecord.fileName);
+		return ok(createPresignedR2DownloadUrl(objectKey, R2_PRESIGNED_URL_TTL_SECONDS));
 	}
 
-	return ok(sitePackPath);
+	return ok(new URL(latestRecord.fileName, sitePacksBasePath));
 }
 
 export function getResistanceModeScriptsURL(): Result<
 	{ url: URL; version: string; sha256: string },
 	CDNErrorType
 > {
-	if (!isBunnyCdnConfigured()) return err(CDNErrorType.ServiceUnavailable);
+	if (!isR2Configured()) return err(CDNErrorType.ServiceUnavailable);
 	const latestRecord = getLatestResistanceScript();
 
 	if (!latestRecord) {
 		return err(CDNErrorType.NoReleaseAvailable);
 	}
 
-	const resistanceScriptsPath = new URL(
-		`${latestRecord.version}/${latestRecord.fileName}`,
-		resistanceModeScriptBasePath
+	const objectKey = buildCdnObjectKey(
+		CDNObjectPath.ResistanceModeScripts,
+		`${latestRecord.version}/${latestRecord.fileName}`
 	);
-
-	const expiration = Math.round(Date.now() / 1000) + 600; // 10 minutes
-	const token = generateBunnyCDNToken(resistanceScriptsPath.pathname, expiration);
-
-	// BunnyCDN reads the expiry from `expires`.
-	resistanceScriptsPath.searchParams.append('token', token);
-	resistanceScriptsPath.searchParams.append('expires', expiration.toString());
+	const presignedUrl = createPresignedR2DownloadUrl(objectKey, R2_PRESIGNED_URL_TTL_SECONDS);
 
 	return ok({
-		url: resistanceScriptsPath,
+		url: presignedUrl,
 		version: latestRecord.version,
 		sha256: latestRecord.sha256
 	});
@@ -80,7 +65,7 @@ export function getInstallerURL(
 	os: 'windows' | 'linux' | 'macos',
 	architecture: 'x64' | 'arm64'
 ): Result<{ url: URL; version: string; sha256: string; size: number }, CDNErrorType> {
-	if (!isBunnyCdnConfigured()) return err(CDNErrorType.ServiceUnavailable);
+	if (!isR2Configured()) return err(CDNErrorType.ServiceUnavailable);
 	const latestRecord = getInstallerFor(os, architecture);
 
 	if (!latestRecord) {
@@ -88,7 +73,7 @@ export function getInstallerURL(
 	}
 
 	// A published signed MSI uses its separate immutable, content-addressed CDN path.
-	// Legacy installers keep the historical path (their stored downloadUrl is a storage API URL).
+	// Legacy installers keep the historical path on the public custom domain.
 	const installerPath =
 		latestRecord.updateState === 'published' && latestRecord.updateChannel === 'stable'
 			? new URL(
@@ -103,8 +88,7 @@ export function getInstallerURL(
 					installersBasePath
 				);
 
-	// No auth token needed for installers (publicly accessible)
-
+	// No auth token or presigned expiry on public installers.
 	return ok({
 		url: installerPath,
 		version: latestRecord.version,

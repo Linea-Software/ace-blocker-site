@@ -791,7 +791,7 @@
 	"privacy_s5_title": "5. Servizi di terze parti",
 	"privacy_s5_intro": "Utilizziamo i seguenti servizi di terze parti:",
 	"privacy_s5_dodo": "Gestisce i pagamenti degli abbonamenti. Ai dati di pagamento si applica la relativa informativa sulla privacy.",
-	"privacy_s5_bunny": "Ospita i dati scaricabili delle categorie e gli script della modalità Resistenza. Non vengono condivisi dati personali.",
+	"privacy_s5_r2": "Ospita i dati scaricabili delle categorie e gli script della modalità Resistenza. Non vengono condivisi dati personali.",
 	"privacy_s6_title": "6. Periodo di conservazione",
 	"privacy_s6_body": "Quando elimini l'account, il backup cloud viene eliminato dal database attivo. Le copie storiche del database possono conservare temporaneamente i dati fino alla scadenza prevista dalle procedure di conservazione. Alcuni documenti relativi ai pagamenti e altri dati possono essere conservati per obblighi di legge. I report diagnostici volontari vengono rimossi dal database attivo dopo 30 giorni; le copie di backup storiche possono conservarli fino alla propria scadenza.",
 	"privacy_s7_title": "7. I tuoi diritti",

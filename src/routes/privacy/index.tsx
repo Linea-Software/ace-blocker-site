@@ -115,7 +115,7 @@ export default function Page(props: { data?: { isPro?: boolean } }) {
 									<strong>Dodo Payments</strong>: {m.privacy_s5_dodo()}
 								</li>
 								<li>
-									<strong>BunnyCDN</strong>: {m.privacy_s5_bunny()}
+									<strong>Cloudflare R2</strong>: {m.privacy_s5_r2()}
 								</li>
 							</ul>
 						</section>

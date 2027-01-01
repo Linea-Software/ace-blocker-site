@@ -1,9 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
 
-vi.mock('$lib/server/runtime-env', () => ({ env: { BUNNY_STORAGE_ACCESS_KEY: 'test-key' } }));
+vi.mock('$lib/server/runtime-env', () => ({
+	env: {
+		R2_ACCESS_KEY_ID: 'test-access-key-id',
+		R2_SECRET_ACCESS_KEY: 'test-secret-access-key'
+	}
+}));
 vi.mock('$lib/server/cdn/common', () => ({
-	installersUploadBase: new URL('https://storage.bunnycdn.test/private/ace-blocker-installer/')
+	installersUploadBase: new URL(
+		'https://test-account.r2.cloudflarestorage.com/test-bucket/ace-blocker-installer/'
+	)
 }));
 
 import { verifyLegacyInstallerObject } from './installer-release-publication';
@@ -41,10 +48,11 @@ describe('revalidation of stored release bytes before publication', () => {
 		const bytes = header();
 		vi.mocked(fetch).mockResolvedValue(new Response(Uint8Array.from(bytes).buffer));
 		await expect(verifyLegacyInstallerObject(installer(bytes))).resolves.toBeUndefined();
-		expect(fetch).toHaveBeenCalledWith(
-			expect.objectContaining({ hostname: 'storage.bunnycdn.test' }),
-			expect.objectContaining({ headers: { AccessKey: 'test-key' } })
-		);
+		const [calledUrl, calledInit] = vi.mocked(fetch).mock.calls[0] as [URL, RequestInit];
+		expect(calledUrl.hostname).toBe('test-account.r2.cloudflarestorage.com');
+		const headers = new Headers(calledInit.headers);
+		expect(headers.get('Authorization')).toContain('Credential=test-access-key-id/');
+		expect(headers.get('x-amz-date')).toMatch(/^\d{8}T\d{6}Z$/);
 	});
 	it('rejects storage object substitution and invalid MSI contents', async () => {
 		const bytes = header();

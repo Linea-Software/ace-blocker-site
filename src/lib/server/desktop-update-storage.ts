@@ -1,37 +1,59 @@
 import { createHash } from 'node:crypto';
 import { hasValidMsiHeader } from './installer-artifact-validation';
 import { installersBasePath, installersUploadBase } from '$lib/server/cdn/common';
+import { r2ObjectUrl, signR2Request, type R2SigningCredentials } from '$lib/server/cdn/r2';
 import {
 	MAX_DESKTOP_MSI,
 	DesktopReleaseError,
 	expectedDesktopUrl
 } from './desktop-update-security';
 
-const STORAGE_ORIGIN = 'https://storage.bunnycdn.com/';
 const OBJECT_TIMEOUT_MS = 10 * 60 * 1000;
 
 function storageCredentials() {
-	const zone = process.env.ACE_DESKTOP_STAGING_ZONE;
-	const key = process.env.ACE_DESKTOP_STAGING_ACCESS_KEY;
-	const publicKey = process.env.BUNNY_STORAGE_ACCESS_KEY;
+	const accountId = process.env.R2_ACCOUNT_ID?.trim();
+	const stagingBucket = process.env.R2_STAGING_BUCKET_NAME?.trim();
+	const stagingAccessKeyId = process.env.R2_STAGING_ACCESS_KEY_ID?.trim();
+	const stagingSecretAccessKey = process.env.R2_STAGING_SECRET_ACCESS_KEY?.trim();
+	const publicBucket = process.env.R2_BUCKET_NAME?.trim();
+	const publicAccessKeyId = process.env.R2_ACCESS_KEY_ID?.trim();
+	const publicSecretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim();
+	const publicBaseUrl = process.env.R2_PUBLIC_BASE_URL?.trim();
+
 	if (
-		!zone ||
-		!/^[A-Za-z0-9_-]{1,80}$/.test(zone) ||
-		!key ||
-		!publicKey ||
-		!process.env.BUNNY_STORAGE_ZONE ||
-		!process.env.BUNNY_CDN_BASE_URL
-	)
+		!accountId ||
+		!/^[A-Za-z0-9_-]{1,64}$/.test(accountId) ||
+		!stagingBucket ||
+		!/^[A-Za-z0-9_-]{1,80}$/.test(stagingBucket) ||
+		!stagingAccessKeyId ||
+		!stagingSecretAccessKey ||
+		!publicBucket ||
+		!/^[A-Za-z0-9_-]{1,80}$/.test(publicBucket) ||
+		!publicAccessKeyId ||
+		!publicSecretAccessKey ||
+		!publicBaseUrl
+	) {
 		throw new DesktopReleaseError(
 			'disabled',
-			'Private staging and public Bunny storage are not configured'
+			'Private staging and public R2 storage are not configured'
 		);
-	if (zone === process.env.BUNNY_STORAGE_ZONE)
-		throw new DesktopReleaseError(
-			'disabled',
-			'Staging must be a separate private storage zone'
-		);
-	return { zone, key, publicKey };
+	}
+	if (stagingBucket === publicBucket) {
+		throw new DesktopReleaseError('disabled', 'Staging must be a separate private R2 bucket');
+	}
+	return {
+		accountId,
+		stagingBucket,
+		publicBucket,
+		stagingCredentials: {
+			accessKeyId: stagingAccessKeyId,
+			secretAccessKey: stagingSecretAccessKey
+		} satisfies R2SigningCredentials,
+		publicCredentials: {
+			accessKeyId: publicAccessKeyId,
+			secretAccessKey: publicSecretAccessKey
+		} satisfies R2SigningCredentials
+	};
 }
 
 export function desktopStageKey(version: string, sha256: string): string {
@@ -46,9 +68,8 @@ export function publishedUrl(version: string, sha256: string): string {
 	return expectedDesktopUrl(version, sha256, installersBasePath);
 }
 
-function stagedObjectUrl(key: string): URL {
-	const { zone } = storageCredentials();
-	return new URL(`${zone}/${key}`, STORAGE_ORIGIN);
+function stagedObjectUrl(config: { accountId: string; stagingBucket: string }, key: string): URL {
+	return r2ObjectUrl({ accountId: config.accountId, bucketName: config.stagingBucket }, key);
 }
 
 function publicObjectUrl(version: string, sha256: string): URL {
@@ -57,22 +78,22 @@ function publicObjectUrl(version: string, sha256: string): URL {
 
 async function fetchObject(
 	url: URL,
-	key: string,
+	credentials: R2SigningCredentials,
 	method: 'GET' | 'HEAD' = 'GET'
 ): Promise<Response> {
 	let response: Response;
 	try {
+		const headers = signR2Request({ method, url, credentials });
 		response = await fetch(url, {
 			method,
-			headers: { AccessKey: key },
+			headers,
 			redirect: 'error',
 			signal: AbortSignal.timeout(OBJECT_TIMEOUT_MS)
 		});
 	} catch {
-		throw new DesktopReleaseError('unavailable', 'Bunny storage is unreachable');
+		throw new DesktopReleaseError('unavailable', 'R2 storage is unreachable');
 	}
-	if (!response.ok)
-		throw new DesktopReleaseError('unavailable', 'Bunny storage returned an error');
+	if (!response.ok) throw new DesktopReleaseError('unavailable', 'R2 storage returned an error');
 	return response;
 }
 
@@ -85,8 +106,11 @@ export async function verifyStoredObject(
 	const config = storageCredentials();
 	const response =
 		location === 'staging'
-			? await fetchObject(stagedObjectUrl(desktopStageKey(version, sha256)), config.key)
-			: await fetchObject(publicObjectUrl(version, sha256), config.publicKey);
+			? await fetchObject(
+					stagedObjectUrl(config, desktopStageKey(version, sha256)),
+					config.stagingCredentials
+				)
+			: await fetchObject(publicObjectUrl(version, sha256), config.publicCredentials);
 
 	if (!response.body) throw new DesktopReleaseError('unavailable', 'Storage returned no body');
 	const hasher = createHash('sha256');
@@ -106,7 +130,7 @@ export async function verifyStoredObject(
 		}
 	} catch (error) {
 		if (error instanceof DesktopReleaseError) throw error;
-		throw new DesktopReleaseError('unavailable', 'Failed to read Bunny storage object');
+		throw new DesktopReleaseError('unavailable', 'Failed to read R2 storage object');
 	}
 	if (!hasValidMsiHeader(firstBytes))
 		throw new DesktopReleaseError('invalid', 'Storage object is not an MSI compound file');
@@ -130,9 +154,14 @@ export async function promoteDesktopObject(
 	// Do not overwrite a historical content-addressed public asset.
 	let head: Response;
 	try {
+		const headHeaders = signR2Request({
+			method: 'HEAD',
+			url,
+			credentials: config.publicCredentials
+		});
 		head = await fetch(url, {
 			method: 'HEAD',
-			headers: { AccessKey: config.publicKey },
+			headers: headHeaders,
 			redirect: 'error',
 			signal: AbortSignal.timeout(OBJECT_TIMEOUT_MS)
 		});
@@ -146,32 +175,46 @@ export async function promoteDesktopObject(
 		);
 
 	await verifyStoredObject('staging', version, sha256, size);
-	const stage = await fetchObject(stagedObjectUrl(desktopStageKey(version, sha256)), config.key);
+	const stage = await fetchObject(
+		stagedObjectUrl(config, desktopStageKey(version, sha256)),
+		config.stagingCredentials
+	);
 	if (!stage.body) throw new DesktopReleaseError('unavailable', 'Staging object has no body');
 	let attemptedWrite = false;
 	try {
 		attemptedWrite = true; // the PUT may partially succeed even if fetch rejects
+		const putHeaders = signR2Request({
+			method: 'PUT',
+			url,
+			credentials: config.publicCredentials,
+			payloadHash: sha256,
+			headers: {
+				'Content-Type': 'application/octet-stream',
+				'Content-Length': String(size)
+			}
+		});
 		const result = await fetch(url, {
 			method: 'PUT',
-			headers: {
-				AccessKey: config.publicKey,
-				Checksum: sha256,
-				'Content-Type': 'application/octet-stream'
-			},
+			headers: putHeaders,
 			body: stage.body,
 			duplex: 'half',
 			redirect: 'error',
 			signal: AbortSignal.timeout(OBJECT_TIMEOUT_MS)
 		} as RequestInit & { duplex: 'half' });
-		if (!result.ok) throw new DesktopReleaseError('unavailable', 'Bunny promotion failed');
+		if (!result.ok) throw new DesktopReleaseError('unavailable', 'R2 promotion failed');
 		await verifyStoredObject('public', version, sha256, size);
 		await verifyAnonymousDesktopDownload(version, sha256, size);
 	} catch (error) {
 		if (attemptedWrite) {
 			try {
+				const deleteHeaders = signR2Request({
+					method: 'DELETE',
+					url,
+					credentials: config.publicCredentials
+				});
 				await fetch(url, {
 					method: 'DELETE',
-					headers: { AccessKey: config.publicKey },
+					headers: deleteHeaders,
 					redirect: 'error',
 					signal: AbortSignal.timeout(OBJECT_TIMEOUT_MS)
 				});
@@ -187,10 +230,16 @@ export async function promoteDesktopObject(
 /** Cleanup after a failed DB commit. Only the exact content-addressed path is eligible. */
 export async function removePublishedDesktopObject(version: string, sha256: string): Promise<void> {
 	const config = storageCredentials();
+	const url = publicObjectUrl(version, sha256);
 	try {
-		const response = await fetch(publicObjectUrl(version, sha256), {
+		const headers = signR2Request({
 			method: 'DELETE',
-			headers: { AccessKey: config.publicKey },
+			url,
+			credentials: config.publicCredentials
+		});
+		const response = await fetch(url, {
+			method: 'DELETE',
+			headers,
 			redirect: 'error',
 			signal: AbortSignal.timeout(OBJECT_TIMEOUT_MS)
 		});
@@ -200,7 +249,7 @@ export async function removePublishedDesktopObject(version: string, sha256: stri
 	}
 }
 
-/** The updater has no credentials: prove the final pull-zone URL is public before approval. */
+/** The updater has no credentials: prove the final custom-domain URL is public before approval. */
 export async function verifyAnonymousDesktopDownload(
 	version: string,
 	sha256: string,

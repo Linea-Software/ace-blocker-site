@@ -4,7 +4,7 @@ SolidJS 2.0 (SSR) marketing website, account portal, subscription checkout and A
 
 ## Architecture
 
-The website runs on **Bun + Vite 8** using **SolidJS 2.0** and `@solidjs/vite-plugin` start mode with SSR, server functions and a Node-compatible Bun production handler. `filesystem-routing` powers pages and selected HTTP handlers. `src/middleware.ts` delegates `/api/*` (except native device-link handlers) to **Elysia**; `/api/auth/*` is served by **Better Auth** through Elysia. PostgreSQL/Drizzle, Paraglide, DodoPayments and BunnyCDN provide persistence, localization, billing and distribution.
+The website runs on **Bun + Vite 8** using **SolidJS 2.0** and `@solidjs/vite-plugin` start mode with SSR, server functions and a Node-compatible Bun production handler. `filesystem-routing` powers pages and selected HTTP handlers. `src/middleware.ts` delegates `/api/*` (except native device-link handlers) to **Elysia**; `/api/auth/*` is served by **Better Auth** through Elysia. PostgreSQL/Drizzle, Paraglide, DodoPayments and Cloudflare R2 provide persistence, localization, billing and distribution.
 
 **Read [docs/SOLIDJS_2_ARCHITECTURE.md](docs/SOLIDJS_2_ARCHITECTURE.md)** for request routing, SSR/hydration, server/client boundaries, auth/payments, security invariants, testing and deployment. [AGENTS.md](AGENTS.md) documents product behavior and mandatory conventions; [docs/ui-identity.md](docs/ui-identity.md) defines the visual system (as an open baseline). New components are Solid `.tsx` with `@lucide/solid`.
 
@@ -28,7 +28,7 @@ Local development uses HTTP on loopback; no certificate installation or system t
 
 **Note:** VPS provisioning and updates live in the private `Linea-Software/ace-infra` repository. The app-owned production interfaces remain `scripts/setup-env.ts`, database migrations and the build. See `docs/DEPLOY.md` for the boundary. The private provisioning targets Debian/Ubuntu only.
 
-The **development server will refuse to start** if any required environment variable is absent, blank or whitespace-only. It prints a `[ACE ENV ERROR]` message listing the missing keys (never their values). Configure `.env` before launching `bun run dev`; `bun run setup` creates the file, but empty credential placeholders must be filled in. This includes Dodo Payments, Resend and BunnyCDN credentials. In development, `BETTER_AUTH_URL` is unnecessary because Better Auth falls back to `PUBLIC_BETTER_AUTH_URL`, and `ORIGIN` is excluded from development validation; neither is required by the dev startup check. Both remain mandatory in the **current production schema**. Verify the trusted origin/proxy values with the Solid SSR server before deployment. Configure `PUBLIC_BETTER_AUTH_URL` for the local HTTP origin. An absent optional `ACE_RELEASE_INGEST_TOKEN` or development-admin fixture credential does not block startup.
+The **development server will refuse to start** if any required environment variable is absent, blank or whitespace-only. It prints a `[ACE ENV ERROR]` message listing the missing keys (never their values). Configure `.env` before launching `bun run dev`; `bun run setup` creates the file, but empty credential placeholders must be filled in. This includes Dodo Payments, Resend and Cloudflare R2 credentials. In development, `BETTER_AUTH_URL` is unnecessary because Better Auth falls back to `PUBLIC_BETTER_AUTH_URL`, and `ORIGIN` is excluded from development validation; neither is required by the dev startup check. Both remain mandatory in the **current production schema**. Verify the trusted origin/proxy values with the Solid SSR server before deployment. Configure `PUBLIC_BETTER_AUTH_URL` for the local HTTP origin. An absent optional `ACE_RELEASE_INGEST_TOKEN` or development-admin fixture credential does not block startup.
 
 The startup check verifies **presence**, not that external API credentials work; production keeps its stricter URL/secret validation. Tests, builds and configuration scripts do not require live provider credentials. The database and Podman are still required.
 
@@ -56,12 +56,12 @@ The production site **pulls** the canonical site-pack ZIPs from the latest publi
 [`Linea-Software/ace-hosts` GitHub Release](https://github.com/Linea-Software/ace-hosts/releases/latest).
 The `ace-hosts` workflow only builds and publishes GitHub release assets; it
 does **not** push them to the website. The site mirrors the 14 known
-`site-pack-*.zip` assets to BunnyCDN using the existing site-pack paths and
+`site-pack-*.zip` assets to Cloudflare R2 using the existing site-pack paths and
 database records. Each ZIP's SHA-256 must match its GitHub release digest or
 `sha256_checksums.txt` entry before any upload. Already-matching hashes are
 skipped, so regular syncs do not rewrite unchanged files. Once the consolidated
 Anime/Manga Pro release is available and synced, the superseded Extended asset
-is removed from BunnyCDN and its database catalog record is deleted.
+is removed from Cloudflare R2 and its database catalog record is deleted.
 
 - **Startup:** the production server runs a sync from `src/lib/server/bootstrap.ts:initializeSite()` during its first request initialization.
   Errors are logged without preventing startup; the existing cached records
@@ -79,7 +79,7 @@ is removed from BunnyCDN and its database catalog record is deleted.
 The existing administrator file-upload operation remains a separate manual
 fallback; GitHub Actions does not invoke it. No GitHub write token or
 GitHub-to-site upload webhook is required for site pack synchronization.
-BunnyCDN storage credentials must be configured on the website.
+Cloudflare R2 storage credentials must be configured on the website.
 
 ## Verification
 

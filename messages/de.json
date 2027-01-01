@@ -791,7 +791,7 @@
 	"privacy_s5_title": "5. Dienste von Drittanbietern",
 	"privacy_s5_intro": "Wir nutzen folgende Dienste von Drittanbietern:",
 	"privacy_s5_dodo": "Verarbeitet Abonnementzahlungen. Für Zahlungsdaten gilt die Datenschutzerklärung von Dodo Payments.",
-	"privacy_s5_bunny": "Stellt herunterladbare Kategoriedaten und Skripte für den Widerstandsmodus bereit. Es werden keine personenbezogenen Daten weitergegeben.",
+	"privacy_s5_r2": "Stellt herunterladbare Kategoriedaten und Skripte für den Widerstandsmodus bereit. Es werden keine personenbezogenen Daten weitergegeben.",
 	"privacy_s6_title": "6. Speicherdauer",
 	"privacy_s6_body": "Beim Löschen deines Kontos wird das Cloud-Backup aus der aktiven Datenbank entfernt. Historische Datenbanksicherungen können Daten bis zum Ablauf unserer Aufbewahrungsfristen enthalten. Bestimmte Zahlungs- und andere Unterlagen können aufgrund gesetzlicher Pflichten länger aufbewahrt werden. Freiwillige Diagnoseberichte werden nach 30 Tagen aus der aktiven Datenbank gelöscht; ältere Sicherungen können sie bis zu ihrem Ablauf enthalten.",
 	"privacy_s7_title": "7. Deine Rechte",
