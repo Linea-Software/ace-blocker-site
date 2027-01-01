@@ -229,7 +229,7 @@ describe('ace-hosts site-pack sync', () => {
 		expect(uploadSitePack).not.toHaveBeenCalled();
 	});
 
-	it('downloads, verifies and mirrors a changed SQLite pack', async () => {
+	it('downloads, verifies and mirrors a changed ACEP site pack', async () => {
 		const bytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3, 4]);
 		const changed = ACE_HOSTS_SITE_PACKS[0];
 		const release = releaseResponse({ assetName: changed.assetName, bytes });
